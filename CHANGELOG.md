@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-05 — Body cycles: producer wired (schema 1)
+## 2026-12-05 — Body cycles: producer wired (schema 1) (#99)
 
 `contracts/BODY_CYCLES.md` schema 1 has been live on the consumer side since
 July, but nothing in the pipeline emitted it. The channel fired only on
