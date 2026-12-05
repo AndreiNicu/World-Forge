@@ -43,10 +43,20 @@ Checks the failure modes that slip past "the JSON parses":
                 roll+outcomes; every `when` references an earlier step id in the same
                 procedure; pool names resolve; any `mode` is recount/event and any
                 `turns` duration (payload or procedure) is a positive int
+              - any [[BODY_CYCLES]] entry (BODY_CYCLES §2/§3, schema 1) is WARN-only
+                (optional, degrades gracefully): at most one per file; carrier is
+                enabled (disable:false); content parses as a JSON object with
+                schema 1 and no schema-2-only fields (concealed above all - a schema-1
+                consumer injects it unconcealed, §5.2); cycles is an array; every
+                cycle has a unique slug id, non-empty phases with a name and integer
+                days >= 1 (one-line notes), and startDay an int in 1..cycle length
   presets     - prompts array and prompt_order present; every enabled prompt_order
                 identifier resolves to a prompt
   export set  - WORLD_FORGE_SYNC §2: if any manifest declares kind:"director", at least
                 one exported card must carry a recognized director tag (directory runs only)
+              - BODY_CYCLES §3.2 (WARN): every [[BODY_CYCLES]] cycle id matches an npc id
+                in some [[NPC_MANIFEST]] in the set, or the Scene Tracker cannot join it
+                to its roster (directory runs only)
 
 Warnings (lines prefixed [WARN]) never change exit status; only failures do.
 
@@ -71,6 +81,12 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 NPC_MANIFEST_MARKER = "[[NPC_MANIFEST]]"
 WORLD_CALENDAR_MARKER = "[[WORLD_CALENDAR]]"
 DICE_TABLES_MARKER = "[[DICE_TABLES]]"
+BODY_CYCLES_MARKER = "[[BODY_CYCLES]]"
+# Fields BODY_CYCLES schema 2 (draft) adds. The pipeline emits schema 1 only until the
+# consumer reads schema 2 (BODY_CYCLES status note, §5.2).
+BODY_CYCLES_V2_TOP = ("shapes", "clocks")
+BODY_CYCLES_V2_CYCLE = ("subject", "shape", "follows", "inject", "concealed")
+BODY_CYCLES_V2_PHASE = ("during", "tags", "lead", "window")
 # Inline revision markers belong only on the Drafts side; the Export side's sole
 # revision marker is REVISED_FILES.md. A marker that reached a JSON string value
 # leaked through the mini-Compiler (agent_roles/revise/04_The_Compiler_mini.md
@@ -396,6 +412,120 @@ def check_dice_tables(entry, warn):
                 seen_step_ids.add(sid)
 
 
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def check_body_cycles(entry, warn, info=None):
+    """Validate a [[BODY_CYCLES]] carrier (BODY_CYCLES §2/§3, schema 1) - WARN-only.
+
+    Cycles are optional and the Scene Tracker drops anything malformed with a
+    console warning, so nothing here is fatal; these warnings catch producer
+    mistakes that would make a cycle silently seed nothing, seed wrongly, or (for
+    schema-2 fields) be read by a schema-1 consumer in a way the contract calls
+    unsafe. Cycle ids are collected into info for the export-set manifest join.
+    """
+    # Same enabled-but-inert convention as [[WORLD_CALENDAR]] / [[DICE_TABLES]].
+    if entry.get("disable") is True:
+        warn("[[BODY_CYCLES]] carrier has disable:true; the Scene Tracker reads it with a "
+             "!disable filter and will skip it (BODY_CYCLES §2) - emit it enabled with "
+             "key:[] and constant:false so it stays inert but visible")
+    if entry.get("key") not in (None, []) or entry.get("constant") is True:
+        warn("[[BODY_CYCLES]] carrier should be inert (key:[] and constant:false) so it never "
+             "reaches the prompt (BODY_CYCLES §2)")
+    content = entry.get("content")
+    try:
+        payload = json.loads(content) if isinstance(content, str) else None
+    except json.JSONDecodeError as exc:
+        warn(f"[[BODY_CYCLES]] content is not valid JSON: {exc}")
+        return
+    if not isinstance(payload, dict):
+        warn("[[BODY_CYCLES]] content must be a single JSON object")
+        return
+    schema = payload.get("schema")
+    if schema != 1 or not _is_int(schema):
+        warn(f"[[BODY_CYCLES]] 'schema' should be the integer 1, got {schema!r} (schema 2 is a "
+             "draft the Scene Tracker does not read yet - BODY_CYCLES status note)")
+    for field in BODY_CYCLES_V2_TOP:
+        if field in payload:
+            warn(f"[[BODY_CYCLES]] payload carries schema-2 field {field!r}; emit schema-1 fields "
+                 "only until the consumer implements schema 2 (BODY_CYCLES §5.2)")
+    cycles = payload.get("cycles")
+    if not isinstance(cycles, list):
+        warn("[[BODY_CYCLES]] payload should have a 'cycles' array (BODY_CYCLES §3.1)")
+        return
+    if not cycles:
+        warn("[[BODY_CYCLES]] 'cycles' is empty - identical to no carrier; drop the entry")
+        return
+    seen_ids = set()
+    for i, cycle in enumerate(cycles):
+        if not isinstance(cycle, dict):
+            warn(f"[[BODY_CYCLES]] cycles[{i}] is not an object")
+            continue
+        cid = cycle.get("id")
+        where = f"cycle {cid!r}" if isinstance(cid, str) else f"cycles[{i}]"
+        if not (isinstance(cid, str) and SLUG_RE.match(cid)):
+            warn(f"[[BODY_CYCLES]] {where} id is not a valid slug (MEMORY_CONTRACT §4 rule; "
+                 "a cycle with no id is dropped)")
+        elif cid in seen_ids:
+            warn(f"[[BODY_CYCLES]] {where} appears twice - one cycle per character in schema 1 "
+                 "(a second one's identity is unspecified, BODY_CYCLES §5.2)")
+        else:
+            seen_ids.add(cid)
+            if info is not None:
+                info.setdefault("cycle_ids", set()).add(cid)
+        for field in BODY_CYCLES_V2_CYCLE:
+            if field in cycle:
+                extra = (" - a schema-1 consumer injects it with no concealment framing, the "
+                         "one unsafe case" if field == "concealed" else "")
+                warn(f"[[BODY_CYCLES]] {where} carries schema-2 field {field!r}{extra} "
+                     "(BODY_CYCLES §5.2)")
+        label = cycle.get("label")
+        if label is not None and not (isinstance(label, str) and label.strip()):
+            warn(f"[[BODY_CYCLES]] {where} 'label' should be a non-empty string or omitted")
+        phases = cycle.get("phases")
+        if not isinstance(phases, list) or not phases:
+            warn(f"[[BODY_CYCLES]] {where} has no non-empty 'phases' array (the cycle is dropped)")
+            continue
+        length = 0
+        valid_lengths = True
+        for j, phase in enumerate(phases):
+            if not isinstance(phase, dict):
+                warn(f"[[BODY_CYCLES]] {where} phases[{j}] is not an object")
+                valid_lengths = False
+                continue
+            pname = phase.get("name")
+            if not (isinstance(pname, str) and pname.strip()):
+                warn(f"[[BODY_CYCLES]] {where} phases[{j}] missing a non-empty 'name'")
+            days = phase.get("days")
+            if not (_is_int(days) and days >= 1):
+                warn(f"[[BODY_CYCLES]] {where} phase {pname!r} 'days' should be an integer >= 1, "
+                     f"got {days!r} (the cycle is dropped)")
+                valid_lengths = False
+            else:
+                length += days
+            note = phase.get("note")
+            if note is not None:
+                if not isinstance(note, str):
+                    warn(f"[[BODY_CYCLES]] {where} phase {pname!r} 'note' should be a string")
+                elif "\n" in note:
+                    warn(f"[[BODY_CYCLES]] {where} phase {pname!r} note spans several lines; keep "
+                         "it to one - it is injected every reply while the phase lasts (§3.3)")
+            for field in BODY_CYCLES_V2_PHASE:
+                if field in phase:
+                    warn(f"[[BODY_CYCLES]] {where} phase {pname!r} carries schema-2 field "
+                         f"{field!r} (BODY_CYCLES §5.2)")
+        start = cycle.get("startDay")
+        if start is not None:
+            if not (_is_int(start) and start >= 1):
+                warn(f"[[BODY_CYCLES]] {where} 'startDay' should be an integer >= 1, got "
+                     f"{start!r} (the consumer falls back to 1)")
+            elif valid_lengths and start > length:
+                warn(f"[[BODY_CYCLES]] {where} 'startDay' {start} exceeds the cycle length "
+                     f"{length}; the consumer wraps it, but the producer should resolve the "
+                     "opening point within one cycle (§6)")
+
+
 def check_lorebook(data, fail, info=None, warn=None):
     entries = data.get("entries")
     if not isinstance(entries, dict):
@@ -406,6 +536,7 @@ def check_lorebook(data, fail, info=None, warn=None):
     manifests = []
     calendars = []
     dice_tables = []
+    body_cycles = []
     for key, entry in entries.items():
         label = entry.get("comment") or key
         position = entry.get("position")
@@ -433,12 +564,25 @@ def check_lorebook(data, fail, info=None, warn=None):
             calendars.append(entry)
         if DICE_TABLES_MARKER in comment:
             dice_tables.append(entry)
+        if BODY_CYCLES_MARKER in comment:
+            body_cycles.append(entry)
     if len(manifests) > 1:
         fail(f"{len(manifests)} [[NPC_MANIFEST]] entries in one lorebook - the contract allows at most one")
     for entry in manifests:
         kind = check_manifest(entry, valid_uids, fail)
         if info is not None and kind == "director":
             info["director_manifest"] = True
+        if info is not None:
+            # Collect npc ids for the BODY_CYCLES export-set join (best effort; the
+            # manifest's own failures are reported by check_manifest above).
+            try:
+                payload = json.loads(entry.get("content") or "")
+            except (json.JSONDecodeError, TypeError):
+                payload = None
+            if isinstance(payload, dict):
+                for npc in payload.get("npcs") or []:
+                    if isinstance(npc, dict) and isinstance(npc.get("id"), str):
+                        info.setdefault("npc_ids", set()).add(npc["id"])
     if warn is not None:
         if len(calendars) > 1:
             warn(f"{len(calendars)} [[WORLD_CALENDAR]] entries in one lorebook - the Scene Tracker "
@@ -450,6 +594,11 @@ def check_lorebook(data, fail, info=None, warn=None):
                  "uses the first and ignores the rest (DICE_ORACLE §2)")
         for entry in dice_tables:
             check_dice_tables(entry, warn)
+        if len(body_cycles) > 1:
+            warn(f"{len(body_cycles)} [[BODY_CYCLES]] entries in one lorebook - the Scene Tracker "
+                 "uses the first and ignores the rest (BODY_CYCLES §2)")
+        for entry in body_cycles:
+            check_body_cycles(entry, warn, info)
 
 
 def check_preset(data, fail):
@@ -566,6 +715,18 @@ def main(argv):
                "(WORLD_FORGE_SYNC §2)")
         print(f"[FAIL] (export set)\n       - {msg}")
         total_failures += 1
+
+    # BODY_CYCLES §3.2: the Scene Tracker resolves a cycle's slug id to its roster
+    # through the NPC manifest, so a cycle id no manifest declares reaches nobody.
+    # WARN-only (the seam degrades gracefully); directory runs only.
+    if target.is_dir():
+        orphans = sorted(info.get("cycle_ids", set()) - info.get("npc_ids", set()))
+        if orphans:
+            print("[WARN] (export set)\n       [WARN] [[BODY_CYCLES]] cycle id(s) "
+                  f"{orphans} match no npc id in any [[NPC_MANIFEST]]; the Scene Tracker joins "
+                  "a cycle to its roster through the manifest, so these reach nobody "
+                  "(BODY_CYCLES §3.2 / §6)")
+            total_warnings += len(orphans)
 
     print(f"\n{len(files)} file(s) checked, {total_failures} failure(s), {total_warnings} warning(s).")
     return 1 if total_failures else 0

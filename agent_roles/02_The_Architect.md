@@ -385,6 +385,32 @@ The dice fix *what is true*; the model invents *how it plays out* (§3.5). The m
 
 > ⚠️ **`disable: false` is load-bearing** — exactly as for the calendar carrier: the Scene Tracker reads candidate entries with a `!disable` filter, so a disabled dice carrier is silently skipped and the world provides no tables. `key: []` + `constant: false` keep it inert. Keep pool values and outcome `text` as short tokens/phrases (the dice fix *what*; the model narrates *how*). The Editor (Step 4.8) hard-fails a malformed payload and soft-flags the shape-not-choreography anti-patterns above; `python tools/validate_export.py Export/` (Compiler Step 8) flags a `pick` with no pool, a forward `when`, a step that is both pick and roll, or a bad `mode`/`turns` as `[WARN]`.
 
+### Body Cycles carrier (conditional — `contracts/BODY_CYCLES.md`, schema 1)
+
+**Author this only if** Master Design Section 1 carries a `**Body Cycles (Scene Tracker seed):**` line (the Refiner records it from World Seed Section 2i). If there is none, skip this entirely — cycles are opt-in and absent ⇒ no carrier. Never add a cycle the seed did not name, not even for a character whose biology seems to call for one.
+
+When present, append one **carrier block** to the end of `Drafts/Tier1_World_Entries.md` (after the World Calendar and Dice Oracle carriers if they exist). Like them it is **not a narrative lorebook entry**: it is an inert data carrier the Compiler transcribes into the World Lorebook JSON. It carries no prose, no trigger keys, and **no Position Rationale**. Use this exact form:
+
+```
+### CARRIER: [[BODY_CYCLES]] (Scene Tracker cycle seed — not a narrative entry)
+**Comment:** [[BODY_CYCLES]] body cycles
+**Flags:** disable: false (ENABLED), key: [], constant: false, position: 0
+**Payload (single JSON object, emitted verbatim into `content`):**
+{"schema":1,"cycles":[{"id":"anna_larsson","label":"cycle","startDay":19,"phases":[{"name":"menstrual","days":5,"note":"…"},{"name":"follicular","days":8,"note":"…"},{"name":"ovulation","days":3,"note":"…"},{"name":"luteal","days":12,"note":"…"}]}]}
+```
+
+Build the payload from the Master Design line (`contracts/BODY_CYCLES.md` §3 is the authority):
+- `schema`: always `1`. **Emit schema-1 fields only.** The contract's schema 2 (clocks, followers, shapes, tags, lead-ins, windows, `inject`, `concealed`, `subject: "user"`) is a draft the Scene Tracker does not read yet, and a schema-1 reader would inject a `concealed` cycle with no concealment, which is the one case that leaks (`BODY_CYCLES.md` §5.2).
+- `cycles`: one object per character the Master Design names, each with:
+  - `id`: the character's canonical name slugged by the NPC Memory Contract rule (lowercase, non-alphanumerics → `_`, collapsed, trimmed: `Anna Larsson` → `anna_larsson`), the **same** id the Compiler's manifest derives for that character (Step 7.7). Never a UID, never a nickname. The Scene Tracker joins the cycle to its roster through the manifest, so a cycle id that matches no manifest npc reaches nobody.
+  - `label` *(optional)*: the seed's label; omit when it is `cycle` or blank.
+  - `startDay`: the Refiner's resolved integer (≥ 1, at most the cycle's total length). Omit only when it is `1`.
+  - `phases`: in the seed's order, each `{"name": "<name>", "days": <int ≥ 1>, "note": "<one line>"}`. Carry each `note` **verbatim**; omit `note` when the seed gave none. Do not declare a total length (it is the sum of `days`), and do not reorder phases.
+- **One cycle per character, and none for `{{user}}`.** A second cycle on one character has no defined identity in the schema-1 store, and `{{user}}` has no id in schema 1. Both are Refiner gaps; if one reached you, halt and surface rather than pick.
+- **Notes stay observable and one line long.** Each note is injected into every reply while its phase lasts. It says what colors behavior and what others can notice, never physiology or clinical vocabulary (the embodied-baseline register rule applies, for the same reason: the model echoes the register it is given). It never states what the character "must" do, and it never names a mechanic.
+
+> ⚠️ **`disable: false` is load-bearing**, exactly as for the calendar and dice carriers: the Scene Tracker reads candidates with a `!disable` filter, so a disabled cycle carrier is silently skipped. `key: []` + `constant: false` keep it inert. **The cycle must never reach the model any other way.** Do not author a phase-keyed lorebook entry that relies on the injected line to fire it (the Scene Tracker's block is not world-info scanned, `BODY_CYCLES.md` §1.4), and do not write the current phase into any card or Tier 3 state: the phase is derived per chat, and a written-in phase is wrong by the second week. Richer per-phase character substrate may still live in the character's Tier 2 entries as ordinary keyword-fired content. The Editor (Step 4.8b) hard-fails a malformed payload; `python tools/validate_export.py Export/` (Compiler Step 8) re-checks it as `[WARN]`s.
+
 ---
 
 ## 7. CHARACTER LOREBOOK ENTRIES — `Drafts/Tier2_[CharName]_Entries.md`
@@ -1124,6 +1150,7 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] All entries have trigger keys, injection position, order priority
 - [ ] **Every entry has a Position Rationale field — marked "DEFAULT" for default position+flags, or a one-sentence justification referencing Notes_On_functionality for any non-default choice**
 - [ ] **World Calendar carrier (only if Master Design Section 1 has a calendar): one `[[WORLD_CALENDAR]]` block, `disable: false` (ENABLED) + `key: []` + `constant: false`, 0-indexed months, payload built from the seed (`contracts/WORLD_FORGE_SYNC.md` §5)**
+- [ ] **Body Cycles carrier (only if Master Design Section 1 has a Body Cycles line): one `[[BODY_CYCLES]]` block, `disable: false` (ENABLED) + `key: []` + `constant: false`; `schema: 1` with schema-1 fields only; each `id` the manifest slug of the canonical name; phases in seed order with integer `days ≥ 1` and verbatim one-line notes; `startDay` the Refiner's resolved value; one cycle per character, none for `{{user}}`; no cycle the seed did not name (`contracts/BODY_CYCLES.md`)**
 
 ### Tier 2 — Character Lorebook Entries
 - [ ] Physical description entry for every major character (anatomical order)

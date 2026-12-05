@@ -217,6 +217,119 @@ Still a Draft; nothing reads it.
 - `contracts/OUTCOME_AUTHORITY.md` §8 — combat resolution pointed at
   `RPG_STATS.md`; it belongs to `RESOLUTION.md`.
 
+## 2026-12-05 — Body cycles: producer wired (schema 1) (#99)
+
+`contracts/BODY_CYCLES.md` schema 1 has been live on the consumer side since
+July, but nothing in the pipeline emitted it. The channel fired only on
+hand-authored carrier entries. This wires the producer along the same seven
+sites the calendar and dice carriers use. The contract's §6 policy question
+(which characters get a cycle, and who decides) is answered **opt-in**: the
+Interviewer asks once, records only the characters the user names, and no
+downstream agent may add one. The pipeline emits **schema-1 fields only**. That
+resolves the contract's conflicting wording ("emit schema 1" in the status note
+versus "target schema 2" in §6). Schema 2 stays a draft; a schema-1 consumer
+would inject a `concealed` cycle unconcealed. Schema-1 limits held throughout:
+one cycle per character, no `{{user}}` cycle, no concealed conditions, and a
+shared rhythm authored as identical copies.
+
+### Added
+- `templates/World_Seed_Template.md` — **§2i Body Cycles** (optional,
+  per character: canonical name, label, ordered phases with whole-day lengths and
+  one-line observable notes, opening point) plus a current-limits box and a
+  Section 2 checklist line.
+- `agent_roles/00_The_Interviewer.md` — Section 2 opt-in question ("is there
+  anyone whose body runs on a rhythm the story should track?"), elicitation of
+  phases/notes/opening point, the four limits, and a sign-off line.
+- `agent_roles/01_The_Refiner.md` — Master Design Section 1
+  `**Body Cycles (Scene Tracker seed):**` record line. It resolves the opening
+  point to `startDay` and runs gap checks: unknown or inconsistent name,
+  `{{user}}`, a second cycle, a concealed condition, sexual content without a
+  stated adult or with intimacy out of scope. Also a sign-off line.
+- `agent_roles/02_The_Architect.md` — §6 **Body Cycles carrier** block:
+  enabled-but-inert flags, `schema: 1`, `id` = the NPC-manifest slug of the
+  canonical name, notes verbatim, and a ban on writing a current phase anywhere
+  else. Plus a Tier 1 checklist line.
+- `agent_roles/03_The_Editor.md` — **Step 4.8b** Body Cycles Carrier Validation
+  (hard fails: disabled carrier, bad JSON, wrong schema or schema-2 fields, bad or
+  `{{user}}` or duplicate id, malformed phases, `startDay` out of range, an
+  untraced cycle, adults-only/intimacy scope; soft flags: traceability, note
+  register, a written-in current phase, disagreeing shared rhythms). Also a
+  sign-off line.
+- `agent_roles/04_The_Compiler.md` — **Step 7.10** emission into the World
+  Lorebook, including **7.10c**: every cycle `id` must match a manifest npc id,
+  or the Compiler halts and surfaces it. Also Step 5 pointer, Step 8 check, and
+  sign-off line.
+- `tools/validate_export.py` — `check_body_cycles` (WARN-only: carrier flags,
+  parse, `schema: 1`, schema-2 fields with `concealed` called out, slug validity
+  and uniqueness, phases, `days ≥ 1`, one-line notes, `startDay` range) and an
+  export-set WARN for cycle ids that match no `[[NPC_MANIFEST]]` npc. Sample
+  exports validate identically before and after.
+
+### Changed
+- `agent_roles/revise/00_The_Reviser.md`, `02_The_Architect_mini.md`,
+  `03_The_Editor_mini.md`, `04_The_Compiler_mini.md` — the cycle carrier joins
+  the inert-carrier handling. Edits are `tier1_world_rule_modify`, with a
+  warning that the carrier is a seed and running chats keep their old cycles.
+  The mini-Compiler preserves the carrier UID. A character rename moves the
+  cycle `id` with it, and the rename is flagged together with memory orphaning.
+- `agent_roles/Converter/00_The_Converter.md` + `templates/Convert_Brief_Template.md`
+  — §2i matrix row and brief line. A cycle rides with its character and drops
+  with a dropped character or one who becomes the new protagonist. Rebaseline
+  keeps it.
+- `contracts/BODY_CYCLES.md` — status → schema 1 Established (both sides). §6 is
+  rewritten as in force for schema 1, with the policy answer and limits recorded
+  and the checklist split into in-force and **(v2)** items. **The ST fork's
+  read-only mirror needs a re-sync** (`scripts/sync-contracts.sh`).
+- `contracts/README.md`, `CLAUDE.md` — status lines updated; new cross-file
+  consistency row for the Body Cycles seam.
+
+---
+
+## 2026-12-05 — Body cycles: schema 2 draft — world clocks, followers, enforceable tags
+
+Checking the body cycles contract against its two motivating cases turned up
+gaps. A moon is one clock, but schema 1 made every lycanthrope carry a private
+copy of it, and the copies could drift apart. Phases were free text the fork
+could only inject, never enforce. Every cycle was injected every turn whether
+its character was present or not, and a secret lycanthropy went into the
+prompt as plain narrator knowledge. Schema 2 is a strict superset of schema 1
+that closes these gaps. It is a **Draft on both sides**: the fork's consumer
+still implements schema 1, and producers keep emitting schema 1 until it
+implements schema 2. One degradation case, concealment, is the reason.
+Contract-only change; no agent spec, template, or validator is touched (the
+producer side remains unwired).
+
+### Added
+- `contracts/BODY_CYCLES.md` — **world clocks** (`clocks[]`) and **followers**
+  (`follows` + per-phase `during`; a clock phase no follower phase covers leaves
+  it dormant); a fractional **`period`** on clocks so a 29.53-day moon does not
+  drift; reserved phase **tags** (`fertile`, `heat`, `transformed`, `impaired`;
+  `x-` for world-specific) as the one thing the consumer interprets; a
+  **next-change countdown** in every line and optional per-phase **lead-ins**;
+  **time-of-day windows** (tags inactive and an `outside` note outside the
+  window; ignored when time of day is not tracked); **injection scope**
+  (`present` / `always` / `never`); **concealed** cycles with a pinned framing
+  line; reusable **shapes**; `(subject, label)` cycle identity so one character
+  can carry two cycles; `subject: "user"` cycles bound by principle #14; a
+  table of how a schema-1 consumer degrades on a schema-2 payload (§5.2); and an
+  open item to pin the Scene Tracker's time-of-day vocabulary before
+  ratification.
+
+### Changed
+- `contracts/BODY_CYCLES.md` — `{{user}}` cycles move out of "deferred";
+  pregnancy gets a recorded direction (a non-wrapping track anchored at runtime,
+  suspending a cycle by identity) as the likely §7.1 generic-carrier trigger;
+  producer-conformance checklist and `check_body_cycles` scope expanded for
+  schema 2.
+- `contracts/README.md`, `CLAUDE.md` — BODY_CYCLES status lines name schema 2 as
+  a Draft.
+
+### Fixed
+- `contracts/BODY_CYCLES.md` §7.1 — removed a near-verbatim duplicated
+  paragraph.
+
+---
+
 ## 2026-11-16 — The Erotic Register: opt-in explicit and pornographic worlds, Indulgence, adults-only gate (#97)
 
 Until now the intimacy machinery treated erotic payoff itself as a failure: the

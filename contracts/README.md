@@ -9,7 +9,7 @@ SillyTavern extensions in the fork.
 | [`MEMORY_CONTRACT.md`](./MEMORY_CONTRACT.md) | The npc-memory data channel: `[[NPC_MANIFEST]]`, facets, stable ids, the `npcmem` turn tag, scenes registry, prose fallback. |
 | [`WORLD_FORGE_SYNC.md`](./WORLD_FORGE_SYNC.md) | The runtime seams: Director-card tag, narration-surface alias coverage, the `</style_contract>` marker, `style_override` runtime, the `[[WORLD_CALENDAR]]` Scene Tracker date seed, plus a producer conformance checklist. |
 | [`DICE_ORACLE.md`](./DICE_ORACLE.md) | The dice oracle channel: the `[[DICE_TABLES]]` carrier entry, roll-table payload (pools, procedures, conditional steps, `framing`), and the Scene Tracker's authoritative-facts injection. |
-| [`BODY_CYCLES.md`](./BODY_CYCLES.md) | Recurring body states: the `[[BODY_CYCLES]]` carrier, per-character cycle seed payload, and phase derivation from the Scene Tracker day counter. **Consumer implemented, producer not wired** — no agent spec emits the carrier yet, so it fires only on hand-authored entries. |
+| [`BODY_CYCLES.md`](./BODY_CYCLES.md) | Recurring body states: the `[[BODY_CYCLES]]` carrier, per-character cycle seed payload, and phase derivation from the Scene Tracker day counter. **Schema 1: Established** — the consumer reads it and the pipeline emits it (World Seed §2i, opt-in per character, through Architect §6 / Editor Step 4.8b / Compiler Step 7.10 / `check_body_cycles`). **Schema 2: Draft on both sides** — world clocks (a moon) and cycles that follow them, enforceable phase tags, lead-ins, time-of-day windows, injection scope, concealed cycles, shapes, `{{user}}` cycles; producers must keep emitting schema 1 until the consumer implements it. |
 | [`RPG_STATS.md`](./RPG_STATS.md) | RPG stats: the `[[RPG_STATS]]` carrier with the world's stat system, item catalog (weapons with magazine / internal / direct feeds, fire modes, durability), authored starting sheets for `{{user}}` and the cast, the bestiary of enemy types with stat ranges and loot, a small economy (currency item, condition-based prices, fixed and wandering vendors with randomized funds), scavenge tables, and carry weight. The fork owns all live state per chat. **Draft** — neither side built. |
 | [`OUTCOME_AUTHORITY.md`](./OUTCOME_AUTHORITY.md) | Outcome authority: `{{user}}`'s message is an attempt, never a state write. Order of authority, the closed list of state writers, pinned rolls, the legality check, downed, recovery, and death, and a sketched `outcome_authority` preset block. No carrier. **Draft** — exploration, neither side built. |
 | [`RESOLUTION.md`](./RESOLUTION.md) | Resolution: the engine half of the RPG layer — dice, math, modifiers, time, combat, and how attempts are parsed. Authored from the fork side, which owns the runtime; World Forge produces only the data it consumes. No carrier. **Placeholder**, except §2 attempt interpretation (the beat vocabulary: which clauses of `{{user}}`'s message roll, change state, or bring up HUD actions) and §3 combat (the exchange and its action/move budget, range bands and the `position` beat, overwatch, enemy intent and targeting, and the "no more harm, no less" narration rule; awareness and ambush, suppression, standing orders, breaking contact, chases, terrain, stamina, and death, including `{{user}}`'s), and §4 the core roll (d100 with additive named modifiers, one roll per action, armor and pierce, stress as the body's response to danger), which are **Draft**. |
@@ -24,11 +24,13 @@ the two sides of a seam land independently:
 
 - **Established** — both sides live. The extensions read it and the producer
   pipeline conforms to it. `MEMORY_CONTRACT.md`, `WORLD_FORGE_SYNC.md`,
-  `DICE_ORACLE.md`.
+  `DICE_ORACLE.md`, `BODY_CYCLES.md` (schema 1; its schema 2 is a Draft
+  revision in the same file).
 - **Established (consumer only)** — the extension reads it, but no agent spec
   emits its carrier yet, so it fires only on hand-authored entries. The payload
   shape is settled and versioned; the producer-conformance section is the expected
-  shape rather than an in-force requirement. `BODY_CYCLES.md`.
+  shape rather than an in-force requirement. No contract is in this state at
+  present (`BODY_CYCLES.md` schema 1 was, until its producer was wired).
 - **Draft** — a design agreement for a seam that does not exist on either side.
   Nothing reads it, no agent spec references it, producers must not emit its
   carrier. Drafts live here so both sides can be designed against one shape

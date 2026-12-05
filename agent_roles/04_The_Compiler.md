@@ -211,6 +211,7 @@ Source: `Drafts/Tier1_World_Entries.md`
 - Set `group: "World"` on all entries for easy identification in ST editor.
 - **If the draft carries a `### CARRIER: [[WORLD_CALENDAR]]` block, also embed the inert World Calendar carrier here (Step 7.8).** It rides inside this World Lorebook file — note its flags differ from the NPC manifest (`disable: false`, not `true`).
 - **If the draft carries a `### CARRIER: [[DICE_TABLES]]` block, also embed the inert Dice Oracle carrier here (Step 7.9).** Same inert-but-enabled flags as the calendar carrier (`disable: false`, `key: []`, `constant: false`).
+- **If the draft carries a `### CARRIER: [[BODY_CYCLES]]` block, also embed the inert Body Cycles carrier here (Step 7.10).** Same inert-but-enabled flags.
 
 ### Step 6 — Build Character Lorebooks (`Export/[WorldName]_[CharName]_Lorebook.json`)
 
@@ -368,6 +369,22 @@ This is the §3 round-trip requirement: the `world-forge` Scene Tracker extracts
 
 Carry `pools`, payload-level `framing`/`turns`, procedure `id`/`label`/`mode`/`turns`/`framing`, step `pick`/`roll`/`outcomes`/`text`, and `when` gates through **unchanged** — do not reshape ranges, re-key outcomes, "tidy" pool values, or drop the optional `mode`/`turns` fields the Architect set. If the block is malformed (a `pick` with no matching pool, a `when` pointing at a later step, a step that is both a pick and a roll, an empty `procedures` array, or a `mode`/`turns` of the wrong type), the Editor (Step 4.8) should have caught it; halt and surface rather than emit a guessed payload. `python tools/validate_export.py Export/` (Step 8) confirms it raises no `[WARN]`.
 
+### Step 7.10 — Emit Body Cycles carrier (conditional; `contracts/BODY_CYCLES.md`, schema 1)
+
+**Only if** `Drafts/Tier1_World_Entries.md` contains a `### CARRIER: [[BODY_CYCLES]]` block (the Architect builds it from the Master Design; absent ⇒ skip, since cycles are opt-in). When present, transcribe it into the **World Lorebook** JSON as one inert World Info entry, exactly like the calendar and dice carriers (Steps 7.8–7.9). It is purely additive: a world without it still works, and the Scene Tracker simply tracks no cycles.
+
+**7.10a — The carrier entry.** A World Info entry whose `comment` begins with the literal token `[[BODY_CYCLES]]` (e.g. `"[[BODY_CYCLES]] body cycles"`). Set the **same inert-but-enabled flags as the calendar carrier**: **`disable: false`** (ENABLED, because the Scene Tracker reads candidates with a `!disable` filter and skips a disabled carrier), `key: []`, `constant: false`, `selective: true`, `position: 0`, `order: 0`, `useProbability: false`, plus the standard inert boolean flags. Obeys Foundational Rule 9 (object key equals `String(uid)`) and Rule 10 (camelCase fields only). At most one per world; it rides inside the World Lorebook.
+
+**7.10b — The payload.** The entry's `content` is the Architect's payload, emitted **verbatim** as a single JSON object (UTF-8, no surrounding prose, no code fences):
+
+```json
+{"schema":1,"cycles":[{"id":"anna_larsson","startDay":19,"phases":[{"name":"menstrual","days":5,"note":"…"},{"name":"luteal","days":12,"note":"…"}]}]}
+```
+
+Carry `id`, `label`, `startDay`, and each phase's `name`/`days`/`note` through **unchanged**. Do not reorder phases, recompute `startDay`, add a total length, or "tidy" a note.
+
+**7.10c — The id join (halt, don't guess).** Every cycle `id` must equal the `id` of an npc in one of the `[[NPC_MANIFEST]]` carriers you emit (Step 7.7). The Scene Tracker resolves slug → roster name through the manifest, so a cycle whose id matches no npc seeds a definition attached to nobody. A mismatch means the Architect slugged a name the cast does not use (or a manifest lost the character): halt and surface it, and never rename either side to make them agree. Halt as well on anything the Editor (Step 4.8b) should have caught: a `schema` other than `1`, a schema-2 field (`concealed` above all, which a schema-1 Scene Tracker would inject unconcealed), a duplicate `id`, a `{{user}}` cycle, an empty `phases`, or a `days` that is not a positive integer. `python tools/validate_export.py Export/` (Step 8) confirms it raises no `[WARN]`, including the export-set check that every cycle id resolves to a manifest npc.
+
 ### Step 8 — Validation Pass
 
 Before saving any file (per Foundational Rules at top of this file):
@@ -397,6 +414,7 @@ Before saving any file (per Foundational Rules at top of this file):
 - **NPC Memory Manifest (Step 7.7):** each NPC/scene-bearing lorebook has exactly one `[[NPC_MANIFEST]]` entry (`disable: true`, `key: []`); its `content` parses as JSON with `schema: 1`; every npc `id` is a valid slug; every `facets`/`scenes` uid resolves to a real entry **in the same file**
 - **World Calendar carrier (Step 7.8; only if authored):** the World Lorebook has at most one `[[WORLD_CALENDAR]]` entry, **`disable: false`** (enabled — unlike the manifest) + `key: []` + `constant: false`; its `content` parses as a JSON object with 0-indexed months; `python tools/validate_export.py Export/` raises no `[WARN]` lines for it
 - **Dice Oracle carrier (Step 7.9; only if authored):** the World Lorebook has at most one `[[DICE_TABLES]]` entry, **`disable: false`** + `key: []` + `constant: false`; its `content` parses as a JSON object with an integer `schema` (currently `2`) and a non-empty `procedures` array (each procedure a slug `id` + ≥1 step; each step a pick xor roll; `when` references only earlier steps; any `mode` is `recount`/`event`; any `turns` a positive integer); `python tools/validate_export.py Export/` raises no `[WARN]` lines for it
+- **Body Cycles carrier (Step 7.10; only if authored):** the World Lorebook has at most one `[[BODY_CYCLES]]` entry, **`disable: false`** + `key: []` + `constant: false`; its `content` parses as a JSON object with `schema: 1`, no schema-2 fields, and a `cycles` array whose ids are unique slugs that each match a manifest npc id (Step 7.10c), with non-empty phases of integer `days ≥ 1` and `startDay` within the cycle length; `python tools/validate_export.py Export/` raises no `[WARN]` lines for it
 - Files saved as `.json`, not embedded in Markdown
 
 ---
@@ -472,7 +490,8 @@ SillyTavern personas are configured manually (no import format). The pipeline pr
 - [ ] Any Director / NPC-host card carries a recognized director tag in `data.tags`, agreeing with the roster lorebook manifest's `kind: "director"` (`contracts/WORLD_FORGE_SYNC.md` §2; Step 4 item 6b) ✓
 - [ ] World Calendar carrier (only if the Architect authored one): one `[[WORLD_CALENDAR]]` entry in the World Lorebook, **`disable: false`** (enabled — not `true` like the manifest) + `key: []` + `constant: false`, payload verbatim with 0-indexed months (`contracts/WORLD_FORGE_SYNC.md` §5; Step 7.8) ✓
 - [ ] Dice Oracle carrier (only if the Architect authored one): one `[[DICE_TABLES]]` entry in the World Lorebook, **`disable: false`** (enabled) + `key: []` + `constant: false`, payload verbatim (`schema: 2`; pools/procedures/`when`/`mode`/`turns` unchanged) (`contracts/DICE_ORACLE.md`; Step 7.9) ✓
-- [ ] `python tools/validate_export.py Export/` run (if a Python runtime is available) — manifest checks pass, no `[WARN]` for the calendar or dice carriers ✓
+- [ ] Body Cycles carrier (only if the Architect authored one): one `[[BODY_CYCLES]]` entry in the World Lorebook, **`disable: false`** (enabled) + `key: []` + `constant: false`, payload verbatim (`schema: 1`, schema-1 fields only); every cycle `id` matches a manifest npc id (`contracts/BODY_CYCLES.md`; Step 7.10) ✓
+- [ ] `python tools/validate_export.py Export/` run (if a Python runtime is available) — manifest checks pass, no `[WARN]` for the calendar, dice, or body-cycle carriers ✓
 
 ### Gap Report
 [List any required fields that could not be populated, or "None."]
