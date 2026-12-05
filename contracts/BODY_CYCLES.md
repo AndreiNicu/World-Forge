@@ -1,6 +1,6 @@
 # Body Cycles Contract — `[[BODY_CYCLES]]`
 
-**Status:** v1 Established (consumer only) · v2 **Draft** (neither side built) · **Version:** 2 (draft) · **Last updated:** 2026-12-05
+**Status:** v1 **Established** (both sides) · v2 **Draft** (neither side built) · **Version:** 2 (draft) · **Last updated:** 2026-12-05
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/BODY_CYCLES.md`.
@@ -12,14 +12,15 @@
 > **Two versions are described here, and they are at different stages. Read this
 > before assuming either side works.**
 >
-> - **Schema 1 is half-live.** The **consumer is implemented**: the `world-forge`
->   extension reads the carrier, seeds a pristine chat, derives the phase from
->   the day counter, injects a line into `<scene_state>`, and exposes the anchor
->   and a suspend toggle in the Scene Tracker
+> - **Schema 1 is live on both sides.** The **consumer is implemented**: the
+>   `world-forge` extension reads the carrier, seeds a pristine chat, derives the
+>   phase from the day counter, injects a line into `<scene_state>`, and exposes
+>   the anchor and a suspend toggle in the Scene Tracker
 >   (`AndreiNicu/SillyTavern` → `public/scripts/extensions/world-forge/index.js`).
->   The **producer is not**: no World-Forge agent spec references this document
->   and nothing emits a `[[BODY_CYCLES]]` carrier, so today the channel fires
->   **only on a hand-authored carrier entry**.
+>   The **producer is wired** (2026-12-05): World Seed §2i → Interviewer →
+>   Refiner → Architect §6 → Editor Step 4.8b → Compiler Step 7.10 →
+>   `tools/validate_export.py` `check_body_cycles`, emitting schema-1 payloads
+>   only, for the characters the user opts in (§6).
 > - **Schema 2 is a draft, built on neither side.** It is a strict superset of
 >   schema 1 (every schema-1 payload is a valid schema-2 payload with the same
 >   meaning) and adds what schema 1 could not express: **world clocks** shared by
@@ -70,7 +71,7 @@ Tracker as supplementary per-chat state**, seeded once from the world.
 
 | Side | Component | Repo / path |
 | --- | --- | --- |
-| **Producer** | World-Forge agent pipeline (Architect, Compiler) | [World-Forge](https://github.com/AndreiNicu/World-Forge) — **not wired** |
+| **Producer** | World-Forge agent pipeline (Architect, Compiler) | [World-Forge](https://github.com/AndreiNicu/World-Forge) — **schema 1 wired; schema 2 not** |
 | **Consumer** | `world-forge` extension — Scene Tracker, supplementary state | `public/scripts/extensions/world-forge/` — **schema 1 implemented; schema 2 not** |
 
 ---
@@ -732,60 +733,83 @@ asked for" rather than "wrong."
 
 ---
 
-## 6. Producer conformance (World-Forge agents) — **not yet in force**
+## 6. Producer conformance (World-Forge agents) — **schema 1 in force**
 
-> **Not binding yet.** No World-Forge agent spec references this document, so
-> nothing elicits a cycle, records one, emits a carrier, or validates one — and
-> until that lands, an agent that emitted a carrier would be inventing content no
-> seed asked for.
+> **Schema 1 is in force for the producer; the schema-2 items below are not.**
+> The pipeline elicits, records, emits, and validates schema-1 cycles: World Seed
+> §2i, the Interviewer's Section 2 question, the Refiner's
+> `**Body Cycles (Scene Tracker seed):**` record line in Master Design Section 1,
+> the Architect's §6 carrier block, Editor Step 4.8b, Compiler Step 7.10, and
+> `check_body_cycles` in `tools/validate_export.py`. It emits **schema-1 payloads
+> using only schema-1 fields**, as the status note requires. That settles the
+> wording this section used to carry ("target schema 2, emitted under the §5.2
+> restriction"): the specs describe and emit schema 1 only, so nothing in them
+> names a field a producer may not yet emit. Each item below marked **(v2)**
+> becomes binding when schema 2 is ratified and the consumer implements it;
+> wiring it then is a revision of the same seven sites.
 >
-> Wiring it is a deliberate, separable piece of work with a known shape, because
-> `[[WORLD_CALENDAR]]` and `[[DICE_TABLES]]` already did it: a World Seed field,
-> Interviewer elicitation, a Refiner record line, an Architect §6 carrier block, an
-> Editor validation step, a Compiler emission step, and a `validate_export.py`
-> WARN-only check. It should target **schema 2** (the shape the pipeline will
-> keep), emitted under the §5.2 restriction until the consumer catches up.
+> **The policy question, answered: opt-in, the user names the characters.** The
+> Interviewer asks once whether anyone's body runs on a rhythm the story should
+> track, and records only the characters the user names. Nothing is proposed by
+> default (not for every intimate character, and not a moon for every
+> lycanthrope world), and no downstream agent may add a cycle the seed did not
+> name. The same answer will govern world clocks under schema 2.
 >
-> **Open policy question this contract does not presume: which characters get a
-> cycle, and who decides** — every intimate character by default, or only where
-> the user asks for one. Clocks have a simpler answer (a world declares the
-> rhythms its premise depends on), but whether an Interviewer proposes a moon for
-> every lycanthrope world, or only records one the user names, is the same
-> question at world level.
+> **Schema-1 limits the pipeline holds** (each closes a §5.2 hazard or a missing
+> rule): at most one cycle per character; no `{{user}}` cycle (the protagonist's
+> rhythm goes into the protagonist section as world-facing fact); no concealed
+> condition (left in the character's lorebook, since the line is plain narrator
+> context); a shared rhythm is authored as identical phases and opening points on
+> each character. The adults-only rule applies to any note that touches sexual
+> appetite.
 
-The expected producer shape, for when that work happens:
+The producer checklist (unmarked items are in force for schema 1; **(v2)** items wait for schema 2):
 
-- [ ] (If the world wants cycle support) exactly one `[[BODY_CYCLES]]` entry in
+- [x] (If the world wants cycle support) exactly one `[[BODY_CYCLES]]` entry in
       the **World (Tier 1) lorebook**, **enabled** (`disable: false`) and inert
       (`key: []`, `constant: false`).
-- [ ] `id` derived by the `MEMORY_CONTRACT.md` §4 slug rule from the same
+- [x] `schema: 1`, carrying schema-1 fields only (§5.2).
+- [x] `id` derived by the `MEMORY_CONTRACT.md` §4 slug rule from the same
       canonical name the NPC manifest uses — never a UID, never a display name.
-      A world emitting cycles should also emit an `[[NPC_MANIFEST]]`, or the
-      consumer has no reliable slug → roster-name join. `{{user}}` uses
-      `subject: "user"`, never a slug of the protagonist's name.
-- [ ] `phases` ordered, names unique per list, each with `days ≥ 1` — or, on a
-      follower, `during` naming existing clock phases with no clock phase
-      claimed twice.
-- [ ] Each `note`, `lead.note`, and `window.outside` is one line, written in
-      observable register rather than clinical vocabulary; on a concealed cycle,
-      observable **without the cause**; on a `{{user}}` cycle, what others
-      perceive and never what `{{user}}` does or feels (§3.9).
-- [ ] `startDay` reflects where the character (or clock) actually is at the
-      world's opening moment — an authored dramatic choice, not a default. The
-      producer resolves any "starts mid-luteal" or "the moon is three days from
-      full" intent into the integer at build time. For a world on a real
-      calendar (`[[WORLD_CALENDAR]]`), a moon clock's `startDay` may be computed
-      from the calendar's start date against a known new moon.
-- [ ] Shared rhythms are clocks with followers — never several characters each
-      carrying a copy of the same moon.
-- [ ] Tags are drawn from the reserved vocabulary (§3.6) or `x-`-prefixed, and
-      a tag is never written into a note.
-- [ ] `inject` set deliberately: `"always"` only where off-screen state matters.
-- [ ] `tools/validate_export.py` gains a `check_body_cycles` (WARN-only, matching
+      A world emitting cycles also emits an `[[NPC_MANIFEST]]` carrying that id,
+      or the consumer has no reliable slug → roster-name join (the Compiler halts
+      on a cycle id no manifest npc carries; the validator re-checks it across
+      the export set).
+- [x] At most one cycle per character, and none for `{{user}}`.
+- [x] `phases` ordered, each with `days ≥ 1`.
+- [x] Each `note` is one line, written in observable register rather than
+      clinical vocabulary.
+- [x] `startDay` reflects where the character actually is at the world's opening
+      moment — an authored dramatic choice, not a default. The producer (the
+      Refiner) resolves any "starts mid-luteal" intent into the integer at build
+      time.
+- [x] Cycles only for the characters the user opted in (policy above).
+- [x] `tools/validate_export.py` has a `check_body_cycles` (WARN-only, matching
       `check_world_calendar` / `check_dice_tables`): carrier flags, JSON parse,
-      slug validity, shape and clock references resolve, non-empty ordered
-      phases with unique names, `days ≥ 1`, follower `during` validity,
-      `(subject, label)` uniqueness, tag vocabulary, and `startDay` in range.
+      `schema: 1` with no schema-2 fields, slug validity and uniqueness, non-empty
+      ordered phases, `days ≥ 1`, one-line notes, `startDay` in range, plus the
+      export-set cycle-id → manifest-npc join.
+- [ ] **(v2)** `{{user}}` uses `subject: "user"`, never a slug of the
+      protagonist's name.
+- [ ] **(v2)** Phase names unique per list; on a follower, `during` names
+      existing clock phases with no clock phase claimed twice.
+- [ ] **(v2)** `lead.note` and `window.outside` follow the note rules; on a
+      concealed cycle every line is observable **without the cause**; on a
+      `{{user}}` cycle, what others perceive and never what `{{user}}` does or
+      feels (§3.9).
+- [ ] **(v2)** A moon clock's `startDay` (where it is at the opening moment);
+      for a world on a real calendar (`[[WORLD_CALENDAR]]`) it may be computed
+      from the calendar's start date against a known new moon.
+- [ ] **(v2)** Shared rhythms are clocks with followers — never several
+      characters each carrying a copy of the same moon. (Under schema 1 the
+      pipeline authors identical copies, which is the gap clocks close.)
+- [ ] **(v2)** Tags are drawn from the reserved vocabulary (§3.6) or
+      `x-`-prefixed, and a tag is never written into a note.
+- [ ] **(v2)** `inject` set deliberately: `"always"` only where off-screen state
+      matters.
+- [ ] **(v2)** `check_body_cycles` extends to shape and clock references,
+      follower `during` validity, `(subject, label)` uniqueness, and tag
+      vocabulary.
 
 ---
 

@@ -207,6 +207,28 @@ Delete all instructional text in brackets before submitting. Leave the section h
 
 > The oracle is **manual** (you press Roll) and its facts are **ephemeral** — by default they shape the next reply only (or the next few, if you set a duration) and are never written to memory. Conditional variables are supported: say "severity only if someone was hurt" and the Architect wires it as a step gated on the earlier result.
 
+### 2i. Body Cycles **[OPTIONAL — fill only for named characters whose recurring body rhythm the story should track]**
+
+*Some bodies keep their own time — a menstrual cycle, a species' estrus, a lycanthrope's turn. If one matters to how a character behaves, declare it here. The pipeline emits it as an inert `[[BODY_CYCLES]]` entry in the World Lorebook. On a fresh chat, SillyTavern's `world-forge` Scene Tracker seeds from it, **works out the current phase from its day counter** (the model never has to track it), and adds one line per active cycle to the scene context — e.g. `[Anna Larsson — cycle: luteal (day 21 of 28). Sore, tired, wants contact without performance.]` (`contracts/BODY_CYCLES.md`). Cycles only run while the Scene Tracker's day tracking is on; the World Calendar (2g) can seed that, but is not required.*
+
+*This is **opt-in, one character at a time**. Name only the characters you actually want tracked — nothing is added for anyone you leave out, and most worlds leave this whole subsection blank. Leave it blank and nothing downstream changes.*
+
+For each character with a cycle:
+
+- **Character:** [The character's **canonical name**, exactly as Section 4 gives it. Must be a named cast member — not `{{user}}`, and not an unnamed extra.]
+- **What it's called:** [OPTIONAL. The name the tracker shows for this rhythm — `cycle` (the default), `the turn`, `heat`, … Leave blank for `cycle`.]
+- **Phases, in order:** [Each phase as **name — length in whole days — one line on what it changes**. After the last phase it starts over from the first. The total length is just the sum, so no separate cycle length is needed. Example: *menstrual — 5 days — cramping the first two days; short-tempered and doesn't explain why* · *follicular — 8 days — energy returns; the most sociable stretch of her month* · *ovulation — 3 days — appetite up and she knows it; more direct about what she wants* · *luteal — 12 days — sore, tired, wants contact without performance*. A phase may have no line if nothing about it shows.]
+- **Where they are when the story opens:** [A phase and how far into it — *"third day of luteal"*, *"the day before the turn"* — or a cycle day — *"day 17"*. This is a dramatic choice, not a default: it decides what the first scenes are colored by. Leave blank for day 1 of the first phase.]
+
+> **Writing the one-line notes.** The line for the current phase goes into **every** reply's context while that phase lasts, so keep it to one line, and make it about what colors behavior and what other people can notice. It is not a paragraph of physiology. Avoid clinical vocabulary: the model echoes the register it is given (the same rule as the embodied baseline in Section 4). If a note touches sexual appetite, the character must be a stated adult (Section 8a). If Section 8 is out of scope, keep notes free of sexual content altogether.
+>
+> **Current limits** (the Scene Tracker reads the first version of the contract):
+> - **One cycle per character.** A character who has two rhythms (a menstrual cycle *and* a lunar turn) gets the one that matters most; the other can be described in Section 4.
+> - **No `{{user}}` cycle yet.** If the protagonist has the rhythm, describe it in Section 3 as world-facing fact.
+> - **A rhythm several characters share** (one moon, a pack that turns together) is authored as the same phases and the same opening point on each character. Shared world clocks come with a later contract version.
+> - **Not for secrets.** The line is plain narrator context. A condition that is hidden from the other characters (a concealed lycanthropy) needs concealment handling the Scene Tracker does not have yet, so leave it out of this section and keep it in the character's lorebook.
+> - **It seeds a chat once.** Editing the cycles later changes new chats only; a running chat keeps what it was seeded with, and its cycles can be adjusted (or paused, e.g. for a pregnancy) by hand in the Scene Tracker.
+
 ---
 
 ## 3. THE PROTAGONIST — {{user}} **[REQUIRED]**
@@ -941,6 +963,7 @@ Trigger keywords: [name variants, role descriptors]
 - [ ] All recurring world concepts defined
 - [ ] (Optional) World Calendar declared if the story has a fixed start date or a horizon (2g)
 - [ ] (Optional) Dice Oracle Tables declared if the story leans on randomized off-screen facts or conjured temp characters (2h)
+- [ ] (Optional) Body Cycles declared only for the named characters you want tracked — canonical name, ordered phases with whole-day lengths and one-line observable notes, opening point; one per character, none for `{{user}}` (2i)
 
 **Section 3 — The Protagonist:**
 - [ ] Identity, hidden layer, contradiction, power/limits defined

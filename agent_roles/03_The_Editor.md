@@ -438,6 +438,29 @@ Applies **only if** the Architect authored a `### CARRIER: [[DICE_TABLES]]` bloc
 
 Read-only: direct the Architect to fix the carrier; do not edit it.
 
+### Step 4.8b — Body Cycles Carrier Validation (conditional; `contracts/BODY_CYCLES.md`, schema 1)
+
+Applies **only if** the Architect authored a `### CARRIER: [[BODY_CYCLES]]` block at the end of `Drafts/Tier1_World_Entries.md`. Cycles are opt-in. Their **absence is never a gap**, so do not flag it, and never suggest adding a cycle the seed did not name. When the carrier is present, the Scene Tracker seeds every fresh chat from it, so a malformed payload silently defeats itself; validate it. `tools/validate_export.py` `check_body_cycles` is the deterministic backstop at compile time.
+
+**HARD FAIL on any of:**
+- **Disabled carrier.** The block's flags are not `disable: false`. The Scene Tracker reads candidates with a `!disable` filter and skips a disabled carrier (same enabled-but-inert convention as `[[WORLD_CALENDAR]]` and `[[DICE_TABLES]]`). The block must also be inert: `key: []`, `constant: false`.
+- **Unparseable payload.** The `**Payload**` line is not a single well-formed JSON object, or `cycles` is not an array.
+- **Wrong `schema` / schema-2 fields.** `schema` is not the integer `1`, or the payload carries any schema-2-only field (`shapes`, `clocks`, `shape`, `follows`, `subject`, `during`, `tags`, `lead`, `window`, `inject`, `concealed`). Schema 2 is a draft the Scene Tracker does not read, and `concealed` in particular would be injected unconcealed (`BODY_CYCLES.md` §5.2).
+- **Bad `id`.** A cycle's `id` is missing, is not a valid slug, or is not the slug of a canonical name used by the cast (Step 4.6). It must match the id the Compiler's manifest will derive for that character, or the cycle reaches nobody.
+- **`{{user}}` cycle or duplicate.** A cycle belongs to `{{user}}` (by `id` slugged from the protagonist's name), or two cycles share an `id`.
+- **Malformed phases.** `phases` is missing or empty; a phase has no non-empty `name`; or a phase's `days` is not an integer ≥ 1.
+- **Bad `startDay`.** Present but not an integer between 1 and the sum of the phases' `days`.
+- **Untraced cycle.** A cycle for a character the Master Design's `Body Cycles` line does not name. Cycles are opt-in, and the Architect may not add one.
+- **Adults-only / intimacy scope.** A note touching sexual appetite on a character with no stated adult age (Step 4.9a applies here too), or any sexual content in a note when intimacy is out of scope.
+
+**SOFT FLAG (report, do not block):**
+- A carrier present but the Master Design Section 1 `Body Cycles` line missing (or vice versa), or a phase list, note, or `startDay` that does not trace to it. In particular, `startDay` should match the opening point the seed chose.
+- A `note` that runs past one line, reads as physiology or clinical vocabulary, issues a behavioral mandate ("she must…"), or names a mechanic. The line is injected every reply while its phase lasts, and the model echoes its register.
+- A Tier 2 or Tier 3 entry, card field, or `depth_prompt` that states the character's **current** phase, or a phase-keyed entry that only fires when the injected line is world-info scanned (`BODY_CYCLES.md` §1.4). The phase is derived per chat, and a written-in phase drifts out of date.
+- A world shipping cycles with characters several of whom share a rhythm (one moon) but carry **different** phase lists or opening points. Confirm the disagreement is intended.
+
+Read-only: direct the Architect to fix the carrier; do not edit it.
+
 ### Step 4.9 — Intimacy Age Gate & Erotic Register Validation (conditional — runs when intimacy drafts are present)
 
 Runs whenever `Drafts/` contains any Intimacy Profile, NPC intimacy roster, protagonist intimacy profile, or Intimacy Register. Skipped when `intimacy_in_scope: false`. Read Master Design Section 10's `Intimacy Rendering (Erotic Register)` record first. Read-only as always: route every failure to the Intimacy Architect (or, for a missing age upstream, to the user via the Refiner's record).
@@ -900,6 +923,7 @@ Post-history: [checklist results + word count]
 - **NPC/Character Identity Integrity (Step 4.6): comment form + em-dash valid; one canonical name per character used verbatim; no slug collisions; multi-person entries split or marked `Shared roster entry` (interchangeable only); `{{user}}` not authored as an NPC; relationship-target + facet-label soft flags resolved ✓**
 - **World Calendar carrier (Step 4.7; only if present): `disable: false` + inert; payload parses; months 0-indexed 0–11; weekday 0–6; `end` is object/omitted/`"infinite"`; no null placeholders ✓**
 - **Dice Oracle carrier (Step 4.8; only if present): `disable: false` + inert; payload parses with integer `schema` (2); ≥1 procedure (slug `id` + ≥1 step); each step a pick xor roll; roll ranges cover the die; `when` references only earlier steps; any `mode` is recount/event; any `turns` a positive integer ✓**
+- **Body Cycles carrier (Step 4.8b; only if present): `disable: false` + inert; payload parses as `schema: 1` with no schema-2 fields; every `id` is the slug of a cast canonical name; no `{{user}}` cycle, no duplicate id; phases non-empty with names and integer `days ≥ 1`; `startDay` within 1..cycle length; every cycle traces to the Master Design line; notes one line, observable, adults-only/intimacy-scope clean ✓**
 - **All entries: Position Rationale present (DEFAULT or justified) ✓**
 - **All "DEFAULT" rationales: position + flags match documented default for tier and entry type ✓**
 - **All non-default rationales: reference Notes_On_functionality, name the goal, explain why default fails ✓**
