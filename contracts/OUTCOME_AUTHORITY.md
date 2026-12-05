@@ -1,6 +1,6 @@
 # Outcome Authority Contract — who decides what happened
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-11-19
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-05
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/OUTCOME_AUTHORITY.md`.
@@ -489,7 +489,14 @@ posture blocks:
   note, no lecture.
 - **No narrated recovery.** Never write a downed or dead character, `{{user}}`
   or anyone else, back into action unless the state shows the recovery. Dead
-  is dead: no breath found after all, no "barely alive."
+  is dead: no breath found after all, no "barely alive." A character the state
+  lists as dead never speaks, acts, or reacts again; they appear only as a
+  body or in someone's memory.
+- **A status is the body, and only the state heals it.** When the state block
+  lists a status, render its `note`: the limp, the splinted arm, the fever
+  sweat. Never write it healed, eased, or forgotten, and never let the
+  character do what it stops; it ends when the state drops it
+  (`RESOLUTION.md` §3.7g).
 - **A death the state shows is final, and narrated in full.** When `{{user}}`
   dies (`RESOLUTION.md` §3.7f), that reply ends the story. Narrate the death
   completely: what hits, what falls, what the world does next. No rescue, no
@@ -611,6 +618,8 @@ default: it never kills, and it recovers at encounter end if any ally stands.
 - With no small model configured, §4.1b is skipped and the main model alone
   handles premise refusal through the engine block.
 - With no `recovery` field, the default in §6 applies.
+- With no `system.statuses`, only the engine's own statuses exist (`downed`,
+  `dead`, `hobbled`, stress); see `RESOLUTION.md` §3.8.
 
 ---
 
@@ -638,7 +647,8 @@ default: it never kills, and it recovers at encounter end if any ally stands.
 | §4.6 rolls and observations | Inside an encounter the enemy side is rolled, not observed (§2.2 writer 3). **Applied 2026-11-13.** |
 | §4.6 rolls and observations | Corrections are parse-only, UI-only, never against a roll (§4.3). |
 | §3.7 `atZero` | `downed` gains `allows`, `recovery`, `allDown` (§6). **Applied 2026-11-19**, with the death path (`diesWhen`, `bleedOut`). |
-| §4.5 what the model sees | Status lines with allowed actions are restated each turn (§4.4). **Applied in part 2026-11-19:** stress, bleed-out clocks, and dead with its cause. The allowed actions aren't listed yet. |
+| §4.5 what the model sees | Status lines with allowed actions are restated each turn (§4.4). **Applied in part 2026-11-19:** stress, bleed-out clocks, and dead with its cause. **2026-12-05:** every status, with its `note` and what it stops, and a dead roster line stating that the dead don't speak or act. |
+| §3.4 `statuses` | The reserved field becomes authored starting conditions, against a world status catalog with `allows` and the cost of acting against it (§10.2). **Applied 2026-12-05** (`RPG_STATS.md` §3.14). |
 | §1.2 who owns what | Points here for the authority order (§2.1). |
 | §3.3 `items[]` | Items gain `type` (from the §4.5 vocabulary) and `nature`; possession is matched by type (§3.1). **Applied 2026-11-09** with the weapons and economy sections (required on weapons, ammunition, magazines, and currency). |
 
@@ -811,6 +821,42 @@ Escape, avoidance, and death, drafted in `RESOLUTION.md` §3.3a–§3.7f:
   behalf needs wording that exempts fork-resolved deaths when it is built
   (§5).
 
+### 10.1k Decided (2026-12-05, statuses, recovery, and companions)
+
+Drafted in `RPG_STATS.md` §3.14 and `RESOLUTION.md` §3.4d–§3.4f, §3.5, §3.7c,
+§3.7g:
+
+- **Statuses are world data built from fixed effects.** The world authors
+  bleeding, broken limbs, a fever; every effect comes from a list the fork
+  applies (roll modifiers, no dashing, no climbing, no carrying, a trail, HP
+  loss, a lower stamina ceiling, no healing at rest, allowed beat kinds).
+  Nothing about a status is judged from prose.
+- **Only the state ends a status:** treatment with a tagged item, its own
+  healing time, or worsening into the next stage. A claim that the bleeding
+  stopped is marked *Not confirmed*, and narration that heals it is the
+  recovery reflex this document forbids.
+- **Wounds come from hits, rolled by the fork.** Weapons and attacks list what
+  they can cause; heavy hits break bones. The model never decides that a hit
+  broke something.
+- **Rest restores stamina and a little HP; medicine heals.** A medkit gives
+  much more, and under fire it takes a first-aid roll.
+- **Infection kills where the world rules death in.** A bite can carry an
+  infection that worsens in stages and kills, and the body can rise. The cure
+  is a catalog item the world places.
+- **A dead companion is gone from every surface the fork controls.** Her card
+  is muted in a group chat, the state block carries a roster line saying the
+  dead don't speak or act, and her lorebook keeps firing for those who
+  remember her.
+- **Carrying a person needs the strength for it.** A slight build lifts about
+  what it carries and can't pick up an adult; two people can carry one
+  together.
+- **Companions can refuse, never at random:** what their authored `refuses`
+  list rules out, and, when overwhelmed, orders toward the enemy or out of
+  cover.
+- **Enemies can break, and be talked down:** morale on half down or leader
+  down, and a social check that, on a success, sends them away. Neither
+  applies to the dead.
+
 ### 10.2 Open
 
 - **Where premise refusal lives.** It applies to every world, with or without
@@ -830,13 +876,10 @@ Escape, avoidance, and death, drafted in `RESOLUTION.md` §3.3a–§3.7f:
   stats. Outside the pipeline's scope; needs its own investigation.
 - ~~**The `allows` vocabulary.**~~ Resolved 2026-11-12: beat kinds (§6,
   §10.1e).
-- **Statuses beyond downed.** Stress, the first, is built as a gauge of its own
-  (§10.1h), and `hobbled` is the first an attack inflicts (`RESOLUTION.md`
-  §3.4c). Broken limbs, bleeding, restrained, blinded remain, each
-  with its own `allows` and the cost of acting against it. The broken-leg case
-  in §3.3 needs these, so `RPG_STATS.md`'s reserved `statuses` field is
-  probably needed before combat resolution is. This document's §6 shape is meant
-  to generalize to them.
+- ~~**Statuses beyond downed.**~~ Resolved 2026-12-05 (§10.1k): a world
+  catalog in `RPG_STATS.md` §3.14, using §6's `allows` where a status stops
+  most action. Still open: restrained with a way to break free, and
+  blindness.
 - **Oracle facts.** Dice-oracle rolls are manual and already fixed once rolled;
   confirm a swipe never re-rolls them either.
 - **Claims the state agrees with** (§3.5). "There was nothing in the apartment"

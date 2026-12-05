@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-11-19 — Resolution: combat — the enemy side, the exchange budget, the core roll, escape, and death (Draft v0) (#96)
+## 2026-12-05 — Resolution: combat — the enemy side, the exchange budget, the core roll, escape, death, wounds, and recovery (Draft v0) (#96)
 
 The beat vocabulary resolved the player's side of a fight before generation,
 but left the enemy's response to the narration, with damage read back as an
@@ -39,9 +39,59 @@ suppression pins people but not the dead; companions follow with standing
 orders; terrain (exits, chokepoints, cover) is data, so a dead end is a
 consequence and a last stand is winnable; and a downed character can die,
 `{{user}}` included where the world rules it in, after which the chat ends.
-Still a Draft; nothing reads it.
+A closing pass adds what a fight leaves behind: **statuses** as world data
+built from a fixed list of effects (bleeding, broken limbs, an infection that
+worsens in stages and can kill), inflicted by hits the fork rolls and ended
+only by treatment, time, or the next stage; **rest and medicine**; carrying a
+person by **lift**, so a slight companion can't pick up an adult; a **dead
+companion** muted in group chats; companions who **refuse** what their
+character rules out; and enemies that **break** under morale or can be
+**talked down**, plus barricades, held doors, climbable exits, and a `unique`
+enemy that keeps its wounds. Still a Draft; nothing reads it.
 
 ### Added
+
+- `contracts/RPG_STATS.md` §3.14 — **`system.statuses`**, the world's status
+  catalog: `note`, `imposes` (a fixed effect list: `mods`, `dash`, `speed`,
+  `noClimb`, `noCarry`, `trail`, `hpLoss`, `staminaMax`, `noRestHealing`,
+  `allows`), `treatment` by item tag with an optional check, `heals`,
+  `worsens` (to the next stage, or to `dead` with a `cause` and an optional
+  `rises`), and `stacksTo`. The sheet field `statuses` is no longer reserved:
+  it holds authored starting conditions.
+- `contracts/RESOLUTION.md` §3.4d — **wounds**: weapons' and attacks'
+  `inflicts` roll on a hit or a heavy hit (20% of max HP in one hit, after
+  armor); a held status stacks; bestiary `immune`.
+- `contracts/RESOLUTION.md` §3.7g — **statuses, treatment, and rest**: what
+  each effect does, HP loss per exchange and per hour, the three ways a status
+  ends, treatment rolls, medicine under fire, rest, clocks, death by a status
+  and a body that rises.
+- `contracts/RPG_STATS.md` §3.2 — **`system.rest`** (`minHours`,
+  `hpPerHour`): a quiet wait restores all stamina and a little HP. §3.3 — item
+  effects take `delta: "full"`, a `use` field for medicine that rolls under
+  fire, and `inflicts` on a weapon's `combat`.
+- `contracts/RESOLUTION.md` §3.4e — **morale**: entries with `morale` roll on
+  half down or leader down; partial falls back, fail flees.
+  §3.4f — **talking an enemy down**: a social check against instances with
+  `morale` within `near`; success sends them away.
+- `contracts/RESOLUTION.md` §3.5 — **refusal**: a companion refuses what her
+  `refuses` list rules out (`attackParty`, `leaveBehind`, `attackUnaware`),
+  and orders toward the enemy or out of cover while `overwhelmed`.
+- `contracts/RESOLUTION.md` §3.7c — **barricades, holding a door, and
+  climbing exits**: a door's hold, bracing it, and `climb: true` exits closed
+  to `noClimb`.
+- `contracts/RPG_STATS.md` §3.4, §3.13 — **`carry.lift` and `bodyWeight`**:
+  carrying a person needs a lift at least their weight; two can carry one
+  together. §3.5 — bestiary `immune`, `morale`, `leader`. §3.12 — exits take
+  `climb`.
+- `contracts/RPG_STATS.md` §8 — the worked example gains a ten-status catalog
+  (bleeding, heavy bleeding, broken arm and leg with splinted stages,
+  concussion, a three-stage infection that turns the bitten into Runners),
+  rest, a medkit and an antiviral, wound lines on weapons and attacks,
+  zombies immune to bleeding, lift and body weight, Maya's refusals, operator
+  morale with Colonel Hale as leader, and a fire escape that has to be
+  climbed.
+- `contracts/OUTCOME_AUTHORITY.md` §10.1k — the decisions; §5 gains a status
+  bullet and the dead never speaking or acting.
 
 - `contracts/RESOLUTION.md` §3.3a — **awareness, stealth, and ambush**:
   `unaware` / `alerted` instances; a quiet arrival rolls stealth at the
@@ -155,6 +205,21 @@ Still a Draft; nothing reads it.
 
 ### Changed
 
+- `contracts/RESOLUTION.md` §3.7, §3.7b, §3.7d, §3.7e, §3.8, §3.9, §4.2, §4.6,
+  §4.8 — a `unique` enemy that gets away keeps its HP and statuses; a lost
+  pursuer is recorded for the encounter data; `trail` costs evasion; rest
+  brings stamina to full (replacing the interim "back to where it stood"
+  rule); lifting follows `carry.lift`; a dead companion is muted in group
+  chats; new modifier rows and constants; §3.9 and §4.8 resolve morale,
+  refusal, barricades, talking down, statuses from attacks, and fleeing
+  uniques, and add dragging as open.
+- `contracts/RPG_STATS.md` §4.2–§4.5, §5–§7 — campaign and working-copy state
+  for statuses, door holds, and morale; commits for statuses and rest; the
+  state block lists statuses and a dead roster line; degradation and
+  conformance rules; §7 drops statuses, rest, and persistent boss HP from the
+  deferred list.
+- `contracts/OUTCOME_AUTHORITY.md` §7, §9, §10.2 — status rows applied;
+  "statuses beyond downed" resolved.
 - `contracts/RESOLUTION.md` §2.7, §2.9, §3.2, §3.2a, §3.3, §3.6–§3.9, §4.2,
   §4.3 — a fifth stance axis, `carrying`; beat fields `standing` / `order`,
   `leaves`, `suppress`, `called`; the arriving exchange's enemy step follows

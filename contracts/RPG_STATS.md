@@ -1,6 +1,6 @@
 # RPG Stats Contract — `[[RPG_STATS]]`
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-11-19
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-05
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RPG_STATS.md`.
@@ -153,7 +153,13 @@ the worked example in §8):
                "tiers": [ { "atPct": 60, "state": "burdened", "note": "Slower on foot; tires faster." } ] },
     "stealth": { "check": "stealth" },                        // what stealth and evasion roll (RESOLUTION §3.3a)
     "exertion": { "resource": "stamina",                      // what running costs (RESOLUTION §3.7d)
-                  "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 }
+                  "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
+    "rest": { "minHours": 1, "hpPerHour": 2 },                // what a quiet wait gives back (RESOLUTION §3.7g)
+    "statuses": [                                             // the world's conditions (§3.14)
+      { "key": "bleeding", "label": "Bleeding", "note": "Blood soaking through; leaves a trail.",
+        "imposes": { "hpLoss": { "perExchange": 2, "perHour": 5 }, "trail": true },
+        "treatment": [ { "tag": "bandage", "result": "clear" } ], "heals": { "hours": 1 } }
+    ]
   },
   "items": [                           // the item catalog (§3.3)
     { "id": "c8_carbine", "name": "C8 Carbine", "type": "firearm.rifle", "slot": "main",
@@ -166,7 +172,11 @@ the worked example in §8):
     { "id": "katana", "name": "Katana", "type": "melee.blade", "slot": "main", "price": 400,
       "durability": { "max": 100, "atZero": "broken" } },                     // §3.9
     { "id": "field_dressing", "name": "Field Dressing", "type": "consumable.medical",
-      "consumable": true, "effects": [ { "resource": "hp", "delta": 20 } ] },
+      "consumable": true, "effects": [ { "resource": "hp", "delta": 20 } ], "tags": ["bandage"] },
+    { "id": "medkit", "name": "Medkit", "type": "consumable.medical", "consumable": true,
+      "effects": [ { "resource": "hp", "delta": 40 }, { "resource": "stamina", "delta": "full" } ],
+      "use": { "inCombat": { "check": "first_aid",                             // §3.3
+                             "outcomes": { "success": "full", "partial": "half", "fail": "none" } } } },
     { "id": "dollar", "name": "Dollar", "type": "currency.note" }
   ],
   "sheets": [                          // persistent individuals (§3.4)
@@ -179,12 +189,15 @@ the worked example in §8):
                      { "item": "dollar", "qty": 40 } ],
       "equipment": { "main": { "item": "c8_carbine", "mode": "single",
                                "magazine": { "item": "stanag_30", "loaded": 30 } } },
-      "carry": { "max": 50 },                                                // §3.13
+      "carry": { "max": 50, "lift": 90 }, "bodyWeight": 82,                  // §3.13
       "buildNote": "Ex-SAS, weeks in a coma. Training intact, body not." }
   ],
   "bestiary": [                        // things that are fought, instanced per encounter (§3.5)
     { "id": "shambler", "name": "Shambler", "tier": "common",
       "resources": { "hp": { "base": 40, "spread": 10 } },
+      "attacks": [ { "key": "bite", "damage": 14, "reach": "melee",
+                     "inflicts": [ { "status": "infected", "on": "hit", "chance": 0.2 } ] } ],   // RESOLUTION §3.4d
+      "immune": ["bleeding"],
       "loot": [ { "item": "field_dressing", "chance": 0.15 } ] }
   ],
   "vendors": [                         // places and people that buy and sell (§3.10)
@@ -337,10 +350,31 @@ it. Absent ⇒ those checks read no proficiency (rank 0).
 }
 ```
 
-At zero a character can't dash or disengage. Outside an encounter, a `wait` of
-an hour or more brings stamina back to where it stood before the fighting
-started; recovering past that is regeneration and rest (§7). Absent ⇒ dashing
-and disengaging cost only the action.
+At zero a character can't dash or disengage. Outside an encounter, a rest
+brings stamina back to full (`rest`, below). Absent ⇒ dashing and disengaging
+cost only the action.
+
+**`rest`** — optional. What a quiet stretch gives back (`RESOLUTION.md` §3.7g):
+
+```jsonc
+"rest": {
+  "minHours": 1,     // the shortest wait that counts as rest
+  "hpPerHour": 2     // HP regained per whole hour rested; a night is 8 hours
+}
+```
+
+A `wait` of at least `minHours` that nothing interrupts is a rest. Every party
+member's stamina (the `exertion` resource) goes back to full, and each regains
+`hpPerHour` HP for every whole hour of it, up to `max`. A status with
+`noRestHealing` stops the HP half (§3.14). Absent ⇒ a wait of an hour or more
+restores stamina and no HP, and only items heal. The rate is small on purpose: rest is for
+stamina and for the slow mending between fights, and medicine is what heals
+fast.
+
+**`statuses`** — optional. The world's conditions: bleeding, a broken leg, an
+infection. Each one is built from a fixed set of effects the consumer knows how
+to apply, with its own treatment and clock. The catalog is §3.14. Absent ⇒ no
+statuses except the engine's own (`downed`, `dead`, `hobbled`, and stress).
 
 ### 3.3 `items[]` — the catalog
 
@@ -354,7 +388,8 @@ and disengaging cost only the action.
 | `slot` | string | no | An `equipmentSlots` key. Absent ⇒ the item cannot be equipped. |
 | `requires` | object | no | `{ "proficiency": key, "rank": int }`. A character below the rank cannot equip it. `rank` defaults to `1`. |
 | `consumable` | bool | no | Used up on use. Default `false`. |
-| `effects` | array | no | Applied on use. Each is `{ "resource": key, "delta": int, "target": "current" \| "max" }`. `target` defaults to `"current"`. A `"max"` effect is **permanent** (the "permanent potion" case). |
+| `effects` | array | no | Applied on use. Each is `{ "resource": key, "delta": int \| "full", "target": "current" \| "max" }`. `target` defaults to `"current"`. A `"max"` effect is **permanent** (the "permanent potion" case). `"full"` sets `current` to `max` (a medkit's stamina). |
+| `use` | object | no | How using the item resolves: `{ "inCombat"?: "free" \| check object, "outOfCombat"?: "free" \| check object }`, check objects as in §3.2. Default `"free"` both ways. Outcomes: `full` (every effect and treatment applies), `half` (positive deltas halved, rounded down, and a `"full"` effect restores half of what's missing; treatment still applies), `none` (nothing applies, and a consumable isn't used up; the time or the action is still spent). A medkit under fire reads first aid (`RESOLUTION.md` §3.7g). |
 | `price` | int | no | Base value in currency units, for a pristine copy (§3.10). Absent ⇒ not for sale and worth nothing to a vendor. Never set on the currency item itself. |
 | `weight` | number | no | Per unit, in `system.carry.unit` (§3.13). Default `0`. A magazine's weight is the same full or empty; loaded rounds are not weighed separately. |
 | `ammo` | object | no | Makes the item a ranged weapon and says how it is fed (§3.8). |
@@ -363,9 +398,9 @@ and disengaging cost only the action.
 | `magazine` | object | no | Makes the item a magazine: `{ "accepts": [itemId], "capacity": int }` (§3.8.1). |
 | `durability` | object | no | Wear: `{ "max": int, "perUse"?: int, "atZero": "broken" \| "destroyed" }` (§3.9). |
 | `recover` | number | no | `0–1`. Chance each spent unit is recovered after the encounter (arrows, bolts, throwing knives; §3.8.3). Default `0`. |
-| `tags` | string[] | no | Free world vocabulary (`"medical"`, `"quest"`, `"rare"`). A consumable tagged `"revive"` gets a downed character up (§3.7); one tagged `"medical"` clears `hobbled` (`RESOLUTION.md` §3.4c). |
+| `tags` | string[] | no | Free world vocabulary (`"medical"`, `"quest"`, `"rare"`). A consumable tagged `"revive"` gets a downed character up (§3.7); one tagged `"medical"` clears `hobbled` (`RESOLUTION.md` §3.4c). A status's `treatment` names the tags that treat it (§3.14): `"bandage"`, `"splint"`, `"antiviral"` in the §8 world. |
 | `noise` | string | no | `"loud"` or `"quiet"`: whether an attack with it alerts everything nearby and makes a noise roll (`RESOLUTION.md` §3.3a). Default by type: `firearm.*` loud, everything else quiet. A suppressed pistol is a `firearm` authored `"quiet"`. |
-| `combat` | object | no | The numbers the core roll reads (`RESOLUTION.md` §4.2–§4.3). On a weapon: `{ "accuracy"?: { "engaged"?, "near"?, "far"? }, "damage": number \| range, "pierce"?: int }`. `accuracy` is points added to the chance in each range band (a missing band is `0`); `damage` follows §3.6 and is rolled per hit; `pierce` (default `0`) is how much armor the hit ignores. On armor: `{ "armor": int }`, subtracted from each hit. Authoring targets: `RESOLUTION.md` §4.6. How many of a burst's rounds can hit is the core roll's (`RESOLUTION.md` §4.3); what automatic fire's extra rounds do is still reserved. Enemies with weapons attack with these numbers (`RESOLUTION.md` §3.4). |
+| `combat` | object | no | The numbers the core roll reads (`RESOLUTION.md` §4.2–§4.3). On a weapon: `{ "accuracy"?: { "engaged"?, "near"?, "far"? }, "damage": number \| range, "pierce"?: int }`. `accuracy` is points added to the chance in each range band (a missing band is `0`); `damage` follows §3.6 and is rolled per hit; `pierce` (default `0`) is how much armor the hit ignores. On armor: `{ "armor": int }`, subtracted from each hit. A weapon may add `inflicts`, the statuses its hits can cause (`RESOLUTION.md` §3.4d): `[ { "status": key, "on": "hit" \| "heavy", "chance": 0–1 } ]`. Authoring targets: `RESOLUTION.md` §4.6. How many of a burst's rounds can hit is the core roll's (`RESOLUTION.md` §4.3); what automatic fire's extra rounds do is still reserved. Enemies with weapons attack with these numbers (`RESOLUTION.md` §3.4). |
 
 The catalog exists because inventory, equipment, and loot all point at the same
 things. Without one list, the same carbine is described three slightly different
@@ -392,9 +427,11 @@ A sheet is an individual whose state carries across the whole campaign:
 | `abilities` | array | no | `{ "id", "name", "type", "description"?, "uses"?, "cost"?, "tags"? }`. `type` is free world vocabulary (`"skill"`, `"spell"`, `"passive"`). `uses` names the proficiency it draws on. `cost` is `resourceKey → int` (a spell's MP). `tags` as on items: `"revive"` makes it a way out of `downed` (§3.7). |
 | `inventory` | array | no | `{ "item": itemId, "qty": int }`, plus optional per-copy state for stateful items (`loaded`, `durability`; §3.11). |
 | `equipment` | object | no | `slotKey → itemId \| copy object \| null`. A plain id is a pristine copy; a copy object carries state (`mode`, `loaded`, `magazine`, `durability`; §3.11). An equipped item need not also appear in `inventory`. |
-| `carry` | object | no | `{ "max": number }`: the most this character can carry, inventory and equipment together, in `system.carry.unit` (§3.13). Required on party sheets when `system.carry` is declared. Part of the authored build. |
+| `carry` | object | no | `{ "max": number, "lift"?: number }`: `max` is the most this character can carry, inventory and equipment together, in `system.carry.unit`; `lift` is the heaviest person they can pick up and carry (§3.13). Required on party sheets when `system.carry` is declared. Part of the authored build. |
+| `bodyWeight` | number | no | What this character weighs, in `system.carry.unit`: what someone needs the `lift` for to carry them (§3.13). Expected on party sheets when `system.carry` is declared. |
+| `refuses` | string[] | no | Orders this companion won't carry out, from a closed set: `attackParty` (attack a party member), `leaveBehind` (leave a party member behind), `attackUnaware` (strike an enemy who hasn't seen them). Authored from the character (`RESOLUTION.md` §3.5). Ignored on the `persona` sheet. |
 | `buildNote` | string | yes | Why the build looks the way it does, in one or two sentences, observable register. See below. |
-| `statuses` | array | — | **Reserved** for authored starting conditions (bleeding, infected). Not defined in v0. Conditions that arise in play (`hobbled`, `downed`, `dead`, stress) are fork state, not authored here. |
+| `statuses` | string[] | no | Conditions the character starts with: keys from `system.statuses` (§3.14), such as a leg already in a splint. Explained in `buildNote`. Conditions that arise in play are fork state, not authored here. |
 
 **The build is authored, not picked.** There is no class menu in the fork. The
 build is worked out at build time from the character's description. The player
@@ -433,7 +470,10 @@ discarded when the encounter ends (§4.3).
 | `feeds` | bool | no | Goes for downed and left-behind bodies first, kills where the victim's death path lists `fedOn`, and stays with the body (`RESOLUTION.md` §3.7e). Default `false`. |
 | `loot` | array | no | `{ "item": itemId, "chance": 0–1, "qty"?: number \| range, "loaded"?: number \| range, "durability"?: number \| range }`. Each line rolls independently when an instance is defeated. `qty` defaults to `1`. `loaded` and `durability` set the state of a dropped stateful item (a magazine with `{ "base": 12, "spread": 10 }` rounds left, a carbine at half wear); absent ⇒ pristine. Currency drops are ordinary loot lines on the currency item. |
 | `note` | string | no | One or two lines on how it fights, in observable register (slow but grabs; travels in packs). Not the lore. |
-| `unique` | bool | no | At most one instance per encounter, and its defeat is committed to campaign state (§4.4). Default `false`; `true` is expected for bosses. |
+| `unique` | bool | no | At most one instance per encounter, and its defeat is committed to campaign state (§4.4). An instance that flees, or that the party gets away from, keeps its HP and statuses for the next time it appears (`RESOLUTION.md` §3.7). Default `false`; `true` is expected for bosses. |
+| `immune` | string[] | no | Status keys this entry never takes (§3.14). The dead don't bleed out. |
+| `morale` | int \| range | no | `0`–the world's `maxRank`: the rank its morale rolls read when the fight turns against its side (`RESOLUTION.md` §3.4e). Absent ⇒ it never breaks, and can't be talked down (§3.4f). Never on a `fearless` entry. |
+| `leader` | bool | no | Its defeat or flight makes the rest of its side roll morale (`RESOLUTION.md` §3.4e). Default `false`. |
 | `npc` | string | no | The `MEMORY_CONTRACT.md` slug of a named character this entry fights *as*. Links the fight to the character's lorebook voice and memory. See below. |
 | `phases` | array | no | Boss phases: `{ "atHpPct": 1–99, "note": string, "tactics"?: string[] }`, fired once each as HP falls past the threshold. A phase's `tactics` replaces the entry's from then on. |
 
@@ -443,7 +483,8 @@ how they resolve is `RESOLUTION.md` §3.
 - **`attacks[]`** — each is `{ "key": string, "label"?: string, "damage":
   number | range, "reach": "melee" | "ranged", "weight"?: number, "rank"?:
   int, "pierce"?: int }`. `key` is unique per entry. `damage` follows §3.6 and
-  is rolled per hit. `rank` is the skill the attack rolls with
+  is rolled per hit. `inflicts`, as on a weapon's `combat` (§3.3), lists the
+  statuses its hits can cause (`RESOLUTION.md` §3.4d). `rank` is the skill the attack rolls with
   (`RESOLUTION.md` §4.2), defaulting by `tier`: common 1, elite 2, boss 3.
   `pierce` works as on a weapon. A `melee`
   attack reaches only the party member the instance is engaged with; a
@@ -809,9 +850,11 @@ to invent one.
 | `note` | string | no | One line, observable register (already picked over; the back room is locked). |
 | `terrain` | object | no | What the place is like to fight in or run from (below). |
 
-**`terrain`** — `{ "exits"?: [ { "label": string, "door"?: bool } ], "chokepoint"?: "narrow" | "tight", "cover"?: bool }`.
+**`terrain`** — `{ "exits"?: [ { "label": string, "door"?: bool, "climb"?: bool } ], "chokepoint"?: "narrow" | "tight", "cover"?: bool }`.
 `exits` lists the ways out (default: two, unnamed); `door: true` marks one that
-can be shut behind the party. `chokepoint` caps how many enemies can be engaged
+can be shut behind the party, and barricaded (`RESOLUTION.md` §3.7c); `climb:
+true` marks one that has to be climbed (a fire escape, a wall), which a
+character with a `noClimb` status can't use (§3.14). `chokepoint` caps how many enemies can be engaged
 with each party member at once (`"narrow"` 1, `"tight"` 2; absent: no cap).
 `cover: false` means there is nothing to get behind (default `true`). The
 consumer records a place's terrain when the party enters it, by the same
@@ -899,6 +942,71 @@ every party sheet has a `carry.max`.
 - **Party members carry separately.** Handing an item to a companion moves it
   between sheets and is a commit. Bestiary instances and vendors don't track
   weight.
+- **Carrying a person is lift, not load.** Picking up a downed party member
+  (`RESOLUTION.md` §3.7e) needs a `carry.lift` at least their `bodyWeight`.
+  Two standing members can carry one together, adding their lifts, and each
+  spends their action every exchange. The carried person's gear stays on them
+  and counts against nobody's `max`. `lift` is a separate number because a
+  person is not loot: a strong build that can carry a grown man shouldn't
+  also haul 90 kg of scavenged goods.
+- **The build sets the lift.** A slight build lifts about what it carries, a
+  backpack, and can't pick up an adult. An average build lifts a light adult;
+  a big, trained one lifts most people. In the §8 world `{{user}}` can carry
+  Maya and Maya can't carry `{{user}}`. Whether a slight build can drag
+  someone instead is open (`RESOLUTION.md` §3.9). An unusual lift is
+  explained in `buildNote`.
+
+### 3.14 `system.statuses` — conditions
+
+A status is a condition on a character that changes what they can do until
+something ends it: bleeding, a broken leg, a fever. The world authors which
+ones exist; every effect comes from a fixed list the consumer knows how to
+apply, so nothing about a status is judged from prose. How statuses are
+inflicted, treated, and timed is `RESOLUTION.md` §3.4d and §3.7g.
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | string | yes | snake_case, unique among statuses. Must not be `downed`, `dead`, `hobbled`, or a stress level. |
+| `label` | string | no | Display label; falls back to `key`. |
+| `note` | string | yes | One line in observable register: what the body shows. The state block carries it every turn the status holds, and the model renders it. Never a feeling. |
+| `imposes` | object | no | What the status does, from the effect list below. Absent ⇒ a mark with no mechanics (the first stage of an infection). |
+| `treatment` | array | no | `[ { "tag": itemTag, "result": "clear" \| statusKey, "check"?: key } ]`, tried in order. Using an item with that tag on the character applies `result`: the status ends, or becomes another (a broken leg becomes a splinted one). With `check`, the treatment is a roll on that proficiency (`RESOLUTION.md` §3.7g). Absent ⇒ nothing treats it. |
+| `heals` | object | no | `{ "hours": int }`: the status ends on its own after that much in-world time. Absent ⇒ it never heals by itself. |
+| `worsens` | object | no | `{ "to": statusKey \| "dead", "hours": int, "cause"?: string, "rises"?: bestiaryId }`: untreated for that long, it becomes the next status, or the character dies with `cause`. `rises` makes the dead character come back as that bestiary entry (`RESOLUTION.md` §3.7g). |
+| `stacksTo` | string | no | A status key. Inflicted again while held, this status becomes that one (bleeding twice is heavy bleeding). Absent ⇒ a second infliction does nothing. |
+
+**`imposes`** — every field optional:
+
+| Effect | Type | What it does |
+| --- | --- | --- |
+| `mods` | object | `{ "all"?: int, proficiencyKey?: int }`, each ≤ 0: added to the bearer's rolls (`RESOLUTION.md` §4.2). `all` applies to every roll; a proficiency key to rolls that read it. A broken arm is `{ "rifles": -30, "melee": -20 }`. |
+| `dash` | bool | `false`: no dashing, which holds the party to a walk (`RESOLUTION.md` §3.7d). |
+| `speed` | int | Added to an instance's `speed`, to a minimum of 1. Party members move with the party and ignore it. |
+| `noClimb` | bool | Can't go through an exit with `climb: true` (§3.12). |
+| `noCarry` | bool | Can't lift or carry anyone (§3.13). |
+| `trail` | bool | Leaves a trail: −20 to the party's evasion while the bearer runs with it (`RESOLUTION.md` §3.7b). |
+| `hpLoss` | object | `{ "perExchange"?: int, "perHour"?: int }`: HP lost each exchange of an encounter, and each in-world hour outside one. Reaching 0 is `atZero` as usual. |
+| `staminaMax` | int | ≤ 0. Lowers the bearer's stamina `max` while it holds; `current` is clamped to it, and the `max` comes back when the status ends. |
+| `noRestHealing` | bool | Rest restores no HP (§3.2 `rest`). Items still heal. |
+| `allows` | string[] | Beat kinds still open, as on `downed` (§3.7). Every other kind is attempted and fails. For conditions that stop most action: restrained, unconscious. |
+
+**Statuses are flat; the body part is in the key.** `broken_leg` and
+`broken_arm` are two statuses, not one status with a location. Hit locations
+with their own HP would be more bookkeeping than chat play can carry, and more
+for the model to get wrong.
+
+**Stages are statuses linked by `worsens`.** An infection is three statuses,
+each worsening into the next, the last into death. Each stage has its own
+`note` and `imposes`, and treatment can stop it at any stage that lists one.
+
+**Enemies take statuses too.** The effects that matter for an instance are
+`mods`, `speed`, `dash`, and `hpLoss`, and an instance's statuses end with the
+encounter, except on a `unique` instance that gets away (`RESOLUTION.md` §3.7).
+A bestiary entry lists in `immune` what it never takes.
+
+**Timed fields need a clock.** `heals`, `worsens`, and `hpLoss.perHour` count
+in-world hours: the Scene Tracker's time, and the durations of `wait`s and
+journeys. Without one, they don't run, and a status holds until it is treated.
 
 ---
 
@@ -928,6 +1036,12 @@ difference and *offer* an update (§7). It never applies one silently.
   lives in chat metadata, SillyTavern's branch copy gives this for free.
 - Nothing is shared across chats. A campaign that spans several chat files is
   deferred (§7).
+- **A dead companion stays dead in every surface the consumer controls.** In
+  a group chat her card is muted, so she can't take a turn. Her lorebook keeps
+  firing, because other characters remembering her needs it; the dead line in
+  the state block (§4.5) outranks its present tense. The fork records the death
+  in her npc-memory too; if `MEMORY_CONTRACT.md` needs a field for that, it is
+  a change to both repositories.
 - **A chat whose `{{user}}` died is ended** (`RESOLUTION.md` §3.7f). The reply
   that narrates the death is the last one: the consumer replaces the input with
   **Start a new chat**. Swipes of that reply stay possible and replay the same
@@ -942,9 +1056,9 @@ range-rolled numbers, its distance and the party member it's engaged with,
 whether it's in cover, unaware, pinned, flanking, hobbled, or feeding, and which
 boss phases have fired (`RESOLUTION.md` §3.3–§3.4c). It also holds whether
 the encounter is a chase, each downed character's bleed-out clock, who is being
-carried, each party member's suppression, the current place's terrain record,
-and each sheet's stamina before the fighting started (`RESOLUTION.md`
-§3.7a–§3.7e). All combat changes go to the working copy, and none of them touch
+carried, each party member's suppression, the current place's terrain record
+with each door's hold, every status gained or ended in the fight, and which
+morale triggers have fired (`RESOLUTION.md` §3.4d–§3.7g). All combat changes go to the working copy, and none of them touch
 campaign state until the encounter ends.
 
 **Swipes and regenerations replay the exchange.** Every roll in an exchange,
@@ -983,7 +1097,11 @@ Campaign state changes only at **commits**:
 - equipment changes;
 - a permanent effect applies (a `target: "max"` item effect);
 - a sheet reaches an `atZero` of `"dead"` or dies by its death path, or a
-  `unique` bestiary entry is defeated;
+  `unique` bestiary entry is defeated, or flees or is escaped from with its HP
+  and statuses (`RESOLUTION.md` §3.7);
+- a status is gained, treated, worsens, or heals outside an encounter
+  (`RESOLUTION.md` §3.7g);
+- a rest completes (`RESOLUTION.md` §3.7g);
 - party membership changes, a party member left behind included
   (`RESOLUTION.md` §3.7e);
 - a companion's standing order changes (`RESOLUTION.md` §3.5).
@@ -1006,14 +1124,16 @@ the currency `symbol`. With `system.carry`: each party member's load against
 their limit and the encumbrance tier in force, with its `note`. While the party
 is trading: the vendor's funds and stock with current values. After a search:
 what it turned up. With `system.exertion`: each party member's stamina beside
-HP. Each companion's standing order, one line each (`Maya — order: covering
+HP. Each status a party member has, one line each with its `note` and what it
+stops (`Maya — broken arm: hand strapped to her chest; can't carry anyone`). Each companion's standing order, one line each (`Maya — order: covering
 the door`). The current place's exits (§3.12). During combat it adds the
 encounter: each instance's name, rough condition, range band (and who it's
 engaged with), awareness, and `note`, plus any boss `phases` note that has
 fired, each party member's stress level with its `note` (§3.2), whether the
 party is in a chase, and each downed character's bleed-out clock. A dead
 character is shown as dead with the cause (`Maya — dead (eaten, exchange 14)`)
-every turn from then on. Each exchange's resolved results arrive beside it as their
+every turn from then on, on a roster line that states the rule with it: the
+dead don't speak, act, or react, and appear only as a body or in memory. Each exchange's resolved results arrive beside it as their
 own block (`RESOLUTION.md` §3.6). Exact
 numbers versus descriptive condition ("badly hurt") is a consumer presentation
 choice. The block is authoritative fact, the same standing as the dice oracle's
@@ -1103,8 +1223,17 @@ Absence never errors, matching every other seam:
 - A `terrain` with an empty `exits` list is treated as no `exits` (two,
   unnamed); warning. An unknown `chokepoint` value is ignored.
 - An unknown `noise` value falls back to the type default.
-- Unknown fields are ignored. The reserved `statuses` field is ignored until
-  defined.
+- A status key that `system.statuses` doesn't declare (on a sheet, in
+  `inflicts`, in `immune`, a `treatment` or `worsens` result) is dropped;
+  warning. An unknown effect in `imposes` is ignored. A `mods` value above `0`
+  is clamped to `0`. A `worsens` or `stacksTo` loop is broken at the first
+  repeat; warning.
+- `system.carry` declared but a party sheet has no `carry.lift` ⇒ it lifts its
+  `carry.max`; no `bodyWeight` ⇒ anyone who can lift can carry them; warning.
+- No `system.rest` ⇒ a rest restores stamina only.
+- `morale` on a `fearless` entry is ignored; warning. An unknown `refuses`
+  value is ignored.
+- Unknown fields are ignored.
 
 ---
 
@@ -1199,6 +1328,32 @@ Absence never errors, matching every other seam:
       so explicitly: `"dead"`, or `downed` with a `diesWhen` and
       `allDown: "dead"`. Companions are checked against the boundary the same
       way, separately.
+- [ ] With `system.statuses`: keys are unique and none is `downed`, `dead`,
+      `hobbled`, or a stress level; every `note` is one line in observable
+      register; every `mods` value is ≤ 0 and every `mods` key is `all` or a
+      declared proficiency; every `treatment` tag appears on at least one
+      catalog item; every `treatment`, `worsens`, and `stacksTo` target is a
+      declared status (or `"dead"` for `worsens`), with no loops; a `worsens`
+      to `"dead"` has a `cause`, and its `rises` names a bestiary entry; every
+      `heals` and `worsens` has `hours` ≥ 1. Every `inflicts` and `immune`
+      key, and every key in a sheet's `statuses`, is declared; every
+      `chance` is in `0–1`. A starting status is explained in `buildNote`.
+- [ ] A world whose bites or wounds can kill over time (an infection with a
+      `worsens` to `"dead"`) is one whose boundary rules death in for whoever
+      can catch it (Master Design Section 6, principle #13). A cure that
+      exists in the world is a catalog item with the treating tag, findable
+      through a scavenge table, a vendor, or loot.
+- [ ] With `system.rest`: `minHours` ≥ 1 and `hpPerHour` ≥ 0.
+- [ ] With `system.carry`: every party sheet has a `carry.lift` and a
+      `bodyWeight`, set from the character's build: a slight build lifts about
+      its `max`, too little to carry an adult. A lift that lets someone carry a
+      person much heavier than the build suggests is explained in
+      `buildNote`.
+- [ ] `refuses` uses only `attackParty`, `leaveBehind`, `attackUnaware`, and
+      each one follows from the character's profile, never added for
+      difficulty. `morale` is set only on entries that can break (people,
+      animals), never on `fearless` ones, and agrees with the `note`; at most
+      a few entries are `leader`.
 - [ ] With `system.exertion`: `resource` names a declared resource, every cost
       is ≥ 0, `recoverPerExchange` ≥ 0. With `system.stealth`: `check` names a
       declared proficiency. Party sheets' stamina and stealth ranks are
@@ -1235,14 +1390,14 @@ the fork side. Any new authored data they need is added here.
   side, escape, death) and §4 (the core roll), with its data in §3.2, §3.3,
   §3.5, §3.7, and §3.12 here.
   Per `DICE_ORACLE.md` §7.3, rolls are likely server-authoritative.
-- **Statuses** — bleeding, infected, stunned. Stress (§3.2) is the first one
-  built, as a gauge of its own, and `hobbled` (`RESOLUTION.md` §3.4c) the
-  first an attack inflicts; the `statuses` field stays reserved for the rest.
+- **Statuses** — defined 2026-12-05 (§3.14, `RESOLUTION.md` §3.4d, §3.7g).
+  Still reserved: statuses that spread between characters, and effects beyond
+  the fixed list (blindness, a stance a status forces).
 - **Levels, XP, and growth** — how `max` and ranks rise. v0 already allows `max`
   to change through `target: "max"` effects; systematic growth is later.
-- **Regeneration and rest** — how `current` recovers between fights. Stamina
-  has an interim rule (§3.2 `exertion`): a long wait restores what the fighting
-  spent, never more.
+- **Regeneration beyond rest** — rest and medicine are defined (§3.2 `rest`,
+  `RESOLUTION.md` §3.7g). Still reserved: `max` climbing back as a weakened
+  body recovers (the post-coma operator getting stronger), which is growth.
 - **Weapon combat numbers** — the `combat` shape is drafted (§3.3) and the
   §8 numbers are calibrated against `RESOLUTION.md` §4.6. Still reserved:
   reach (knife vs. katana). Suppression is defined (`RESOLUTION.md` §3.4b).
@@ -1263,7 +1418,6 @@ the fork side. Any new authored data they need is added here.
   oracle's roll grammar.
 - **Weighted or exclusive loot tables** beyond independent `chance` lines.
 - **Arc-gated spawns** — a bestiary entry that only appears in some arcs.
-- **Persistent boss HP** across encounters (a villain who escapes wounded).
 - **World-update migration** — offering to apply a revised carrier to a running
   campaign, using the §4.1 hash.
 - **Campaigns spanning several chats.**
@@ -1321,6 +1475,17 @@ pairs. Running with Maya means rolling evasion at her stealth 1, not
 the place for a last stand. `{{user}}` and Maya go down at 0 HP, and die if
 they bleed out, are hit again, or are eaten, and nobody left standing means
 death. Only Maya's Triage gets someone up mid-fight.
+
+Wounds outlast the fight (`RESOLUTION.md` §3.4d, §3.7g). Guns and blades can
+start bleeding, which leaves a trail the Runners follow and clots in an hour
+if it's light; a Bloated's slam can break bones. A Shambler's bite infects
+one time in five, and an infection runs two days of fever and delirium before
+the bitten turn. The antiviral that stops it is a rare find in pharmacies.
+The dead don't bleed. Rest gives back all stamina and 2 HP an hour; a medkit
+gives 40 HP and full stamina, and under fire it takes a first-aid roll.
+`{{user}}` can carry Maya; Maya, built slight, can't lift `{{user}}`. She
+won't fire on a party member or walk away from one. Rogue Operators break
+when half of them are down, and they can be talked down; the dead can't.
 
 ```json
 {
@@ -1384,7 +1549,45 @@ death. Only Maya's Triage gets someone up mid-fight.
       "outnumbered": [3, 6]
     },
     "stealth": { "check": "stealth" },
-    "exertion": { "resource": "stamina", "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 }
+    "exertion": { "resource": "stamina", "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
+    "rest": { "minHours": 1, "hpPerHour": 2 },
+    "statuses": [
+      { "key": "bleeding", "label": "Bleeding", "note": "Blood soaking through the clothes; drips where they walk.",
+        "imposes": { "hpLoss": { "perExchange": 2, "perHour": 5 }, "trail": true },
+        "treatment": [ { "tag": "bandage", "result": "clear" } ],
+        "heals": { "hours": 1 }, "stacksTo": "bleeding_heavy" },
+      { "key": "bleeding_heavy", "label": "Bleeding heavily", "note": "Bleeding fast; pale, hand clamped over the wound.",
+        "imposes": { "hpLoss": { "perExchange": 5, "perHour": 15 }, "trail": true, "mods": { "all": -10 } },
+        "treatment": [ { "tag": "bandage", "result": "clear", "check": "first_aid" } ] },
+      { "key": "broken_arm", "label": "Broken arm", "note": "One arm hanging wrong, held tight against the ribs.",
+        "imposes": { "mods": { "rifles": -30, "shotguns": -30, "archery": -30, "melee": -20, "hand_to_hand": -20 },
+                     "noClimb": true, "noCarry": true },
+        "treatment": [ { "tag": "splint", "result": "broken_arm_splinted", "check": "first_aid" } ] },
+      { "key": "broken_arm_splinted", "label": "Arm in a splint", "note": "Forearm splinted and strapped across the chest.",
+        "imposes": { "mods": { "rifles": -10, "shotguns": -10, "archery": -10, "melee": -10, "hand_to_hand": -10 },
+                     "noClimb": true, "noCarry": true },
+        "heals": { "hours": 720 } },
+      { "key": "broken_leg", "label": "Broken leg", "note": "Can't put weight on one leg; every step is a lurch.",
+        "imposes": { "dash": false, "noClimb": true, "noCarry": true, "mods": { "stealth": -20 } },
+        "treatment": [ { "tag": "splint", "result": "broken_leg_splinted", "check": "first_aid" } ] },
+      { "key": "broken_leg_splinted", "label": "Leg in a splint", "note": "Leg splinted straight; walks with a stiff, uneven gait.",
+        "imposes": { "dash": false, "mods": { "stealth": -10 } },
+        "heals": { "hours": 1008 } },
+      { "key": "concussed", "label": "Concussed", "note": "Slow to focus; squints at light; unsteady when turning.",
+        "imposes": { "mods": { "all": -15 } },
+        "heals": { "hours": 24 } },
+      { "key": "infected", "label": "Bitten", "note": "A bite wound, hot and angry at the edges.",
+        "treatment": [ { "tag": "antiviral", "result": "clear" } ],
+        "worsens": { "to": "infected_fever", "hours": 24 } },
+      { "key": "infected_fever", "label": "Fever", "note": "Burning up and sweating through; shivers in warm rooms.",
+        "imposes": { "mods": { "all": -10 }, "staminaMax": -30, "noRestHealing": true },
+        "treatment": [ { "tag": "antiviral", "result": "clear" } ],
+        "worsens": { "to": "infected_delirium", "hours": 24 } },
+      { "key": "infected_delirium", "label": "Delirium", "note": "Grey skin, black veins at the wound; eyes don't track; speech slurs.",
+        "imposes": { "mods": { "all": -25 }, "staminaMax": -60, "noRestHealing": true, "hpLoss": { "perHour": 2 } },
+        "treatment": [ { "tag": "antiviral", "result": "clear" } ],
+        "worsens": { "to": "dead", "hours": 12, "cause": "turned", "rises": "runner" } }
+    ]
   },
   "items": [
     { "id": "c8_carbine", "name": "C8 Carbine", "type": "firearm.rifle", "weight": 3.4, "slot": "main",
@@ -1394,7 +1597,8 @@ death. Only Maya's Triage gets someone up mid-fight.
                      { "key": "burst", "label": "Burst", "rounds": 3 },
                      { "key": "auto", "label": "Auto", "rounds": { "base": 8, "spread": 3 } } ],
       "combat": { "accuracy": { "engaged": -10, "near": 10, "far": 10 },
-                  "damage": { "base": 24, "spread": 5 }, "pierce": 6 },
+                  "damage": { "base": 24, "spread": 5 }, "pierce": 6,
+                  "inflicts": [ { "status": "bleeding", "on": "hit", "chance": 0.25 } ] },
       "durability": { "max": 300, "atZero": "broken" } },
     { "id": "stanag_30", "name": "STANAG Magazine", "type": "ammo.magazine", "weight": 0.5, "price": 30,
       "magazine": { "accepts": ["round_556"], "capacity": 30 } },
@@ -1403,7 +1607,8 @@ death. Only Maya's Triage gets someone up mid-fight.
       "requires": { "proficiency": "handguns", "rank": 1 }, "price": 350,
       "ammo": { "feed": "magazine", "magazines": ["glock_mag_17"] },
       "combat": { "accuracy": { "engaged": 10, "near": 0, "far": -20 },
-                  "damage": { "base": 14, "spread": 3 }, "pierce": 1 } },
+                  "damage": { "base": 14, "spread": 3 }, "pierce": 1,
+                  "inflicts": [ { "status": "bleeding", "on": "hit", "chance": 0.15 } ] } },
     { "id": "glock_mag_17", "name": "Glock Magazine", "type": "ammo.magazine", "weight": 0.1, "price": 20,
       "magazine": { "accepts": ["round_9mm"], "capacity": 17 } },
     { "id": "round_9mm", "name": "9mm Round", "type": "ammo.round", "weight": 0.008, "price": 1 },
@@ -1420,7 +1625,9 @@ death. Only Maya's Triage gets someone up mid-fight.
       "requires": { "proficiency": "shotguns", "rank": 1 }, "price": 450,
       "ammo": { "feed": "internal", "accepts": ["shell_12g"], "capacity": 6 },
       "combat": { "accuracy": { "engaged": 10, "near": 10, "far": -25 },
-                  "damage": { "base": 30, "spread": 8 } } },
+                  "damage": { "base": 30, "spread": 8 },
+                  "inflicts": [ { "status": "bleeding", "on": "hit", "chance": 0.3 },
+                                { "status": "bleeding_heavy", "on": "heavy", "chance": 0.5 } ] } },
     { "id": "shell_12g", "name": "12-Gauge Shell", "type": "ammo.shell", "weight": 0.04, "price": 3 },
     { "id": "recurve_bow", "name": "Recurve Bow", "type": "ranged.bow", "weight": 1.2, "slot": "ranged",
       "requires": { "proficiency": "archery", "rank": 1 }, "price": 250,
@@ -1430,7 +1637,9 @@ death. Only Maya's Triage gets someone up mid-fight.
                   "damage": { "base": 18, "spread": 4 }, "pierce": 3 } },
     { "id": "arrow", "name": "Arrow", "type": "ammo.arrow", "weight": 0.03, "price": 4, "recover": 0.5 },
     { "id": "fire_axe", "name": "Fire Axe", "type": "melee.blade", "weight": 2.7, "slot": "main", "price": 60,
-      "combat": { "damage": { "base": 20, "spread": 6 }, "pierce": 2 },
+      "combat": { "damage": { "base": 20, "spread": 6 }, "pierce": 2,
+                  "inflicts": [ { "status": "bleeding", "on": "hit", "chance": 0.3 },
+                                { "status": "broken_arm", "on": "heavy", "chance": 0.3 } ] },
       "durability": { "max": 120, "atZero": "broken" } },
     { "id": "combat_knife", "name": "Combat Knife", "type": "melee.blade", "weight": 0.3, "slot": "secondary",
       "price": 40, "combat": { "accuracy": { "engaged": 10 }, "damage": { "base": 10, "spread": 3 }, "pierce": 1 },
@@ -1441,7 +1650,18 @@ death. Only Maya's Triage gets someone up mid-fight.
     { "id": "field_dressing", "name": "Field Dressing", "type": "consumable.medical", "weight": 0.1,
       "consumable": true, "price": 35,
       "description": "Gauze, tape, a sachet of clotting powder.",
-      "effects": [ { "resource": "hp", "delta": 20 } ], "tags": ["medical"] },
+      "effects": [ { "resource": "hp", "delta": 20 } ], "tags": ["medical", "bandage"] },
+    { "id": "medkit", "name": "Medkit", "type": "consumable.medical", "weight": 1.2,
+      "consumable": true, "price": 180,
+      "description": "Hard case: dressings, a splint, sutures, painkillers, glucose gel.",
+      "effects": [ { "resource": "hp", "delta": 40 }, { "resource": "stamina", "delta": "full" } ],
+      "use": { "inCombat": { "check": "first_aid",
+                             "outcomes": { "success": "full", "partial": "half", "fail": "none" } } },
+      "tags": ["medical", "bandage", "splint"] },
+    { "id": "antiviral", "name": "Antiviral Course", "type": "consumable.drug", "weight": 0.1,
+      "consumable": true, "price": 600,
+      "description": "Blister pack of an experimental antiviral. The only thing that stops a bite turning.",
+      "tags": ["medical", "antiviral", "rare"] },
     { "id": "military_stim", "name": "Experimental Military Stim", "type": "consumable.drug", "weight": 0.05,
       "consumable": true,
       "description": "Unlabelled auto-injector from a quarantine lab.",
@@ -1465,14 +1685,14 @@ death. Only Maya's Triage gets someone up mid-fight.
         { "item": "round_9mm", "qty": 11 },
         { "item": "dollar", "qty": 35 }
       ],
-      "carry": { "max": 50 },
+      "carry": { "max": 50, "lift": 90 }, "bodyWeight": 82,
       "equipment": {
         "main": null,
         "secondary": { "item": "glock_17", "magazine": { "item": "glock_mag_17", "loaded": 9 } },
         "ranged": null,
         "armor": null
       },
-      "buildNote": "Ex-SAS operator, home on leave when the coma took them; woke weeks later into the outbreak. Training and reflexes intact, body not: HP and stamina well below max until they recover. Took a Glock off a dead officer in the hospital stairwell: the magazine in it is half spent, the spare is empty, and the rest is a pocketful of loose rounds. Used to carrying a full combat load, about 50 kg, and feels every kilo of it now. Years under fire left them hard to rattle; the body is what lets them down."
+      "buildNote": "Ex-SAS operator, home on leave when the coma took them; woke weeks later into the outbreak. Training and reflexes intact, body not: HP and stamina well below max until they recover. Took a Glock off a dead officer in the hospital stairwell: the magazine in it is half spent, the spare is empty, and the rest is a pocketful of loose rounds. Used to carrying a full combat load, about 50 kg, and feels every kilo of it now; can still get a grown adult over their shoulders. Years under fire left them hard to rattle; the body is what lets them down."
     },
     {
       "id": "maya_okafor", "kind": "npc", "party": true,
@@ -1485,35 +1705,40 @@ death. Only Maya's Triage gets someone up mid-fight.
       ],
       "inventory": [ { "item": "field_dressing", "qty": 4 }, { "item": "dollar", "qty": 120 } ],
       "equipment": { "main": { "item": "fire_axe", "durability": 70 } },
-      "carry": { "max": 30 },
-      "buildNote": "ICU nurse who kept the ward running through the first week. Expert medic, untrained fighter: she swings the axe because she has to. It came off the corridor wall and has already been through a door and two of them; the edge is chipped. Steady over a crashing patient, never trained for being hunted."
+      "carry": { "max": 30, "lift": 30 }, "bodyWeight": 58,
+      "refuses": ["attackParty", "leaveBehind"],
+      "buildNote": "ICU nurse who kept the ward running through the first week. Expert medic, untrained fighter: she swings the axe because she has to. It came off the corridor wall and has already been through a door and two of them; the edge is chipped. Steady over a crashing patient, never trained for being hunted. Slight build: a full pack is her limit, and she can't lift an adult. She won't turn a weapon on one of her own, and she doesn't leave a patient behind."
     }
   ],
   "bestiary": [
     { "id": "shambler", "name": "Shambler", "tier": "common",
       "resources": { "hp": { "base": 40, "spread": 10 } },
       "attacks": [ { "key": "claw", "label": "Grab and claw", "damage": { "base": 8, "spread": 3 }, "reach": "melee", "weight": 3 },
-                   { "key": "bite", "label": "Bite", "damage": { "base": 14, "spread": 4 }, "reach": "melee" } ],
-      "fearless": true, "feeds": true,
+                   { "key": "bite", "label": "Bite", "damage": { "base": 14, "spread": 4 }, "reach": "melee",
+                     "inflicts": [ { "status": "infected", "on": "hit", "chance": 0.2 } ] } ],
+      "fearless": true, "feeds": true, "immune": ["bleeding", "bleeding_heavy", "concussed"],
       "note": "Slow, relentless, dangerous when it gets hands on you. Comes in numbers.",
       "loot": [ { "item": "field_dressing", "chance": 0.1 },
                 { "item": "dollar", "chance": 0.3, "qty": { "base": 10, "spread": 8 } } ] },
     { "id": "runner", "name": "Runner", "tier": "common",
       "resources": { "hp": { "base": 30, "spread": 8 } },
       "attacks": [ { "key": "claw", "label": "Claw", "damage": { "base": 7, "spread": 3 }, "reach": "melee" } ],
-      "speed": 2, "pursues": true, "fearless": true, "feeds": true,
+      "speed": 2, "pursues": true, "fearless": true, "feeds": true, "immune": ["bleeding", "bleeding_heavy", "concussed"],
       "note": "Recently turned. Fast, closes distance before you can aim, and doesn't give up." },
     { "id": "bloated", "name": "Bloated", "tier": "elite",
       "resources": { "hp": { "base": 110, "spread": 20 } },
-      "attacks": [ { "key": "slam", "label": "Slam", "damage": { "base": 16, "spread": 5 }, "reach": "melee" } ],
-      "fearless": true, "feeds": true,
+      "attacks": [ { "key": "slam", "label": "Slam", "damage": { "base": 16, "spread": 5 }, "reach": "melee",
+                     "inflicts": [ { "status": "concussed", "on": "hit", "chance": 0.15 },
+                                   { "status": "broken_arm", "on": "hit", "chance": 0.1 },
+                                   { "status": "broken_leg", "on": "heavy", "chance": 0.5 } ] } ],
+      "fearless": true, "feeds": true, "immune": ["bleeding", "bleeding_heavy", "concussed"],
       "note": "Swollen and slow. Bursts when it drops, and anyone close gets sprayed." },
     { "id": "rogue_operator", "name": "Rogue Operator", "tier": "elite",
       "resources": { "hp": { "base": 80, "spread": 10 } },
       "proficiencies": { "rifles": { "base": 2, "spread": 1 }, "hand_to_hand": 3 },
       "equipment": { "main": "c8_carbine", "secondary": "glock_17", "armor": "stab_vest" },
       "tactics": ["flee", "cover", "suppress", "flank", "attack", "close"], "fleeAtHpPct": 25,
-      "pursues": true,
+      "pursues": true, "morale": 2,
       "note": "Trained, works in pairs: one pins you down while the other flanks. Hunts people who run, but not into the dead. Breaks off when badly hurt.",
       "loot": [ { "item": "c8_carbine", "chance": 0.4, "durability": { "base": 180, "spread": 80 } },
                 { "item": "stanag_30", "chance": 0.7, "qty": { "base": 2, "spread": 1 },
@@ -1526,7 +1751,7 @@ death. Only Maya's Triage gets someone up mid-fight.
       "resources": { "hp": { "base": 300, "spread": 0 } },
       "proficiencies": { "rifles": 5, "hand_to_hand": 4 },
       "equipment": { "main": "c8_carbine", "secondary": "glock_17", "armor": "stab_vest" },
-      "tactics": ["cover", "withdraw", "attack"],
+      "tactics": ["cover", "withdraw", "attack"], "morale": 4, "leader": true,
       "note": "Fights from behind his men until there are none left.",
       "phases": [ { "atHpPct": 50, "note": "His last guards are down; he stops giving orders and fights himself.",
                     "tactics": ["attack", "close"] } ],
@@ -1581,6 +1806,8 @@ death. Only Maya's Triage gets someone up mid-fight.
     { "id": "pharmacy", "name": "Pharmacy", "aliases": ["chemist", "drugstore", "clinic"],
       "loot": [ { "item": "field_dressing", "chance": 0.6, "qty": { "base": 2, "spread": 2 } },
                 { "item": "military_stim", "chance": 0.02 },
+                { "item": "medkit", "chance": 0.15 },
+                { "item": "antiviral", "chance": 0.03 },
                 { "item": "dollar", "chance": 0.4, "qty": { "base": 30, "spread": 25 } } ],
       "terrain": { "exits": [ { "label": "shopfront", "door": true }, { "label": "back door to the alley", "door": true } ] },
       "note": "Usually hit early. Look behind the counter and in the back room." },
@@ -1596,7 +1823,7 @@ death. Only Maya's Triage gets someone up mid-fight.
                 { "item": "round_9mm", "chance": 0.15, "qty": { "base": 8, "spread": 6 } },
                 { "item": "fire_axe", "chance": 0.05, "durability": { "base": 80, "spread": 30 } },
                 { "vendor": "squatter_trader", "chance": 0.08 } ],
-      "terrain": { "exits": [ { "label": "main stairwell" }, { "label": "fire escape" } ], "chokepoint": "tight" },
+      "terrain": { "exits": [ { "label": "main stairwell" }, { "label": "fire escape", "climb": true } ], "chokepoint": "tight" },
       "note": "Most doors are open. The ones that aren't, someone is behind." },
     { "id": "basement", "name": "Basement", "aliases": ["cellar", "boiler room"],
       "loot": [ { "item": "round_9mm", "chance": 0.1, "qty": { "base": 6, "spread": 4 } },
@@ -1619,7 +1846,7 @@ death. Only Maya's Triage gets someone up mid-fight.
 | Director-card tag, alias coverage, `</style_contract>`, `[[WORLD_CALENDAR]]` | `WORLD_FORGE_SYNC.md` |
 | `[[DICE_TABLES]]` carrier, roll-table payload, dice-oracle injection | `DICE_ORACLE.md` |
 | `[[BODY_CYCLES]]` carrier, cycle seed payload | `BODY_CYCLES.md` |
-| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition), starting sheets, bestiary, currency and vendors | this document |
+| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors | this document |
 | Item `type` / `nature` vocabulary, possession and legality checks on weapons and money | `OUTCOME_AUTHORITY.md` (Draft) |
 | Dice, math, modifiers, time, combat, attempt parsing — how the engine uses this payload | `RESOLUTION.md` (§2–§4 Draft, rest Placeholder; fork-owned) |
 | Who decides outcomes; what `{{user}}`'s message can change | `OUTCOME_AUTHORITY.md` (Draft) |

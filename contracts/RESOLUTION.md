@@ -1,6 +1,6 @@
 # Resolution Contract — how attempts become outcomes
 
-**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, and death), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-11-19
+**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-12-05
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RESOLUTION.md`.
@@ -14,7 +14,7 @@
 > describes. World Forge only produces the data the engine consumes
 > (`RPG_STATS.md`, `DICE_ORACLE.md`); how that data is handled at runtime is the
 > fork's to define. §2 (attempt interpretation), §3 (combat: how an exchange
-> is budgeted, how the enemy side resolves, how a party gets away, and how characters die), and §4 (the core roll) were drafted early so the rest of the engine has a
+> is budgeted, how the enemy side resolves, how a party gets away, how characters are wounded, recover, and die), and §4 (the core roll) were drafted early so the rest of the engine has a
 > shape to build against. They are Drafts: nothing reads them, and the fork may
 > revise them here as it builds. The other sections have no content yet. No
 > agent spec references this document and nothing in this repo depends on it.
@@ -33,14 +33,15 @@ something" and "the fork commits a result."
   difficulty and who sets it: **§4.2, Draft**, calibrated in §4.6.
 - **The modifier stack** — named sources (rank, weapon accuracy and condition,
   aim, stance, cover, range, stress, encumbrance tier), so the HUD can show why
-  the odds are what they are: **§4.2, Draft.** Statuses beyond stress join it
-  later.
+  the odds are what they are: **§4.2, Draft.** Statuses join it through their
+  `mods` (§3.7g).
 - **Time** — what a beat or round is in chat play; initiative and turn order.
   *Placeholder.* What fits in one exchange, reload and refill included, is the
   budget (§3.2a); ambush and unaware enemies are awareness (§3.3a).
 - **Combat** — the exchange and its budget, range bands, overwatch, and how
   enemies act and are narrated; awareness and ambush, suppression, standing
-  orders, breaking contact, chases, terrain, stamina, and death: **§3,
+  orders, breaking contact, chases, terrain, stamina, and death; wounds and
+  statuses, morale, talking an enemy down, barricades, and rest: **§3,
   Draft.** Attack math, damage, and armor
   are in the core roll (§4.2–§4.3). What a fire mode does to a hit is still a
   placeholder.
@@ -1005,7 +1006,7 @@ move. A party member acting on an instruction has her own action and move
 | --- | --- |
 | **Free** | `flavor`, `intent`, `claim`; `speech`, orders to companions included; `stance` changes to `weapon` (readying or lowering the weapon already in hand), `noise`, or `posture` → `prone`; `gear` `mode` and `drop`; `wait`, which spends nothing and lets the enemies act |
 | **Move** | `position`, one band (§3.3); `stance` changes to `cover` (in or out) or `posture` → `standing`; `stance` readying a weapon that isn't in hand (drawing or switching, §2.7); `stance` taking aim (`weapon: aimed`, §4.2); `gear` `reload`, `take`, `give`, `equip`; steadying (a `check` with `steady: true`, §4.4) |
-| **Action** | `check`: an attack (suppressive fire included, §3.4b), an ability, forcing something, disengaging (§3.3); `position` with `dash`; `move` through an exit, which is a dash (§3.7c); `gear` `refill` (with its check, `RPG_STATS.md` §3.8.4), `consume`, `loot`; holding an attack (overwatch, §3.4a); `stance` lifting a party member to carry, and every exchange of carrying after it (§3.7e); shutting a door behind the party (§3.7c) |
+| **Action** | `check`: an attack (suppressive fire included, §3.4b), an ability, forcing something, disengaging (§3.3); `position` with `dash`; `move` through an exit, which is a dash (§3.7c); `gear` `refill` (with its check, `RPG_STATS.md` §3.8.4), `consume`, `loot`; holding an attack (overwatch, §3.4a); `stance` lifting a party member to carry, and every exchange of carrying after it (§3.7e); shutting, barricading, or bracing a door (§3.7c); treating someone, medicine included (a `gear` `consume` on them, §3.7g); talking an enemy down (§3.4f) |
 | **Not in a fight** | `search` and `trade`: their actions aren't offered during an encounter, so the beat commits nothing and the fact is injected. |
 
 - **Beats spend in order.** The first beat that costs more than what's left
@@ -1255,10 +1256,11 @@ status.
 
 - **Hobbled** means no dashing. A hobbled enemy's `speed` drops by 1, to a
   minimum of 1: a hobbled Runner moves like a Shambler, and can be outrun.
-- **It is the first status an attack inflicts.** On an instance it lasts the
-  encounter. On a party sheet it lasts until a consumable tagged `medical` is
-  used on them (`RPG_STATS.md` §3.3), until statuses and rest are designed
-  (`RPG_STATS.md` §7).
+- **It is an engine status,** apart from the world's catalog
+  (`RPG_STATS.md` §3.14), whose statuses arrive through `inflicts` (§3.4d).
+  On an instance it lasts the encounter. On a party sheet it lasts until a
+  consumable tagged `medical` is used on them (`RPG_STATS.md` §3.3) or they
+  rest (§3.7g).
 - **Party members can be shot.** An attack on a party member is an attempt like
   any other, at the `engaged` accuracy: she's beside you. Shooting Maya in the
   leg so the Runners take her instead is legal, and the fork resolves it. What
@@ -1267,15 +1269,96 @@ status.
   doesn't soften it, and she doesn't forgive by default. That would be the
   yield reflex.
 
+### 3.4d Wounds: statuses from attacks
+
+Decided 2026-12-05. A hit can leave more than lost HP. Weapons and natural
+attacks list what they can cause in `inflicts` (`RPG_STATS.md` §3.3, §3.5),
+from the world's status catalog (`RPG_STATS.md` §3.14).
+
+- **Two triggers.** A line with `on: "hit"` rolls its `chance` for every hit
+  that does at least 1 damage after armor. A line with `on: "heavy"` rolls only
+  for a **heavy hit**: one that does at least 20% of the target's HP `max` on
+  its own, after armor (§4.6). Armor that stops the damage stops the wound.
+- **The fork rolls it,** pinned to the message like every other roll
+  (`OUTCOME_AUTHORITY.md` §4.2), and the exchange block reports it (§3.6). The
+  model never decides that a hit broke something.
+- **A status already held** becomes its `stacksTo` (bleeding twice is heavy
+  bleeding). Without one, nothing more happens.
+- **`immune`** keys never land on that entry's instances. The dead don't bleed
+  out.
+- **Both sides.** `{{user}}`'s shots can start an operator bleeding. On an
+  instance, the effects that matter are `mods`, `speed`, `dash`, and `hpLoss`,
+  and its statuses end with the encounter, except on a `unique` instance that
+  gets away (§3.7).
+- **Hazards outside a fight** (a fall, a fire) cause statuses the way they
+  cause damage: through observation (`RPG_STATS.md` §4.6), which the player can
+  confirm or correct.
+- **Not a critical hit.** A heavy hit is a damage threshold, not a special
+  roll; v0 has no criticals (§4.8).
+
+### 3.4e Morale
+
+Decided 2026-12-05. Enemies with something to lose can break before their HP
+says so. Only entries with `morale` roll it (`RPG_STATS.md` §3.5), and
+`fearless` ones never do.
+
+- **Two triggers,** each fired at most once per encounter, checked after the
+  party's steps and before the enemy step:
+  - **half down:** half or more of the instances that started the encounter on
+    its side are defeated or have fled;
+  - **leader down:** an instance with `leader` is defeated or flees.
+- **Each instance with `morale` rolls** a core roll at its `morale` rank, with
+  no other modifier (§4.2):
+
+  | Band | This exchange |
+  | --- | --- |
+  | Success | It fights on. |
+  | Partial | It falls back: one band away from the party, and no attack. |
+  | Fail | It flees (§3.4), whether or not its `tactics` list `flee`. |
+
+- **One operator down out of two** is half down: the other rolls. A pair that
+  works together breaks apart the same way.
+- A broken instance is reported in the exchange block (§3.6). A named enemy's
+  flight is portrayed from their own material, like their fighting (§3.4).
+
+### 3.4f Talking an enemy down
+
+Decided 2026-12-05. "Drop it and walk away, and nobody else dies" is an attempt
+like any other: a `check` the beat pass tags with the world's social
+proficiency, if it has one (§4.2), aimed at the enemies who can hear it.
+
+- **It costs the action** (§3.2a). A threat shouted without the attempt stays a
+  free `speech` beat and changes nothing.
+- **Who can be talked down:** instances with `morale`, within `near`. The dead,
+  and anything else without `morale`, can't (`RPG_STATS.md` §3.5).
+- **Modifiers** (§4.2): +20 once any of them has failed or partly failed a
+  morale roll this encounter; −20 when they outnumber the standing party by
+  threat weight (§4.4); +10 when the party outnumbers them; +20 on an attempt
+  the exchange after a partial. The speaker's stress and statuses apply as
+  usual.
+- **Results**, for every instance it reaches:
+
+  | Band | Result |
+  | --- | --- |
+  | Success | They withdraw: they leave the encounter, not defeated, with no loot. |
+  | Partial | They hold their fire this exchange: no `attack` and no `close`. |
+  | Fail | Nothing changes. The action is spent. |
+
+- **Whether it worked is the fork's; how it sounds is the model's.** A named
+  enemy who withdraws is voiced from their own material: the colonel doesn't
+  turn reasonable, he decides this isn't worth it. This is not the yield
+  reflex (producer `CLAUDE.md` principle #13): the roll stands for the enemy's
+  own interest saying yes, and a fail is a fail.
+- Social checks outside a fight are still open (§4.8).
+
 ### 3.5 Party members in a fight
 
 - **`{{user}}`** acts through their beats (§2).
 - **A one-off instruction** this exchange ("Maya, shoot the big one") acts in
   step 2 of the exchange (§3.2). The fork checks the asked kind against her
   own sheet (§2.2) and resolves it as it would `{{user}}`'s: her proficiency,
-  her weapon, her rounds, and her own action and move (§3.2a). Until refusal is
-  settled (§3.9), an instruction her state allows is carried out, and the
-  model voices how she does it. It overrides her standing order for that
+  her weapon, her rounds, and her own action and move (§3.2a). An instruction her state allows is carried out unless she refuses it
+  (below), and the model voices how she does it. It overrides her standing order for that
   exchange only.
 - **Standing orders**, decided 2026-11-19. An instruction meant to last
   ("keep their heads down", "cover the door", "stay close") carries
@@ -1293,9 +1376,22 @@ status.
   The state block shows each companion's order on one line
   (`Maya — order: covering the door`), so the model never has to infer what
   three companions are doing. One line each keeps the prompt small.
+- **Refusal**, decided 2026-12-05. A companion refuses an instruction or an
+  order in two cases, never at random:
+  - **It's on her `refuses` list** (`RPG_STATS.md` §3.4): attacking a party
+    member, leaving one behind, striking an enemy who hasn't seen the party.
+    With `leaveBehind`, when the party leaves someone (§3.7e), she stays with
+    them and is left behind too.
+  - **She is `overwhelmed`** (§4.4) and the instruction would take her toward
+    an enemy or out of cover. She takes cover instead, where the place has it.
+
+  The fork decides before generation, and the exchange block reports it
+  (`Maya refuses: stays with the downed`). She does what her standing order
+  says instead. The model voices the refusal; it doesn't decide it, and
+  refusals are authored from who she is, never added to make things harder.
 - **She moves with the party.** The party shares one position (§3.3) and moves
   at its slowest member: nobody dashes unless every standing member can
-  (stamina, carry tier, hobbled; §3.7d). An engaged companion disengages only
+  (stamina, carry tier, hobbled, a status; §3.7d, §3.7g). An engaged companion disengages only
   when told, with her own check, and breaking contact needs every standing
   member clear (§3.7a).
 - **Leaving her behind** is an explicit choice: a `position` or `move` beat
@@ -1315,7 +1411,9 @@ order resolved:
 - band changes, defeats, flights, and any boss phase that fired;
 - awareness changes, pins, suppression, and flanks;
 - in a chase, the evasion result and where each pursuer ended up;
-- downed characters with their bleed-out clock, and deaths with their cause.
+- downed characters with their bleed-out clock, and deaths with their cause;
+- statuses inflicted, stacked, or treated (§3.4d, §3.7g), morale and talk-down
+  results (§3.4e–§3.4f), refusals (§3.5), and a door's hold (§3.7c).
 
 **Severity** is a short descriptive band derived from `current / max`
 (unhurt, lightly hurt, badly hurt, barely standing, downed), given beside the
@@ -1351,6 +1449,13 @@ contact or loses a chase (§3.7a–§3.7b), or when nobody in the party is left
 standing (§3.7e). The working copy then commits (`RPG_STATS.md` §4.3).
 Instances the party got away from are discarded with no loot.
 
+**A `unique` enemy that gets away keeps its wounds.** One that flees, or that
+the party breaks contact with, commits its HP and statuses to campaign state
+(`RPG_STATS.md` §4.4) and comes back with them. With a clock, it regains the
+world's rest rate (`system.rest.hpPerHour`) per in-world hour, and its statuses
+run their own clocks (§3.7g). The villain who escaped with a bullet in him is
+still carrying it.
+
 ### 3.7a Breaking contact
 
 Decided 2026-11-19. Replaces the interim leave rule.
@@ -1380,8 +1485,10 @@ pursuers, the encounter becomes a **chase**. Each chase exchange:
    (§3.7d). A member who can't dash ends the chase for everyone, unless they
    are left behind (§3.7e).
 2. **The party rolls to evade:** the world's stealth check (`system.stealth`)
-   at the lowest rank among its standing members, with stress and encumbrance
-   (§4.2). A companion who can't move quietly is the one who gets you found.
+   at the lowest rank among its standing members, with stress, encumbrance,
+   and statuses (§4.2), and −20 more while anyone running has a `trail`
+   status (§3.7g). A companion who can't move quietly is the one who gets you
+   found, and so is a wound that drips.
 3. **Each pursuer moves by the result:**
 
    | Evasion | Pursuer at `speed` 2+ | Pursuer at `speed` 1 |
@@ -1408,6 +1515,10 @@ pursuers, the encounter becomes a **chase**. Each chase exchange:
   arrival roll on the way. Operators don't follow anyone into the dead. Fights
   between enemy groups are open (§3.9); for now they just leave.
 - **Feeders stop** at a downed or left-behind body (§3.7e).
+- **A lost pursuer is recorded.** The fork keeps what lost the party, how many,
+  where, and when, in campaign state. What it does next (searching, turning up
+  later) is for the encounter data to decide (`RPG_STATS.md` §10). It isn't in
+  the state block, so the model can't bring it back on its own.
 - **Chases cross places.** A dash through an exit is a chase exchange like any
   other, and the new place's arrival roll applies (§3.7c).
 
@@ -1443,7 +1554,24 @@ Decided 2026-11-19.
   there is nothing to get behind.
 - **Doors.** An exit with `door: true` can be shut behind the party. It costs
   the action, and every pursuer coming through it spends its next action
-  getting through. Barricading and holding a door are open (§3.9).
+  getting through.
+- **Barricades**, decided 2026-12-05. A shut door can be barricaded from the
+  party's side: an action, using an item tagged `barricade` or the place's own
+  furniture (a place with `cover: false` has none). Each barricade action adds
+  1 to the door's **hold**, up to 3. Each exchange enemies are at the door, the
+  hold drops by 1, and by 1 more for every 4 instances pushing. While the hold
+  is above 0 nothing comes through; when it reaches 0 the door gives, and the
+  instances come through at `near` on their next action. A barricade works
+  both ways: the party isn't leaving through that door either.
+- **Holding a door.** A party member can brace a shut door: an action every
+  exchange, a check at −10 for every 4 instances pushing (§4.2). Success: the
+  hold doesn't drop this exchange. Partial: it drops by 1, never more. Fail:
+  the door bursts, the hold is gone, and the instances come through engaged
+  with whoever braced it.
+- **Climbing.** An exit with `climb: true` (a fire escape, a wall) is closed to
+  anyone with a `noClimb` status (§3.7g), and the party moves together (§3.5):
+  a broken arm makes the fire escape someone else's way out, or nobody's,
+  unless they're left behind.
 
 ### 3.7d Stamina
 
@@ -1458,10 +1586,9 @@ watch.
   A carry tier with `dash: false` forbids dashing the same way (`RPG_STATS.md`
   §3.13).
 - **Recovery.** Each exchange a character doesn't dash, they recover
-  `recoverPerExchange` (3). Outside an encounter, a `wait` of an hour or more
-  brings stamina back to where it stood before the fighting started.
-  Recovering past that (the post-coma body getting stronger) is regeneration
-  and rest (`RPG_STATS.md` §7).
+  `recoverPerExchange` (3). Outside an encounter, a rest brings stamina back
+  to full, and so does a medkit, at once (§3.7g). A status with `staminaMax`
+  lowers the ceiling while it holds.
 - The HUD and the state block show stamina beside HP.
 
 ### 3.7e Downed, dead, and left behind
@@ -1488,6 +1615,12 @@ A world that rules a character's death out leaves the list empty, and
   `carrying`, §2.7). Lifting costs the action, and so does every exchange of
   carrying after it. While anyone carries, the party can't dash. Putting them
   down is free.
+- **Who can lift whom.** Lifting needs a `carry.lift` at least the downed
+  member's `bodyWeight` (`RPG_STATS.md` §3.13). Two standing members can lift
+  one together, adding their lifts, and each spends their action. A `noCarry`
+  status rules a character out. A slight companion can't get `{{user}}` off
+  the floor alone, and the HUD shows who can lift whom on the parse, before
+  the message is sent.
 - **Left behind.** A `position` or `move` beat with `leaves` deliberately
   leaves the named party members: they leave the party and stay where they are,
   with the enemies. A downed member nobody is carrying is left behind by any
@@ -1500,7 +1633,10 @@ A world that rules a character's death out leaves the list empty, and
   state (`RPG_STATS.md` §4.4), and nothing on a `recovery` list applies to it,
   which is what stops the model writing the character back in. A dead
   companion leaves the party and her order is cleared. Her gear stays with the
-  body; taking it is a `gear` `loot` on the body.
+  body; taking it is a `gear` `loot` on the body. In a group chat her card is
+  muted, so she can't take a turn; her lorebook keeps firing for the people who
+  remember her, and the roster line in the state block says she is dead and
+  doesn't speak or act (`RPG_STATS.md` §4.2, §4.5).
 - **What being fed on does is the world's.** Whether `fedOn`, or any entry, is
   in a character's death path is authored from the world's boundary (Master
   Design Section 6, producer `CLAUDE.md` principle #13), separately for
@@ -1532,6 +1668,62 @@ A world that rules a character's death out leaves the list empty, and
   `{{user}}` lost. A death the fork resolved is the opposite case, and the
   block's wording has to say so when it is built (`OUTCOME_AUTHORITY.md` §5).
 
+### 3.7g Statuses, treatment, and rest
+
+Decided 2026-12-05. A status (`RPG_STATS.md` §3.14) changes what its bearer can
+do until something the state records ends it.
+
+- **What it does.** Its `mods` join the chance as named sources (§4.2).
+  `dash: false` holds the party to a walk (§3.7d), `noClimb` closes climbing
+  exits (§3.7c), `noCarry` rules out lifting (§3.7e), `trail` costs the party
+  20 on evasion (§3.7b), and `allows` limits beat kinds the way `downed` does
+  (`OUTCOME_AUTHORITY.md` §6). An attempt a status rules out is made, fails,
+  and spends its cost (§3.2a).
+- **HP loss** ticks at the end of each exchange in an encounter
+  (`perExchange`) and each in-world hour outside one (`perHour`). Reaching 0 is
+  `atZero` as usual: a party member left bleeding goes down, and what comes
+  after is the death path's (§3.7e).
+- **It ends only three ways:** treatment, its `heals` time, or worsening into
+  the next stage. Never because the narration moved on, and never by a claim:
+  "the bleeding has stopped" is a `claim` about tracked state, marked *Not
+  confirmed* (§2.4a).
+- **Treatment** is using an item with a tag the status's `treatment` lists, on
+  the bearer: a `gear` `consume` (§2.3), which is an action in a fight
+  (§3.2a). The first matching line applies. Without a `check` it just works.
+  With one, it is a core roll on that proficiency, the treater's: success
+  applies the result; partial applies it, with a partial's cost (§4.3); fail
+  applies nothing and doesn't use up the item. One item can treat and heal at
+  once: a medkit stops the bleeding, splints the leg, and restores its HP.
+- **Medicine under fire.** An item with `use.inCombat` (`RPG_STATS.md` §3.3)
+  rolls it when used in a fight: a medkit reads first aid, gives its full
+  effect on a success and half on a partial, and on a fail does nothing and
+  isn't used up. Outside a fight it just works; the time is the cost.
+- **Rest.** A `wait` of at least `system.rest.minHours` that nothing interrupts
+  is a rest: every party member's stamina goes to full, and each regains
+  `hpPerHour` HP for every whole hour, up to `max` (`RPG_STATS.md` §3.2). A
+  `noRestHealing` status stops the HP half. The hours come from the `wait`'s
+  `duration` (§2.9); a night is 8. A wait the time roll interrupts (§2.5) is
+  not a rest. The rate is small: rest is for stamina and slow mending, and
+  medicine is what heals fast.
+- **Clocks.** `heals` and `worsens` count in-world hours from when the status
+  began, through waits, journeys, and the Scene Tracker's time. Without a
+  clock they don't run (`RPG_STATS.md` §3.14), and only treatment ends a
+  status.
+- **Death by a status.** A `worsens` to `"dead"` kills with its `cause`, and it
+  is a death like any other (§3.7e, and §3.7f for `{{user}}`). With `rises`,
+  the body comes back as that bestiary entry: if the party is with her, an
+  encounter starts with one instance of it engaged with a party member picked
+  at random, and her gear drops as its loot when it is defeated; otherwise the
+  body stays where she died. `{{user}}` turning ends the chat like any death,
+  and the final reply can narrate the turning.
+- **Only where the world allows it.** A status that kills over time is
+  authored only where the world's boundary rules death in for whoever can
+  catch it, like the death path (`RPG_STATS.md` §6).
+- **The state block carries each status every turn,** with its `note` and what
+  it stops (`RPG_STATS.md` §4.5). The model renders the body (the limp, the
+  strapped arm, the fever sweat) and never writes it healed, eased, or
+  forgotten.
+
 ### 3.8 Graceful degradation
 
 - **No instance in the encounter can attack** (no natural `attacks`, no weapon
@@ -1551,6 +1743,13 @@ A world that rules a character's death out leaves the list empty, and
 - **No `pursues` anywhere:** nobody chases, and distance alone decides every
   escape.
 - **No `diesWhen`:** downed holds until recovery or `allDown`, as before.
+- **No `system.statuses`:** no wounds. Only `hobbled`, downed, dead, and stress
+  exist, and `inflicts` lines are ignored.
+- **No clock:** statuses don't heal or worsen by themselves, and `perHour` HP
+  loss doesn't tick; treatment still ends them.
+- **No `morale` anywhere:** enemies break only at `fleeAtHpPct`, and nobody can
+  be talked down.
+- **No `carry.lift`:** a sheet lifts its `carry.max` (`RPG_STATS.md` §5).
 
 ### 3.9 Open questions
 
@@ -1561,8 +1760,11 @@ A world that rules a character's death out leaves the list empty, and
   enemies, ambush both ways, and a held conditional firing in an ambush step.
   Still open: the encounter data that sets awareness, starting band, and
   ambush (`RPG_STATS.md` §10).
-- **Companions.** Settled in part by standing orders (§3.5). Still open:
-  whether one may refuse an order mid-fight.
+- ~~**Companions.**~~ Resolved 2026-12-05: standing orders and refusal
+  (§3.5).
+- **Dragging.** Whether a character who can't lift someone can drag them:
+  slower, no dash, no climbing exits. Without it, a slight companion can't move
+  a downed `{{user}}` at all, which may be the point.
 - ~~**Attacks on downed characters.**~~ Resolved 2026-11-19: feeders first,
   others only with nobody standing in reach, and the death path decides what a
   hit does (§3.4, §3.7e).
@@ -1570,19 +1772,16 @@ A world that rules a character's death out leaves the list empty, and
   chasing the party: a three-way fight needs hostility between bestiary
   entries. Deferred on purpose to keep this round small; non-`fearless`
   pursuers just break off (§3.7b).
-- **Barricades and holding a door** (§3.7c): nailing it shut, bracing it while
-  something pushes.
-- **What a pursuer does after losing the party.** Whether it searches, and
-  whether it can turn up again later.
-- **Talking an enemy down.** A successful intimidation or plea that switches an
-  enemy's intent to `withdraw` or `flee`.
-- **Statuses from attacks.** `hobbled` is the first (§3.4c). A grab that
-  holds, a bite that infects wait on statuses (`OUTCOME_AUTHORITY.md` §10.2).
-- **Morale** beyond `fleeAtHpPct`: fleeing when the others fall, or when the
-  leader does.
+- ~~**Barricades and holding a door.**~~ Resolved 2026-12-05 (§3.7c).
+- **What a pursuer does after losing the party.** Recorded (§3.7b). Whether it
+  searches, and whether it turns up again later, waits on encounter data.
+- ~~**Talking an enemy down.**~~ Resolved 2026-12-05 (§3.4f).
+- ~~**Statuses from attacks.**~~ Resolved 2026-12-05 (§3.4d, §3.7g). Still
+  open: a grab that holds (a status with `allows`, and a check to break free).
+- ~~**Morale.**~~ Resolved 2026-12-05 (§3.4e).
 - ~~**Leaving a fight.**~~ Resolved 2026-11-19 (§3.7a–§3.7c).
-- **A fleeing `unique` enemy.** Its HP doesn't persist yet (`RPG_STATS.md`
-  §7), so it comes back whole.
+- ~~**A fleeing `unique` enemy.**~~ Resolved 2026-12-05: it keeps its HP and
+  statuses (§3.7).
 
 ---
 
@@ -1646,6 +1845,9 @@ a named source, so the HUD can show exactly why the odds are what they are.
 | **Exposed** | the target took a partial on a non-attack check this exchange (§4.3), or left cover while suppressed (§3.4) | +10 to the next attack against them |
 | **Stress** | the actor isn't `steady` (§4.4) | the level's `mod` |
 | **Encumbrance** | a carry tier is in force | the tier's `mod` (`RPG_STATS.md` §3.13) |
+| **Status** | the actor has a status with `mods` (§3.7g) | each status's `all`, plus its value for the proficiency the check reads |
+| **Talking down** | a talk-down check (§3.4f) | +20 after a broken morale roll; −20 outnumbered by them, +10 outnumbering them; +20 the exchange after a partial |
+| **Bracing a door** | holding a door (§3.7c) | −10 per 4 instances pushing |
 | **Authored difficulty** | a check object carries `mod` (`RPG_STATS.md` §3.2) | as authored |
 
 **Which proficiency a check reads.** An attack reads its weapon's
@@ -1668,7 +1870,9 @@ it is harder to **hurt** because of armor, which is damage, not chance (§4.3).
 **Enemies roll the same way.** An instance's proficiency comes from its
 bestiary values (`RPG_STATS.md` §3.5). A natural attack reads its own `rank`,
 which defaults by tier: common 1, elite 2, boss 3. Its weapon, if it has one,
-brings its `combat.accuracy`. Stress doesn't apply to enemies (§4.8).
+brings its `combat.accuracy`. Stress doesn't apply to enemies (§4.8); their
+statuses' `mods` do. A morale roll (§3.4e) reads the instance's `morale` as
+its rank and takes no other modifier.
 
 ### 4.3 What a band does
 
@@ -1762,8 +1966,7 @@ tracked state (`about: state`) and is marked *Not confirmed*. Only steadying,
 which is an attempt, moves the gauge.
 
 Party members other than `{{user}}` have their own stress, from their own
-sheets. Enemies have none; human enemies breaking is morale, which is open
-(§3.9).
+sheets. Enemies have none; human enemies breaking is morale (§3.4e).
 
 ### 4.5 What the HUD shows
 
@@ -1798,6 +2001,11 @@ has the last word.
 | Target unaware / actor suppressed | +20 / −20 |
 | Suppression pins | success 3 (automatic fire: the whole band), partial 1 |
 | Bleed-out, when a world doesn't set it | 3 exchanges |
+| Heavy hit | at least 20% of the target's HP `max` in one hit, after armor |
+| Trail | −20 to the party's evasion |
+| Talking down | +20 after a broken morale roll; −20 / +10 by threat-weighted numbers; +20 the exchange after a partial |
+| Door hold | +1 per barricade action, up to 3; −1 per exchange pushed, −1 more per 4 instances; bracing −10 per 4 instances |
+| A night's rest | 8 hours |
 
 **Target curves.** What a fight should feel like, with the measured result for
 the §8 world. `{{user}}` fights alone at 100 HP, shooting first unless noted.
@@ -1891,13 +2099,14 @@ who pursue then start a chase, priced in the last row.
 - **Vision.** Darkness and visibility should come from the world, not the
   player: the Scene Tracker's time of day, or a place's lighting. No signal is
   chosen.
-- **Social checks.** Persuading, lying, and intimidating need something on the
-  NPC side to roll against, and the posture contract governs what a success
-  may mean. A round of its own, together with talking an enemy down (§3.9).
+- **Social checks outside a fight.** Talking an enemy down is drafted
+  (§3.4f). Persuading, lying, and intimidating everyone else need something on
+  the NPC side to roll against, and the posture contract governs what a
+  success may mean. A round of its own.
 - **Critical results.** None in v0.
 - ~~**Suppression.**~~ Resolved 2026-11-19 (§3.4b).
 - **Attributes.** Not part of the formula in v0 (`RPG_STATS.md` §10).
-- **Morale** for enemies, as stress's counterpart (§3.9).
+- ~~**Morale.**~~ Resolved 2026-12-05 (§3.4e).
 - **Dice grammar** shared with the dice oracle (§1).
 
 ---
@@ -1916,7 +2125,7 @@ uses it.
 
 | Concern | Governed by |
 | --- | --- |
-| What exists: stats, items, sheets, bestiary (including attacks, speed, tactics, pursuit and feeding), stamina, terrain, death paths, economy | `RPG_STATS.md` (Draft) |
+| What exists: stats, items, sheets, bestiary (including attacks, speed, tactics, pursuit, feeding, and morale), stamina, rest, statuses, terrain, death paths, economy | `RPG_STATS.md` (Draft) |
 | Who decides: attempts vs. results, pinned rolls, legality | `OUTCOME_AUTHORITY.md` (Draft) |
-| How an attempt resolves: beats, the exchange budget and the enemy side of a fight, escape, chases, death, the core roll, modifiers, stress, parsing | this document (§2–§4 Draft, rest Placeholder) |
+| How an attempt resolves: beats, the exchange budget and the enemy side of a fight, escape, chases, death, wounds and statuses, morale, rest and treatment, the core roll, modifiers, stress, parsing | this document (§2–§4 Draft, rest Placeholder) |
 | Stateless narrative roll tables | `DICE_ORACLE.md` |
