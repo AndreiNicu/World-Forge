@@ -13,6 +13,74 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-05 — Body cycles: producer wired (schema 1) (#99)
+
+`contracts/BODY_CYCLES.md` schema 1 has been live on the consumer side since
+July, but nothing in the pipeline emitted it. The channel fired only on
+hand-authored carrier entries. This wires the producer along the same seven
+sites the calendar and dice carriers use. The contract's §6 policy question
+(which characters get a cycle, and who decides) is answered **opt-in**: the
+Interviewer asks once, records only the characters the user names, and no
+downstream agent may add one. The pipeline emits **schema-1 fields only**. That
+resolves the contract's conflicting wording ("emit schema 1" in the status note
+versus "target schema 2" in §6). Schema 2 stays a draft; a schema-1 consumer
+would inject a `concealed` cycle unconcealed. Schema-1 limits held throughout:
+one cycle per character, no `{{user}}` cycle, no concealed conditions, and a
+shared rhythm authored as identical copies.
+
+### Added
+- `templates/World_Seed_Template.md` — **§2i Body Cycles** (optional,
+  per character: canonical name, label, ordered phases with whole-day lengths and
+  one-line observable notes, opening point) plus a current-limits box and a
+  Section 2 checklist line.
+- `agent_roles/00_The_Interviewer.md` — Section 2 opt-in question ("is there
+  anyone whose body runs on a rhythm the story should track?"), elicitation of
+  phases/notes/opening point, the four limits, and a sign-off line.
+- `agent_roles/01_The_Refiner.md` — Master Design Section 1
+  `**Body Cycles (Scene Tracker seed):**` record line. It resolves the opening
+  point to `startDay` and runs gap checks: unknown or inconsistent name,
+  `{{user}}`, a second cycle, a concealed condition, sexual content without a
+  stated adult or with intimacy out of scope. Also a sign-off line.
+- `agent_roles/02_The_Architect.md` — §6 **Body Cycles carrier** block:
+  enabled-but-inert flags, `schema: 1`, `id` = the NPC-manifest slug of the
+  canonical name, notes verbatim, and a ban on writing a current phase anywhere
+  else. Plus a Tier 1 checklist line.
+- `agent_roles/03_The_Editor.md` — **Step 4.8b** Body Cycles Carrier Validation
+  (hard fails: disabled carrier, bad JSON, wrong schema or schema-2 fields, bad or
+  `{{user}}` or duplicate id, malformed phases, `startDay` out of range, an
+  untraced cycle, adults-only/intimacy scope; soft flags: traceability, note
+  register, a written-in current phase, disagreeing shared rhythms). Also a
+  sign-off line.
+- `agent_roles/04_The_Compiler.md` — **Step 7.10** emission into the World
+  Lorebook, including **7.10c**: every cycle `id` must match a manifest npc id,
+  or the Compiler halts and surfaces it. Also Step 5 pointer, Step 8 check, and
+  sign-off line.
+- `tools/validate_export.py` — `check_body_cycles` (WARN-only: carrier flags,
+  parse, `schema: 1`, schema-2 fields with `concealed` called out, slug validity
+  and uniqueness, phases, `days ≥ 1`, one-line notes, `startDay` range) and an
+  export-set WARN for cycle ids that match no `[[NPC_MANIFEST]]` npc. Sample
+  exports validate identically before and after.
+
+### Changed
+- `agent_roles/revise/00_The_Reviser.md`, `02_The_Architect_mini.md`,
+  `03_The_Editor_mini.md`, `04_The_Compiler_mini.md` — the cycle carrier joins
+  the inert-carrier handling. Edits are `tier1_world_rule_modify`, with a
+  warning that the carrier is a seed and running chats keep their old cycles.
+  The mini-Compiler preserves the carrier UID. A character rename moves the
+  cycle `id` with it, and the rename is flagged together with memory orphaning.
+- `agent_roles/Converter/00_The_Converter.md` + `templates/Convert_Brief_Template.md`
+  — §2i matrix row and brief line. A cycle rides with its character and drops
+  with a dropped character or one who becomes the new protagonist. Rebaseline
+  keeps it.
+- `contracts/BODY_CYCLES.md` — status → schema 1 Established (both sides). §6 is
+  rewritten as in force for schema 1, with the policy answer and limits recorded
+  and the checklist split into in-force and **(v2)** items. **The ST fork's
+  read-only mirror needs a re-sync** (`scripts/sync-contracts.sh`).
+- `contracts/README.md`, `CLAUDE.md` — status lines updated; new cross-file
+  consistency row for the Body Cycles seam.
+
+---
+
 ## 2026-12-05 — Body cycles: schema 2 draft — world clocks, followers, enforceable tags
 
 Checking the body cycles contract against its two motivating cases turned up

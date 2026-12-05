@@ -108,6 +108,10 @@ Fill in every section below. Delete instructional text in brackets before submit
 
 [The Scene Tracker dice-oracle seed (`contracts/DICE_ORACLE.md`; pools, procedures, `mode`/`turns`). Keep it if the conjured-fact situations still apply to the new world; regenerate or drop if the protagonist/setting change makes them irrelevant (a recount pool tied to the old protagonist gets reauthored). *Rebaseline:* keeps by default — it is not tier-coupled.]
 
+**Body Cycles (Section 2i) — optional:** [`keep` | `modify: <whose cycle changes, and how>` | `drop: <whose>` | `n/a — source has none`]
+
+[The Scene Tracker per-character cycle seed (`contracts/BODY_CYCLES.md`). Each cycle rides with its character — dropped with a dropped character, and dropped when that character becomes the new protagonist (no `{{user}}` cycles yet; describe the rhythm in Section 3 instead). Cycles are opt-in: name any new one explicitly, nothing is added for you. *Rebaseline:* keeps by default.]
+
 ### 4e. Major characters (Section 4 — Tier 2)
 
 [For each named character / NPC in the source, declare disposition. The most consequential row in the Brief — the role reassignments live here.]
