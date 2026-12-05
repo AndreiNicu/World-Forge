@@ -13,6 +13,51 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-05 — Body cycles: schema 2 draft — world clocks, followers, enforceable tags
+
+Checking the body cycles contract against its two motivating cases turned up
+gaps. A moon is one clock, but schema 1 made every lycanthrope carry a private
+copy of it, and the copies could drift apart. Phases were free text the fork
+could only inject, never enforce. Every cycle was injected every turn whether
+its character was present or not, and a secret lycanthropy went into the
+prompt as plain narrator knowledge. Schema 2 is a strict superset of schema 1
+that closes these gaps. It is a **Draft on both sides**: the fork's consumer
+still implements schema 1, and producers keep emitting schema 1 until it
+implements schema 2. One degradation case, concealment, is the reason.
+Contract-only change; no agent spec, template, or validator is touched (the
+producer side remains unwired).
+
+### Added
+- `contracts/BODY_CYCLES.md` — **world clocks** (`clocks[]`) and **followers**
+  (`follows` + per-phase `during`; a clock phase no follower phase covers leaves
+  it dormant); a fractional **`period`** on clocks so a 29.53-day moon does not
+  drift; reserved phase **tags** (`fertile`, `heat`, `transformed`, `impaired`;
+  `x-` for world-specific) as the one thing the consumer interprets; a
+  **next-change countdown** in every line and optional per-phase **lead-ins**;
+  **time-of-day windows** (tags inactive and an `outside` note outside the
+  window; ignored when time of day is not tracked); **injection scope**
+  (`present` / `always` / `never`); **concealed** cycles with a pinned framing
+  line; reusable **shapes**; `(subject, label)` cycle identity so one character
+  can carry two cycles; `subject: "user"` cycles bound by principle #14; a
+  table of how a schema-1 consumer degrades on a schema-2 payload (§5.2); and an
+  open item to pin the Scene Tracker's time-of-day vocabulary before
+  ratification.
+
+### Changed
+- `contracts/BODY_CYCLES.md` — `{{user}}` cycles move out of "deferred";
+  pregnancy gets a recorded direction (a non-wrapping track anchored at runtime,
+  suspending a cycle by identity) as the likely §7.1 generic-carrier trigger;
+  producer-conformance checklist and `check_body_cycles` scope expanded for
+  schema 2.
+- `contracts/README.md`, `CLAUDE.md` — BODY_CYCLES status lines name schema 2 as
+  a Draft.
+
+### Fixed
+- `contracts/BODY_CYCLES.md` §7.1 — removed a near-verbatim duplicated
+  paragraph.
+
+---
+
 ## 2026-11-16 — The Erotic Register: opt-in explicit and pornographic worlds, Indulgence, adults-only gate (#97)
 
 Until now the intimacy machinery treated erotic payoff itself as a failure: the
