@@ -282,6 +282,55 @@ enemy that keeps its wounds. Still a Draft; nothing reads it.
 - `contracts/OUTCOME_AUTHORITY.md` §8 — combat resolution pointed at
   `RPG_STATS.md`; it belongs to `RESOLUTION.md`.
 
+---
+
+## 2026-12-05 — Body cycles in the Brainstormer and the revise pipeline (#100)
+
+The body cycles producer (#99) reached the Interviewer, Refiner, Architect,
+Editor, Compiler, and the revise minis' *edit* path, but the Brainstormer never
+mentioned cycles and a shipped world had no way to *gain* them. The Reviser
+sent "add one" to `tier1_world_rule_add`, while the mini-Compiler forbade adding
+a carrier the lorebook never had. The same contradiction already blocked the
+dice oracle: mini-Prompt-Engineer Trigger F assumed a revision could add a
+world's first `[[DICE_TABLES]]`, and the mini-Compiler would have refused to
+emit it. This resolves it with one narrow exception and teaches the Brainstormer
+the tool, on the same surface-don't-author terms as the dice oracle.
+
+### Added
+- `agent_roles/Brainstormer/00_The_Brainstormer.md` — body cycles as a
+  leaning-only suggestion in all four postures. Section 4 floats it when a
+  direction leans on a recurring body state, naming only the characters it fits
+  and stating the schema-1 limits (one per character, none for `{{user}}`, no
+  hidden cycle, shared rhythm as copies). It appears in the Section 6 and
+  adaptation leaning lines and as an improvement-posture change direction. The
+  Section 9 diagnostic maps the symptom ("her heat comes and goes at random") to
+  an add or modify revision, and names two look-alikes that are not revisable:
+  every-reply injection (a schema-1 consumer behavior) and a running chat's
+  phase (the carrier is a seed).
+
+### Changed
+- `agent_roles/revise/00_The_Reviser.md` — the `tier1_world_rule_add` row covers
+  a world's first calendar, dice, or cycle carrier. For cycles it captures the
+  user-named characters and their phases verbatim in the Revision Log, requires
+  each character to exist already (a new character runs first as its own
+  `tier2_new_character`), and carries the seed-only warning.
+- `agent_roles/revise/01_The_Refiner_mini.md` — inert-carrier case in the
+  `tier1_world_rule_*` cascade: the Master Design Section 1 line is written in
+  place, `startDay` is resolved as the parent does, and the revision halts on a
+  cycle for a character the world doesn't have.
+- `agent_roles/revise/02_The_Architect_mini.md` — a first carrier is authored
+  whole per parent §6.
+- `agent_roles/revise/03_The_Editor_mini.md` — carrier revalidation covers a
+  newly added carrier as well as a touched one.
+- `agent_roles/revise/04_The_Compiler_mini.md` — narrow exception to "never add a
+  carrier": the world's first calendar, dice, or cycle carrier is emitted when a
+  `tier1_world_rule_add` cascade names it (next free UID, cycle ids joined to
+  the manifests). The `[[NPC_MANIFEST]]` stays excluded. Sign-off line updated.
+- `CLAUDE.md` — the Body Cycles seam row names the Brainstormer and the revise
+  add path.
+
+---
+
 ## 2026-12-05 — Body cycles: producer wired (schema 1) (#99)
 
 `contracts/BODY_CYCLES.md` schema 1 has been live on the consumer side since
