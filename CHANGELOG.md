@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-05 — Body cycles in the Brainstormer and the revise pipeline
+## 2026-12-05 — Body cycles in the Brainstormer and the revise pipeline (#100)
 
 The body cycles producer (#99) reached the Interviewer, Refiner, Architect,
 Editor, Compiler, and the revise minis' *edit* path, but the Brainstormer never
