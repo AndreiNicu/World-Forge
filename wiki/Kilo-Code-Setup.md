@@ -219,7 +219,7 @@ The pipeline's most damaging documented failures — a phase performed inline by
 | Interviewer / Converter | `World_Seed.md` | fallback¹ | — |
 | Refiner | `Drafts/Master_Design.md`, `UNRESOLVED_QUESTIONS.md` | fallback¹ | — |
 | Architect | `Drafts/*` except the locked Master Design and other agents' reports | fallback¹ | — |
-| Intimacy Architect | `Drafts/Tier2_*Intimacy*`, `Drafts/Tier3_*Intimacy_Register.md`, `UNRESOLVED_INTIMACY.md` | fallback¹ | — |
+| Intimacy Architect | `Drafts/Tier2_*Intimacy*`, `Drafts/Tier3_*Intimacy_Register.md`, `Drafts/Intimacy_Architect_Checklist.md`, `UNRESOLVED_INTIMACY.md` | fallback¹ | — |
 | Editor / each Auditor | its own report only (`Editor_Critique_*`, `Voice_Audit_Report_*`, `Arc_Transition_Audit_*`, `Intimacy_Audit_Report_*`) | fallback¹ | — |
 | Compiler | `Export/*` | fallback¹ + `validate_export.py` | — |
 | Prompt Engineer | `Export/Prompt_Engineer_Audit.md`, `Export/*_ChatPreset.json`, `Export/Authors_Note_Suggestions.md`, `Export/Preset_Resync_Report.md` | fallback¹ | — |

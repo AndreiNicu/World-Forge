@@ -13,6 +13,68 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-06 — Dispatch briefs stop inventing output filenames (#101)
+
+The Editor then hit the same denied write. Kilo's log showed it trying
+`Drafts/Editor_Report.md`, and the dispatch message showed why: the
+Orchestrator had written "Write your critique report to `Drafts/` (e.g.,
+`Editor_Report.md`)". The Editor followed the dispatch over its spec
+(`Editor_Critique_[Round N].md`), and the permission map correctly denied it.
+Earlier runs had the same pattern (`Editor_Report.md`, `Intimacy_Audit.md`). The
+same dispatch also restated the Editor's checks in the Orchestrator's own words
+and told it a prior phase's sign-off "could not be persisted". A check of every
+agent's permission map against the files its spec writes found no other
+mismatch; the maps were right, the briefs were not.
+
+### Changed
+- `workflows/world-forge.md` — new DISPATCH PROTOCOL **rule 6, dispatch brief**:
+  the message carries the project folder, phase, mode, round, the exact output
+  path(s) copied from the rule 2 table, loop-return report paths, and relayed
+  replies. It never invents or suggests a filename, never restates the spec's
+  rules, and never briefs an agent around another phase's missing artifact. The
+  runtime-enforcement note names the usual cause of a denied write.
+- `AGENTS.md` — phase-agent rule: the spec's output path wins over any name in
+  the dispatch message; a denied write means a wrong path, so re-read the spec
+  and write to its path, never probe with other names or test files, and report
+  a denial of the spec's own path as a configuration bug.
+- `CLAUDE.md` — harness-enforcement row of the cross-file table names rule 6 and
+  the `AGENTS.md` rule.
+
+---
+
+## 2026-12-06 — Intimacy Architect sign-off moves to its own checklist file (#101)
+
+At runtime the Intimacy Architect (Phase 2.5) was denied a write when it tried
+to save its sign-off checklist: Kilo blocked it with the catch-all
+`"edit": { "*": "deny" }` rule. The permission map matched the spec, but the
+spec only said to append the sign-off to "your final output file". That is
+ambiguous under checkpointed writes, resumes, and fix-round re-dispatches. The
+Architect's `Drafts/Architect_Checklist.md` sitting in the same folder made a
+separate checklist file the natural thing to write. Phase 2.5 now gets the
+same durable file the Architect has.
+
+### Changed
+- `agent_roles/06_The_Intimacy_Architect.md` — Section 10 writes the sign-off
+  to `Drafts/Intimacy_Architect_Checklist.md` (overwritten each run, including
+  fix rounds), never appended to a profile or register draft; Section 1 lists
+  it as the phase record; checkpoint discipline writes it last.
+- `.kilo/kilo.jsonc` and all three `Kilo_Variants/*.jsonc` — the
+  `WorldForge-IntimacyArchitect` edit map allows
+  `*Drafts/Intimacy_Architect_Checklist.md`; the `WorldForge-Architect` map
+  denies it, like the other agents' reports. The maps stay identical across all
+  four files.
+- `workflows/world-forge.md` — DISPATCH PROTOCOL artifact table (2.5 row) and the
+  `Drafts/` tree name the new file.
+- `workflows/world-forge-drafting.md` — Stage 2 exit conditions, Phase 2.5
+  output line, and artifact gate check the checklist file.
+- `tools/validate_pipeline_state.py` — the 2.5 gate requires the anchor in
+  `Drafts/Intimacy_Architect_Checklist.md`; a checklist without it fails; a
+  sign-off appended to a draft file (worlds built before this change) passes
+  with a WARN.
+- `wiki/Kilo-Code-Setup.md` — §5.5 write-authority table.
+
+---
+
 ## 2026-12-05 — Resolution: combat — the enemy side, the exchange budget, the core roll, escape, death, wounds, and recovery (Draft v0) (#96)
 
 The beat vocabulary resolved the player's side of a fight before generation,

@@ -9,7 +9,7 @@ description: World Forge build Stage 2 — Drafting (Phase 2 Architect, Phase 2.
 
 **Entry conditions (read from the Pipeline State Ledger; halt if unmet):** the `1 Refiner` row is `COMPLETE` and `Drafts/Master_Design.md` verifies on disk with its `REFINER SIGN-OFF` (Stage 1 exit gate). Resumes (`resume phase2` / `resume phase2.5`) re-enter here per the checkpoint discipline's resume-from-disk rule.
 
-**Exit conditions (verify on disk before handing back):** the seven mandatory Phase 2 outputs exist and are non-empty, plus `Drafts/Architect_Checklist.md` with its `ARCHITECT PRE-SUBMISSION CHECK` block; when `intimacy_in_scope: true`, the Phase 2.5 outputs exist with the `INTIMACY ARCHITECT SIGN-OFF` appended to the final output file. Ledger rows `2` (and `2.5`, or `SKIPPED`) `COMPLETE`. Then hand back to the router → Stage 3 (`workflows/world-forge-validation.md`). If Phase 2.5 produced `UNRESOLVED_INTIMACY.md`, the ledger is `BLOCKED` and the run pauses for the user.
+**Exit conditions (verify on disk before handing back):** the seven mandatory Phase 2 outputs exist and are non-empty, plus `Drafts/Architect_Checklist.md` with its `ARCHITECT PRE-SUBMISSION CHECK` block; when `intimacy_in_scope: true`, the Phase 2.5 outputs exist plus `Drafts/Intimacy_Architect_Checklist.md` with its `INTIMACY ARCHITECT SIGN-OFF` block. Ledger rows `2` (and `2.5`, or `SKIPPED`) `COMPLETE`. Then hand back to the router → Stage 3 (`workflows/world-forge-validation.md`). If Phase 2.5 produced `UNRESOLVED_INTIMACY.md`, the ledger is `BLOCKED` and the run pauses for the user.
 
 **Governing router sections (not restated here):** PIPELINE STATE LEDGER, CHECKPOINT DISCIPLINE, DISPATCH PROTOCOL — all in `workflows/world-forge.md`. Every phase below runs by dispatching its agent; never inline.
 
@@ -42,7 +42,7 @@ If the PRE-SUBMISSION CHECKLIST (written to `Drafts/Architect_Checklist.md` and 
 
 **Invoke:** `@agent_roles/06_The_Intimacy_Architect.md`
 **Input:** Architect's complete drafts + `Drafts/Master_Design.md` + `World_Seed.md` Section 8
-**Output:** Intimacy drafts added to `Drafts/`
+**Output:** Intimacy drafts added to `Drafts/`, plus the phase sign-off in `Drafts/Intimacy_Architect_Checklist.md`
 
 **Conditional phase.** Runs if and only if the World Seed Section 8 contains material — i.e., the world includes intimate scenes meaningful enough to warrant craft fidelity. For wholesome or low-intimacy worlds where Section 8 was deliberately left empty by the user, this phase is skipped and the pipeline proceeds directly from Phase 2 to Phase 3.
 
@@ -58,7 +58,7 @@ If the PRE-SUBMISSION CHECKLIST (written to `Drafts/Architect_Checklist.md` and 
 
 The Intimacy Architect does not author or modify character cards. Card-level content is the original Architect's domain. Intimacy lives in the lorebook.
 
-**Artifact gate (Phase 2.5, when it runs):** the profile and register files above exist and are non-empty, and the `INTIMACY ARCHITECT SIGN-OFF` block is present at the end of the final output file. When the phase does not run, the ledger row reads `SKIPPED` with the reason in the anchor cell — never silently absent.
+**Artifact gate (Phase 2.5, when it runs):** the profile and register files above exist and are non-empty, and `Drafts/Intimacy_Architect_Checklist.md` exists containing the `INTIMACY ARCHITECT SIGN-OFF` block (Intimacy Architect Section 10 — the sign-off lives only there, never appended to a lorebook draft). When the phase does not run, the ledger row reads `SKIPPED` with the reason in the anchor cell — never silently absent.
 
 ---
 
