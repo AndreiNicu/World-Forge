@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-06 — Intimacy Architect sign-off moves to its own checklist file
+## 2026-12-06 — Intimacy Architect sign-off moves to its own checklist file (#101)
 
 At runtime the Intimacy Architect (Phase 2.5) was denied a write when it tried
 to save its sign-off checklist: Kilo blocked it with the catch-all
