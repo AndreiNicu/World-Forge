@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-06 — Kilo sessions start on the Orchestrator (`default_agent`)
+## 2026-12-06 — Kilo sessions start on the Orchestrator (`default_agent`) (#102)
 
 Every validator run asked for approval even though the Orchestrator's and
 Compiler's maps pre-approve `python tools/validate_export.py *`. Kilo's log
