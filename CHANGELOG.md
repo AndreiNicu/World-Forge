@@ -13,6 +13,31 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-06 — Kilo sessions start on the Orchestrator (`default_agent`) (#102)
+
+Every validator run asked for approval even though the Orchestrator's and
+Compiler's maps pre-approve `python tools/validate_export.py *`. Kilo's log
+showed why: the parent session that dispatches the phases and runs the
+validators was Kilo's built-in **Code** agent. `WorldForge-Orchestrator` had
+never run, because new sessions start on the user's global `default_agent`
+(`plan`), and `/worldforge` was typed into Code. Code has no WorldForge
+permission block, so Kilo's default (`ask`) applied, and none of the
+Orchestrator's guards (ledger-only writes, `WorldForge-*`-only dispatch) were in
+force at the top level. The phase agents it dispatched were still restricted.
+
+### Changed
+- `.kilo/kilo.jsonc` and all three `Kilo_Variants/*.jsonc` — top-level
+  `"default_agent": "WorldForge-Orchestrator"`, so new sessions in a world folder
+  start on the Orchestrator (a project setting overrides the global one).
+  Maintenance in the World-Forge repo itself switches to Code in the picker.
+- `AGENTS.md`, `wiki/Kilo-Code-Setup.md` §7 — the Orchestrator is the default;
+  an existing session keeps its agent, and running under Code loses the §5.5
+  enforcement.
+- `CLAUDE.md` — the harness-enforcement row requires `default_agent` to be
+  identical across the four config files.
+
+---
+
 ## 2026-12-06 — Dispatch briefs stop inventing output filenames (#101)
 
 The Editor then hit the same denied write. Kilo's log showed it trying

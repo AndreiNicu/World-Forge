@@ -30,6 +30,11 @@
 //   run `python tools/validate_export.py Export/` after Phase 4.
 {
   "$schema": "https://app.kilo.ai/config.json",
+  // New sessions in this workspace start on the Orchestrator, so /worldforge
+  // commands get its permission block (ledger-only writes, WorldForge-* dispatch,
+  // pre-approved validators). Overrides a global default_agent. For pipeline
+  // maintenance in the World-Forge repo itself, switch to Code in the picker.
+  "default_agent": "WorldForge-Orchestrator",
   "provider": {
     "openrouter": {
       "models": {
