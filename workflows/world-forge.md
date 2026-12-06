@@ -62,7 +62,16 @@ These rules exist because both failure modes below are documented from live runs
 
    **Direct alternative:** for a long Phase 0, the user may select `WorldForge-Interviewer` (or the Brainstormer) in the agent picker and talk to it directly, then return to the orchestrator. The stage entry check (rule 3) and the artifact gate (rule 2) pick up the result from disk exactly as if it had been dispatched.
 
-**Runtime enforcement (Kilo Code).** The shipped `.kilo/kilo.jsonc` enforces rule 1 above, and audit/apply separation, through per-agent `permission` blocks: `WorldForge-Orchestrator` can write only `Drafts/Master_Design.md` (for this ledger) and can dispatch only `WorldForge-*` agents; each phase agent can write only the files its spec says it writes, cannot dispatch, and cannot touch pipeline files. A denied write is a signal, not an obstacle — an agent hitting one has gone off-script; halt and report rather than routing around it (e.g. through a script).
+6. **Dispatch brief: point to the spec, never rewrite it.** The dispatched agent already has its spec as its system prompt, so the dispatch message carries only what the spec cannot know:
+   - the project folder, the phase, and the command, mode, or posture that invoked it;
+   - the current round number for loop phases (from the ledger), so the agent can name its report;
+   - the **exact output path(s) from the rule 2 table**, copied verbatim with the round number filled in (e.g. `Drafts/Editor_Critique_[Round 2].md`). Never invent, shorten, or suggest an output filename (no "e.g. `Editor_Report.md`"): the agent follows the dispatch message, and the agent's `permission` map allows only its spec's paths, so an invented name is a denied write;
+   - on a loop return, the paths of the reports whose directives it must address;
+   - any user replies being relayed (rule 5, verbatim).
+
+   Do **not** restate, summarize, or add to the spec's rules or checklist (a paraphrased checklist in the dispatch competes with the spec and wins on recency), and do not tell an agent another phase's artifact "could not be written" or may be skipped: a missing artifact fails that phase's gate (rule 2), and the fix is re-dispatching that phase, not briefing the next agent around it.
+
+**Runtime enforcement (Kilo Code).** The shipped `.kilo/kilo.jsonc` enforces rule 1 above, and audit/apply separation, through per-agent `permission` blocks: `WorldForge-Orchestrator` can write only `Drafts/Master_Design.md` (for this ledger) and can dispatch only `WorldForge-*` agents; each phase agent can write only the files its spec says it writes, cannot dispatch, and cannot touch pipeline files. A denied write is a signal, not an obstacle — an agent hitting one has gone off-script; halt and report rather than routing around it (e.g. through a script). The usual cause is a filename that is not in the agent's spec, often one suggested by the dispatch message (rule 6). The agent-side half of this rule is in `AGENTS.md`.
 
 ---
 

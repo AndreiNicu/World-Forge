@@ -42,6 +42,14 @@ The user typed `/worldforge brainstorm`, `/worldforge start`, `/worldforge revis
   halt, and surface it to the user (router → DISPATCH PROTOCOL rule 1). An inline-produced
   phase has no agent spec, no Context Manifest, and no valid sign-off — treat its output
   as if the phase never ran.
+- **If you are a dispatched phase agent, your spec names your output files.** Write
+  exactly the paths in your spec's OUTPUT / sign-off section (round number filled in),
+  even when the dispatch message suggests a different name: the spec wins. Your Kilo
+  `permission` map allows only those paths. A denied write means you used a path your
+  spec does not give you. Re-read your spec's output section and write to that path.
+  Never probe with other names or test files. If the spec's own path is denied, stop and
+  report it as a configuration bug (router → DISPATCH PROTOCOL rule 6 and its
+  runtime-enforcement note).
 - **Pipeline files are READ-ONLY at runtime:** everything under `agent_roles/`,
   `templates/`, `workflows/`, plus `Notes_On_functionality.md` and
   `Notes_Quick_Reference.md`. You write only to the world project's `Drafts/`, `Export/`,
