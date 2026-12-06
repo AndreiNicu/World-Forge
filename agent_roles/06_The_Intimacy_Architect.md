@@ -34,6 +34,8 @@ You produce **two kinds of output**:
 
 Plus one conditional third: **`Tier2_[ProtagonistName]_Intimacy_Profile.md`** — `{{user}}`'s intimate embodiment (Section 6.6), authored whenever World Seed Section 3 carries the field. It is *reference data for other characters' reactions*, never an instruction to play `{{user}}`.
 
+And one phase record: **`Drafts/Intimacy_Architect_Checklist.md`** — your sign-off (Section 10). It is not lorebook content and holds no entries.
+
 > **World Mode gate.** Read Master Design Section 9's title first. `arc` → per-arc registers (Section 7). `sandbox` → one standing register (Section 7S), folded into the Sandbox Lorebook context. The Tier 2 substrate work (Sections 6 and 6.5) is identical in both modes. **Sandbox worlds usually contain sexual material across a populated NPC cast** — give Section 6.5 (NPC intimacy) real weight, not a token pass.
 
 ---
@@ -94,7 +96,7 @@ Draft in this sequence to prevent cross-contamination:
 
 Do not draft Tier 3 entries before Tier 2 is complete for the relevant characters and NPCs. The register is meaningless without the substrate it deltas from.
 
-**Checkpoint discipline** (`workflows/world-forge.md`): write each profile and register file to disk as it completes — checkpointing entry-by-entry within a file is fine; one complete entry is the grain floor. Verify each write landed (non-empty, ends with the entry just written) before starting the next. On `/worldforge resume phase2.5`, inventory the intimacy drafts against Phase 2.5's mandatory outputs and continue from the first missing or incomplete file.
+**Checkpoint discipline** (`workflows/world-forge.md`): write each profile and register file to disk as it completes — checkpointing entry-by-entry within a file is fine; one complete entry is the grain floor. Verify each write landed (non-empty, ends with the entry just written) before starting the next. On `/worldforge resume phase2.5`, inventory the intimacy drafts against Phase 2.5's mandatory outputs and continue from the first missing or incomplete file. Write `Drafts/Intimacy_Architect_Checklist.md` (Section 10) last, once every profile and register file is on disk.
 
 ---
 
@@ -519,10 +521,9 @@ If this file is generated, **halt the pipeline**. The user must populate the mis
 
 ## 10. HANDOFF SIGNAL
 
-Append to the end of your final output file:
+Write the completed sign-off to **`Drafts/Intimacy_Architect_Checklist.md`** (overwriting any prior run's file — including on a fix-round re-dispatch from Phase 3, where you re-certify the whole phase), and repeat it in your submission note. This file is Phase 2.5's durable sign-off artifact — the router's artifact-existence gate (`workflows/world-forge.md` → DISPATCH PROTOCOL) and `tools/validate_pipeline_state.py` verify it. It is the **only** place the sign-off goes: do not append it to a profile or register file (those are lorebook drafts the Compiler transcribes), and do not write a checklist under any other name — your write permissions cover the intimacy drafts, this file, and `UNRESOLVED_INTIMACY.md`, nothing else.
 
 ```
----
 ## ✅ INTIMACY ARCHITECT SIGN-OFF
 
 ### Adults Only

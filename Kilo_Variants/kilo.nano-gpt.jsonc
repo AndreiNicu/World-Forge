@@ -169,6 +169,7 @@
           "*Drafts/Voice_Audit_Report_*": "deny",
           "*Drafts/Arc_Transition_Audit_*": "deny",
           "*Drafts/Intimacy_Audit_Report_*": "deny",
+          "*Drafts/Intimacy_Architect_Checklist.md": "deny",
           "*Drafts/Revision_R*": "deny",
           "*Drafts/Revise_R*": "deny",
           "*Drafts/Audition_*": "deny"
@@ -183,12 +184,13 @@
       "model": "nano-gpt/deepseek/deepseek-v4-pro-0813",
       "temperature": 0.8,
       "prompt": "{file:../agent_roles/06_The_Intimacy_Architect.md}",
-      // Permissions: intimacy profiles/registers + its blocker file only.
+      // Permissions: intimacy profiles/registers + its sign-off checklist + its blocker file only.
       "permission": {
         "edit": {
           "*": "deny",
           "*Drafts/Tier2_*Intimacy*": "allow",
           "*Drafts/Tier3_*Intimacy_Register.md": "allow",
+          "*Drafts/Intimacy_Architect_Checklist.md": "allow",
           "*UNRESOLVED_INTIMACY.md": "allow"
         },
         "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },

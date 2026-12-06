@@ -13,6 +13,39 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-06 — Intimacy Architect sign-off moves to its own checklist file
+
+At runtime the Intimacy Architect (Phase 2.5) was denied a write when it tried
+to save its sign-off checklist: Kilo blocked it with the catch-all
+`"edit": { "*": "deny" }` rule. The permission map matched the spec, but the
+spec only said to append the sign-off to "your final output file". That is
+ambiguous under checkpointed writes, resumes, and fix-round re-dispatches. The
+Architect's `Drafts/Architect_Checklist.md` sitting in the same folder made a
+separate checklist file the natural thing to write. Phase 2.5 now gets the
+same durable file the Architect has.
+
+### Changed
+- `agent_roles/06_The_Intimacy_Architect.md` — Section 10 writes the sign-off
+  to `Drafts/Intimacy_Architect_Checklist.md` (overwritten each run, including
+  fix rounds), never appended to a profile or register draft; Section 1 lists
+  it as the phase record; checkpoint discipline writes it last.
+- `.kilo/kilo.jsonc` and all three `Kilo_Variants/*.jsonc` — the
+  `WorldForge-IntimacyArchitect` edit map allows
+  `*Drafts/Intimacy_Architect_Checklist.md`; the `WorldForge-Architect` map
+  denies it, like the other agents' reports. The maps stay identical across all
+  four files.
+- `workflows/world-forge.md` — DISPATCH PROTOCOL artifact table (2.5 row) and the
+  `Drafts/` tree name the new file.
+- `workflows/world-forge-drafting.md` — Stage 2 exit conditions, Phase 2.5
+  output line, and artifact gate check the checklist file.
+- `tools/validate_pipeline_state.py` — the 2.5 gate requires the anchor in
+  `Drafts/Intimacy_Architect_Checklist.md`; a checklist without it fails; a
+  sign-off appended to a draft file (worlds built before this change) passes
+  with a WARN.
+- `wiki/Kilo-Code-Setup.md` — §5.5 write-authority table.
+
+---
+
 ## 2026-12-05 — Resolution: combat — the enemy side, the exchange budget, the core roll, escape, death, wounds, and recovery (Draft v0) (#96)
 
 The beat vocabulary resolved the player's side of a fight before generation,

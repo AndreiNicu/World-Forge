@@ -19,8 +19,10 @@ Checks, per ledger row that claims COMPLETE:
                          WARN - worlds built before 2026-07-30 predate the
                          durable checklist)
   2.5 Intimacy Arch.   - >=1 Tier2_*_Intimacy_Profile.md + the mode-appropriate
-                         Tier 3 register; "INTIMACY ARCHITECT SIGN-OFF" present
-                         in some Drafts/ file
+                         Tier 3 register; Drafts/Intimacy_Architect_Checklist.md
+                         carries "INTIMACY ARCHITECT SIGN-OFF" (worlds built
+                         before 2026-12-06 appended it to a draft file instead:
+                         accepted with a WARN)
   3 Editor             - Drafts/Editor_Critique_*.md exists; the latest round
                          contains "EDITOR SIGN-OFF"
   3.5 Voice Auditor    - Drafts/Voice_Audit_Report_*.md; latest round contains
@@ -271,11 +273,19 @@ def validate(project, fail, warn):
                         else "Tier3_Arc*_Intimacy_Register.md")
         if not any(non_empty(p) for p in drafts.glob(register_glob)):
             fail(f"2.5 Intimacy Architect claims COMPLETE but no non-empty Drafts/{register_glob} exists")
-        anchored = any("INTIMACY ARCHITECT SIGN-OFF" in (read_text(p) or "")
-                       for p in drafts.glob("*.md"))
-        if not anchored:
-            fail("2.5 Intimacy Architect claims COMPLETE but no Drafts/ file contains "
-                 "'INTIMACY ARCHITECT SIGN-OFF' (it is appended to the final output file)")
+        intimacy_checklist = read_text(drafts / "Intimacy_Architect_Checklist.md")
+        if intimacy_checklist is not None:
+            if "INTIMACY ARCHITECT SIGN-OFF" not in intimacy_checklist:
+                fail("2.5 Intimacy Architect: Drafts/Intimacy_Architect_Checklist.md exists "
+                     "but has no 'INTIMACY ARCHITECT SIGN-OFF' block")
+        elif any("INTIMACY ARCHITECT SIGN-OFF" in (read_text(p) or "")
+                 for p in drafts.glob("*.md")):
+            warn("2.5 Intimacy Architect: sign-off found appended to a draft file, not in "
+                 "Drafts/Intimacy_Architect_Checklist.md (the durable checklist was "
+                 "introduced 2026-12-06; worlds built earlier predate it)")
+        else:
+            fail("2.5 Intimacy Architect claims COMPLETE but no "
+                 "Drafts/Intimacy_Architect_Checklist.md with 'INTIMACY ARCHITECT SIGN-OFF' exists")
 
     report_phases = (
         ("3", "Editor_Critique_*.md", "EDITOR SIGN-OFF", "3 Editor"),

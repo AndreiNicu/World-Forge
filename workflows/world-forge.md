@@ -39,7 +39,7 @@ These rules exist because both failure modes below are documented from live runs
    | 0 Interviewer | `World_Seed.md` | `INTERVIEWER SIGN-OFF` |
    | 1 Refiner | `Drafts/Master_Design.md` | `REFINER SIGN-OFF` |
    | 2 Architect | The seven mandatory `Drafts/` outputs (stage file 2 lists them) — all present, all non-empty — plus `Drafts/Architect_Checklist.md` | `ARCHITECT PRE-SUBMISSION CHECK` (in `Drafts/Architect_Checklist.md`; also repeated in the submission note) |
-   | 2.5 Intimacy Architect | `Drafts/Tier2_*_Intimacy_Profile.md` + the mode-appropriate Tier 3 register file(s) | `INTIMACY ARCHITECT SIGN-OFF` (appended to the final output file) |
+   | 2.5 Intimacy Architect | `Drafts/Tier2_*_Intimacy_Profile.md` + the mode-appropriate Tier 3 register file(s) + `Drafts/Intimacy_Architect_Checklist.md` | `INTIMACY ARCHITECT SIGN-OFF` (in `Drafts/Intimacy_Architect_Checklist.md`; also repeated in the submission note) |
    | 3 Editor | `Drafts/Editor_Critique_[Round N].md` (latest round) | `EDITOR SIGN-OFF` |
    | 3.5 Voice Auditor | `Drafts/Voice_Audit_Report_[Round N].md` (latest round) | `VOICE AUDITOR SIGN-OFF` |
    | 3.6 Arc Transition Auditor | `Drafts/Arc_Transition_Audit_[Round N].md` (latest round) | `ARC TRANSITION AUDITOR SIGN-OFF` |
@@ -302,6 +302,7 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 │   ├── Tier3_Sandbox_Intimacy_Register.md          ← sandbox mode (single, Phase 2.5)
 │   ├── Instructions_[CardName].md
 │   ├── Architect_Checklist.md                      ← Phase 2 durable pre-submission checklist (sign-off artifact)
+│   ├── Intimacy_Architect_Checklist.md             ← Phase 2.5 durable sign-off (sign-off artifact, when intimacy is in scope)
 │   ├── Editor_Critique_[Round N].md
 │   ├── Voice_Audit_Report_[Round N].md
 │   ├── Arc_Transition_Audit_[Round N].md
