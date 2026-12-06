@@ -69,6 +69,7 @@ Use this matrix as your starting point. The Reviser may have a narrower list; wi
 - Drafts: `Tier1_World_Entries.md` — append new entry OR edit existing entry
 - Export: `[WorldName]_World_Lorebook.json` — append or edit (use the world's existing on-disk lorebook name; pre-prefix worlds keep their legacy `World_Lorebook.json` — Compiler-mini delta 5)
 - Other: cross-check whether the new rule contradicts any existing character ability or arc beat. If yes, halt.
+- **Inert carrier case** (`[[WORLD_CALENDAR]]` / `[[DICE_TABLES]]` / `[[BODY_CYCLES]]` — added as the world's first, or modified): the matching Master Design Section 1 line — `World Calendar (Scene Tracker seed)`, `Dice Oracle Tables (Scene Tracker seed)`, or `Body Cycles (Scene Tracker seed)` — is written or updated **in place** in the parent Refiner's format (one current version, never a second line beneath the old one), and `Tier1_World_Entries.md` gains or edits the carrier block. For **body cycles**: carry the phases from the Revision Log verbatim, resolve the opening point to `startDay` exactly as the parent does, and confirm every named character exists in Master Design Section 7 / 8 under that canonical name — a cycle for a character the world doesn't have halts the revision (route the character through `tier2_new_character` first). No character the Revision Log does not name gets a cycle, and none goes to `{{user}}`.
 
 **For `tier2_new_character`:**
 - Master Design Section 7 (if major character) OR Section 8 (if NPC) — append subsection
