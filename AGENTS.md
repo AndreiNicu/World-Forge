@@ -20,8 +20,9 @@ The user typed `/worldforge brainstorm`, `/worldforge start`, `/worldforge revis
   never all of them. Revise runs live in `workflows/world-forge-revise.md`,
   convert runs in `workflows/world-forge-convert.md`, and preset resync / audition /
   post-launch routing in `workflows/world-forge-postlaunch.md`.
-- **Kilo Code: run commands through `WorldForge-Orchestrator`.** The user selects it in
-  the agent picker and types `/worldforge …` to it. Its system prompt is the router, and
+- **Kilo Code: run commands through `WorldForge-Orchestrator`.** The shipped
+  `kilo.jsonc` makes it the workspace `default_agent`, so new sessions start on it; the
+  user types `/worldforge …` to it. Its system prompt is the router, and
   its `permission` block lets it write only the ledger and dispatch only `WorldForge-*`
   agents. If you are Kilo's general-purpose **Code** agent and receive a `/worldforge`
   command, tell the user to switch to `WorldForge-Orchestrator` — if they want you to

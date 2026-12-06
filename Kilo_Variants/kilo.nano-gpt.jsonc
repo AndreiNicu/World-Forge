@@ -36,6 +36,11 @@
 // Then run the §5.6 permission check once.
 {
   "$schema": "https://app.kilo.ai/config.json",
+  // New sessions in this workspace start on the Orchestrator, so /worldforge
+  // commands get its permission block (ledger-only writes, WorldForge-* dispatch,
+  // pre-approved validators). Overrides a global default_agent. For pipeline
+  // maintenance in the World-Forge repo itself, switch to Code in the picker.
+  "default_agent": "WorldForge-Orchestrator",
   "provider": {
     "nano-gpt": {
       // ── Provider selection (optional — read before enabling) ──────────────

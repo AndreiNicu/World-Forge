@@ -268,7 +268,7 @@ Kilo reads two optional files from the workspace root. **World-Forge now ships b
 
 ## 7. First run
 
-1. In the Kilo sidebar, select the **`WorldForge-Orchestrator`** agent. (Kilo's default **Code** agent also works, but it carries none of the §5.5 permission enforcement.)
+1. In the Kilo sidebar, check that the agent picker shows **`WorldForge-Orchestrator`**. The shipped `kilo.jsonc` sets it as `default_agent`, so new sessions start on it; an existing session keeps whatever agent it was opened with. (Kilo's **Code** agent also runs the pipeline, but it carries none of the §5.5 permission enforcement: the validators prompt on every run and nothing stops it writing phase files itself.)
 2. In the chat, type:
    ```
    /worldforge start
