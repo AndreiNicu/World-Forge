@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-08 — `revise --brainstorm` can talk a post-mortem through
+## 2026-12-08 — `revise --brainstorm` can talk a post-mortem through (#104)
 
 The first version of the Brainstormer's post-mortem pickup only offered a
 report's unresolved complaints (INCONCLUSIVE / NOT FOUND) and read only its
