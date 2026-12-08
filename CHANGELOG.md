@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-08 — Post-Mortem Analyst: find out why play went wrong (`/worldforge postmortem`)
+## 2026-12-08 — Post-Mortem Analyst: find out why play went wrong (`/worldforge postmortem`) (#103)
 
 Nothing in the pipeline read what actually happened in play. The Auditioner
 simulates one hypothetical scene from the Drafts, the Brainstormer's
