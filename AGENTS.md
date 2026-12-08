@@ -11,7 +11,8 @@
 ### A. Running the pipeline (most sessions)
 
 The user typed `/worldforge brainstorm`, `/worldforge start`, `/worldforge revise`,
-`/worldforge resync-preset`, `/worldforge convert`, or a `resume`/`skip`/`status` variant.
+`/worldforge resync-preset`, `/worldforge convert`, `/worldforge audition`,
+`/worldforge postmortem`, or a `resume`/`skip`/`status` variant.
 
 - **Open `workflows/world-forge.md` and follow it.** It is the **router** and the
   source of truth for what runs when: it dispatches build runs to four stage files
@@ -19,7 +20,7 @@ The user typed `/worldforge brainstorm`, `/worldforge start`, `/worldforge revis
   → `world-forge-construction.md`). Load the router plus the *active* stage file only —
   never all of them. Revise runs live in `workflows/world-forge-revise.md`,
   convert runs in `workflows/world-forge-convert.md`, and preset resync / audition /
-  post-launch routing in `workflows/world-forge-postlaunch.md`.
+  post-mortem / post-launch routing in `workflows/world-forge-postlaunch.md`.
 - **Kilo Code: run commands through `WorldForge-Orchestrator`.** The shipped
   `kilo.jsonc` makes it the workspace `default_agent`, so new sessions start on it; the
   user types `/worldforge …` to it. Its system prompt is the router, and
@@ -37,6 +38,7 @@ The user typed `/worldforge brainstorm`, `/worldforge start`, `/worldforge revis
   - `/worldforge start` or `/world-forge start` → Dispatch to `WorldForge-Interviewer`
   - `/worldforge revise` or `/world-forge revise` (with `--freeform`, `--target`, etc.) → Dispatch to `WorldForge-Reviser`
   - `/worldforge convert` or `/world-forge convert` → Dispatch to `WorldForge-Converter`
+  - `/worldforge postmortem` or `/world-forge postmortem` → Dispatch to `WorldForge-PostMortem` (read-only play-log fault attribution; writes only its `Drafts/PostMortem_*` findings log and report)
   - `/worldforge resume phase[N]` → Dispatch to the custom agent defined for Phase N (e.g., `WorldForge-Editor` for Phase 3)
 - **If a dispatch or model call fails, never do the phase's work inline.** Retry the
   dispatch; if it stays unavailable, set the Pipeline State Ledger `status` to `BLOCKED`,

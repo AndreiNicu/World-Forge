@@ -99,6 +99,8 @@ Each phase is run by a specialized agent. Some phases are conditional, some loop
 | `/worldforge resync-preset` | Post-launch: refresh a shipped world's Chat Completion Preset against the current template + block library |
 | `/worldforge audition` | Post-launch, read-only: probe how one character would behave in one scene under named conditions — returns YES / NO / IT DEPENDS with a trace, changes nothing (see Section 10.6) |
 | `/worldforge audition --save` | Same as above, but also writes the result to `Drafts/Audition_[Char]_[slug].md` as a durable record |
+| `/worldforge postmortem <log>` | Post-launch, read-only: read a SillyTavern roleplay log in 50-message chunks against your complaints, flag the messages that show each fault, and trace each one to its cause (spec, delivery, engine, your own messages, or a one-off) — pushes back when the log doesn't support a complaint (see Section 10.7) |
+| `/worldforge revise --postmortem <report>` | Start a revision from a post-mortem report's primary concern, with the flagged messages as evidence |
 | `/worldforge convert <source> <target>` | Post-launch: reframe a shipped world into a new build — different protagonist, World Mode, Style Contract, or Core Concept (see Section 8) |
 | `/worldforge convert <source> <target> --rebaseline` | Post-launch: consolidate a revised world into a clean rebuild — same protagonist, revisions carried, markers dropped (see Section 8) |
 | `/worldforge convert <source> <target> --rebaseline --then-interview` | Same, then go directly into the Interviewer to make major changes against the clean seed before the rebuild (see Section 8) |
@@ -606,7 +608,7 @@ This section collects every `/worldforge` command in one place, each with an exa
 - **Paths point at project folders** — the directory that holds `World_Seed.md`, `Drafts/`, and `Export/` — not at individual files, except where a flag explicitly takes a file (`--brief`, `--target`).
 - **You type these in your agentic extension's chat** (the **Code** agent in Kilo Code, or the default agent in Cline), with the World-Forge repo open as the workspace.
 
-A run moves left-to-right through a lifecycle: *(optional) brainstorm → start/skip → resume/skip while building → ship → revise / resync-preset / convert / audition after launch.*
+A run moves left-to-right through a lifecycle: *(optional) brainstorm → start/skip → resume/skip while building → ship → revise / resync-preset / convert / audition / postmortem after launch.*
 
 ### 10.1 Starting a build
 
@@ -798,6 +800,40 @@ It is read-only end to end — it never touches `Drafts/`, `Export/`, or `Master
 Same probe, but also writes the result to `Drafts/Audition_[Char]_[slug].md` as an informal, durable log — read by nothing downstream, safe to delete any time.
 
 **Why:** it's the single-scenario, on-demand cousin of the Voice Auditor (Phase 3.5) — same simulation discipline and check vocabulary, applied to exactly the one situation you're curious about instead of a systematic build-time matrix across the whole cast. Reach for it whenever play raises a "would they really..." question you don't want to answer by trial and error.
+
+### 10.7 Post-launch: find out why play went wrong (`/worldforge postmortem`)
+
+You've played a shipped world for a while and something isn't holding: a character keeps forgetting what matters to them, NPCs give in the moment you push, intimate scenes all stop at the same place. Before you revise anything, find out what actually caused it, because the same symptom can come from a missing rule, a lorebook entry that never fired, a preset that lost to a long chat, or your own messages.
+
+```
+/worldforge postmortem path/to/chat.jsonl
+```
+
+It reads SillyTavern's `.jsonl` chat export (best: exact message numbers, and it can see who wrote each turn, hidden messages, swipes, and model changes), or a `.md` / `.txt` log. For Markdown and text it first finds how each message names its speaker (`Name:`, `**Name:**`, `### Name`…) and numbers the messages itself, so each flag also gives the file line. If the speakers aren't marked consistently, it asks you how messages are separated rather than guessing.
+
+Invokes **the Post-Mortem Analyst** (`agent_roles/PostMortem/00_The_PostMortem_Analyst.md`). It asks what went wrong (one complaint per item) and what should have happened instead, then reads the log **50 messages at a time** from start to end. After each chunk it writes the messages that show each complaint to `Drafts/PostMortem_[date]_[slug]_Findings.md`, so it never holds the whole log in context and can resume if interrupted. Messages are cited by SillyTavern's own numbers, so you can jump straight to them.
+
+Each complaint gets one verdict:
+
+- **CONFIRMED** — the fault is real, with its layer: `SPEC-SILENT` (nothing covers it), `SPEC-WRONG` (the spec points the wrong way), `DELIVERY` (the right entry never reached the prompt), or `ENGINE` (it reached the prompt and lost).
+- **USER-DRIVEN** — your own messages wrote it (you narrated the NPC's reply or declared the outcome). It will say so, with the message numbers. An NPC that caved when you merely *asked* is never counted here: that's the world's fault.
+- **ISOLATED** — it happened once and the same situation played correctly elsewhere. One bad roll, not a broken rule.
+- **INCONCLUSIVE** / **NOT FOUND** — it couldn't separate the causes, or couldn't find the fault in the log at all.
+
+Expect pushback: it tells you in chat when the log doesn't support a complaint, and gives you one chance to point at the messages it missed. The report (`Drafts/PostMortem_[date]_[slug]_Report.md`) then names the next step for each complaint: a revision, a SillyTavern setting to change, `/worldforge resync-preset`, or nothing.
+
+```
+/worldforge postmortem path/to/chat.jsonl --from 80 --to 160
+/worldforge postmortem path/to/chat.jsonl --chunk 25
+```
+
+Limit the scan to a range you already suspect, or use smaller chunks for a small-context model or a log with very long messages.
+
+**Then:**
+- `/worldforge revise --postmortem Drafts/PostMortem_[date]_[slug]_Report.md` turns the report's primary concern into a revision, with the flagged messages as evidence.
+- `/worldforge revise --brainstorm` picks up what the post-mortem couldn't pin down: the Brainstormer offers to start from the report and won't re-suggest causes it already ruled out.
+
+**Why:** a content revision aimed at a lorebook that never fired changes nothing, and each failed revision leaves the world a little worse. The post-mortem makes sure the fix lands on the layer that broke.
 
 ---
 

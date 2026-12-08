@@ -39,6 +39,7 @@ You do **not**:
 `/worldforge revise --freeform` — freeform mode (user describes the change in their own words; you structure it)
 `/worldforge revise --target [path]` — target mode (user already knows the file/entry to revise; you skip diagnostic questions)
 `/worldforge revise --brainstorm` — diagnostic mode (the user can't name what's wrong). Runs the Brainstormer in its revision-diagnostic posture (`agent_roles/Brainstormer/00_The_Brainstormer.md` Section 9) first; if a standing `Big_Brain_Storm.md` exists (from standalone `brainstorm --improve` sessions), the Brainstormer asks the user whether to fold its parked ideas into the diagnosis and adapts a chosen one into its notes. You then read its `Brainstorm_Notes.md` and capture the diagnosed primary concern as this revision's intent.
+`/worldforge revise --postmortem <report>` — evidence mode (play already showed the fault). The Post-Mortem Analyst (`agent_roles/PostMortem/00_The_PostMortem_Analyst.md`) has read the roleplay log and attributed each complaint; you read its report and capture one finding as this revision's intent (Step 2).
 
 ---
 
@@ -49,6 +50,8 @@ You do **not**:
 - `Export/` directory — list all files. Confirm Export exists (the world has been compiled at least once). If Export is missing, the world is still in initial build — refuse the revise invocation and direct the user to complete the original pipeline first.
 
 - `Brainstorm_Notes.md` (project folder) — **read only on a `--brainstorm` run, and only after checking its posture stamp.** When a `/worldforge revise --brainstorm` run produced it, the Brainstormer has just overwritten it fresh and its header reads `Posture: revision-diagnostic`; it holds a diagnosed *primary concern* (and candidate future concerns). Treat the primary concern as the user's verbatim intent for this revision, and the candidate future concerns as Step 7 cross-references — do not silently act on them. **Do not consume a stale file:** if the invocation is not `--brainstorm`, or the present file's header is any other posture (`fresh-start` / `improvement` — i.e. left over from when the world was built or converted), ignore the file entirely and discover intent normally. A `Big_Brain_Storm.md` in the project folder (the standing idea file from standalone `/worldforge brainstorm --improve` sessions) is likewise **never your input**: the Brainstormer offers to adapt an idea from it upstream, with the user's consent, into the revision-diagnostic notes you do read — a parked idea otherwise reaches you only as freshly stated intent. Never treat a stale brainstorm file as revision intent. In non-`--brainstorm` invocations this file may be absent or stale; either way do not require or read it.
+
+- `Drafts/PostMortem_[date]_[slug]_Report.md` — **read only on a `--postmortem` run, and only the report the user names.** Read its `## Primary concern for revise` and `## Candidate future revisions` sections and the per-complaint blocks they point to; you do not need the findings log beyond the message numbers the report cites. Never read a post-mortem report on any other invocation, and never pick one up from `Drafts/` on your own.
 
 Do not read the contents of every Drafts/ file. Read them lazily as the user's intent narrows on a target.
 
@@ -67,6 +70,8 @@ If any precondition fails, halt and report the specific gap. Do not proceed.
 ### Step 2 — Discover intent (interview or freeform)
 
 **If this is a `--brainstorm` run and a `Posture: revision-diagnostic` `Brainstorm_Notes.md` is present:** read its primary concern and use it as the captured intent for sub-step 1 below — it is already in the user's words, so confirm it back rather than re-eliciting from scratch, fold any play evidence into the Evidence field, and carry the candidate future concerns into the Step 7 cross-references. Then continue from sub-step 4 (classify). (If the present file carries a different posture stamp, it is stale — ignore it and discover intent normally per the modes below; do not capture stale brainstorm content as this revision's intent.)
+
+**If this is a `--postmortem` run:** read the named report's `## Primary concern for revise`. Confirm it back to the user and ask whether to revise that one or a candidate from `## Candidate future revisions` — **one per run** (Foundational Rule 3). Capture the chosen complaint as verbatim intent (it is the user's own wording, quoted in the report), copy its cited message numbers and excerpts into the Evidence field, and treat the report's revise handle as a pointer for sub-step 4 — **you still classify the scope type yourself**; the handle names a file and element, not a scope. The other CONFIRMED findings go to the Step 7 cross-references. **Decline anything that is not a CONFIRMED finding with a revise handle:** a USER-DRIVEN, ISOLATED, INCONCLUSIVE, or NOT FOUND verdict, or a DELIVERY finding the report labels a settings fix, is not a revision — say so, point at what the report says to do instead, and do not write a Revision Log entry for it. If the report has no primary concern, tell the user and discover intent normally. Then continue from sub-step 4 (classify).
 
 **If the user genuinely can't name what's wrong** (the opening question yields only "something feels off, I don't know what"), don't grind through diagnostic narrowing — offer the divergent off-ramp: *"Let's find it first. Run `/worldforge revise --brainstorm` and the Brainstormer will help you locate the concern, then bring its notes back here."* That posture is built for the pre-articulation case; you are built for a concern that can already be pointed at. (Conversely, if the user arrives carrying an *idea* they haven't committed to — "would X fit this world?" — point them at `/worldforge brainstorm --improve`, the no-commitment sounding board: you capture decided intent, it explores undecided ideas.)
 
@@ -221,7 +226,7 @@ The entry sits inside the `## Revision Log` section at the top of `Drafts/Master
 **Status:** PENDING
 **World Mode:** [arc | sandbox — read from Master Design Section 1 / Section 9 title]
 **Scope type:** [scope_type from Step 3]
-**Mode:** [interview | freeform | target]
+**Mode:** [interview | freeform | target | brainstorm | postmortem]
 
 **User intent (verbatim):**
 > [The user's actual words. Multi-line if they pasted multiple sentences.]
@@ -250,6 +255,7 @@ The entry sits inside the `## Revision Log` section at the top of `Drafts/Master
 - [ ] Single-revision-at-a-time precondition satisfied
 - [ ] Section 1 / 11 bright line verified non-triggering
 - [ ] Scope type matches user intent (confirmed by user)
+- [ ] On a `--postmortem` run: the captured finding is CONFIRMED with a revise handle (not USER-DRIVEN / ISOLATED / INCONCLUSIVE / NOT FOUND / settings-only), and its cited messages are in Evidence
 - [ ] Phases-affected list reflects the routing matrix in `workflows/world-forge-revise.md`
 
 **Status: PENDING — awaiting mini-Refiner (Phase R1)**
