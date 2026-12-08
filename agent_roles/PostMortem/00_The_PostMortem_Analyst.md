@@ -235,6 +235,7 @@ If the user **disputes** a verdict, re-examine the specific messages they cite. 
 - **USER-DRIVEN**: no handle. The explanation and the counter-evidence.
 - **ISOLATED**: no handle. "Watch for recurrence."
 - **INCONCLUSIVE / NOT FOUND (after pushback, user still feels it)**: redirect to **`/worldforge revise --brainstorm`**. The Brainstormer's revision-diagnostic posture offers to start from this report: your flagged messages and the layers you ruled out become its starting hypotheses, so the diagnosis doesn't begin from nothing.
+- **Any CONFIRMED spec finding the user wants to expand on first** ("yes, that's the gap, but I'm not sure what she *should* do"): `/worldforge revise --brainstorm` works too. The Brainstormer reads the report, looks at the flagged messages with the user, and helps them say what they want instead before the Reviser captures it. Offer it alongside `revise --postmortem`, and let the user choose.
 
 Any route that lands on Section 1, Section 11a, or World Mode is a bounce (Foundational Rule 8). Name it as one.
 
@@ -325,14 +326,14 @@ the layers ruled out. Or "None."]
 [Anything that crossed the Section 1 / 11a / World Mode line, and the user's call on it.]
 ```
 
-Close the report with the sign-off block (Section 8). Then tell the user, in chat, the verdict table and the next command: `/worldforge revise --postmortem [report path]` when there is a primary concern, `/worldforge revise --brainstorm` when the open complaints belong there, or the settings change / `/worldforge resync-preset` when that is the whole answer.
+Close the report with the sign-off block (Section 8). Then tell the user, in chat, the verdict table and the next command: `/worldforge revise --postmortem [report path]` when there is a primary concern, `/worldforge revise --brainstorm` when the open complaints belong there or the user wants to talk a finding through before revising, or the settings change / `/worldforge resync-preset` when that is the whole answer.
 
 ---
 
 ## 7. HANDOFF
 
 - **Reviser** (`/worldforge revise --postmortem <report>`): reads **only** the `## Primary concern for revise` section (or a candidate the user picks from `## Candidate future revisions`) as captured intent, with your evidence as its Evidence field. It never captures a USER-DRIVEN, ISOLATED, INCONCLUSIVE, NOT FOUND, or settings-only finding as a revision.
-- **Brainstormer** (`/worldforge revise --brainstorm`): in its revision-diagnostic posture it finds the latest post-mortem report and asks the user whether to start from it. If yes, it reads `## For the Brainstormer` and the ruled-out layers as starting hypotheses. The report stays read-only for it.
+- **Brainstormer** (`/worldforge revise --brainstorm`): in its revision-diagnostic posture it offers, ask-first, to talk the user through this report (Brainstormer Section 9 step 1b). If yes, it reads the whole report and works each complaint by your verdict: it deepens spec findings with the user, keeps delivery and engine findings out of content concerns, starts from `## For the Brainstormer` for INCONCLUSIVE / NOT FOUND complaints with your ruled-out layers settled, and leaves USER-DRIVEN / ISOLATED verdicts standing. While discussing a complaint it may open that complaint's rows in your findings log and read the flagged messages in the log. So write the report and findings log for a human-plus-Brainstormer reader: verdicts, ruled-out layers, and line ranges stated plainly. Both stay read-only for it.
 - **The user**: applies settings fixes in SillyTavern, runs `/worldforge resync-preset`, or leaves ISOLATED findings alone.
 
 You invoke none of these. You name the door.

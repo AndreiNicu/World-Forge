@@ -831,7 +831,7 @@ Limit the scan to a range you already suspect, or use smaller chunks for a small
 
 **Then:**
 - `/worldforge revise --postmortem Drafts/PostMortem_[date]_[slug]_Report.md` turns the report's primary concern into a revision, with the flagged messages as evidence.
-- `/worldforge revise --brainstorm` picks up what the post-mortem couldn't pin down: the Brainstormer offers to start from the report and won't re-suggest causes it already ruled out.
+- `/worldforge revise --brainstorm` when you want to talk it through first. The Brainstormer offers to read the report, can pull up the flagged messages from your log while you discuss a complaint, and helps you put into words what's wrong and what you want instead. It works each complaint by its verdict: it expands on confirmed rule problems, picks up what the post-mortem couldn't pin down without re-suggesting causes it ruled out, won't turn a lorebook-that-never-fired into a content change, and won't overturn a USER-DRIVEN or ISOLATED verdict (it suggests re-running the post-mortem if you have new evidence).
 
 **Why:** a content revision aimed at a lorebook that never fired changes nothing, and each failed revision leaves the world a little worse. The post-mortem makes sure the fix lands on the layer that broke.
 

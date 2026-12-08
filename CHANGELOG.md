@@ -13,6 +13,34 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-08 — `revise --brainstorm` can talk a post-mortem through (#104)
+
+The first version of the Brainstormer's post-mortem pickup only offered a
+report's unresolved complaints (INCONCLUSIVE / NOT FOUND) and read only its
+`## For the Brainstormer` section. A user who wanted to expand on a confirmed
+finding before revising (yes, that's the gap, but what should she do instead?)
+had no way to do it with the evidence in front of them.
+
+### Changed
+- `agent_roles/Brainstormer/00_The_Brainstormer.md` — revision-diagnostic
+  step 1b now offers, ask-first, to talk any post-mortem report through (the
+  newest by default; the user may name another). It reads the whole report and,
+  only while a complaint is under discussion, that complaint's findings-log rows
+  and the flagged messages in the log by line range (never a scan). It works
+  each complaint by verdict: spec findings are deepened, not re-diagnosed;
+  delivery and engine findings are never turned into content concerns;
+  INCONCLUSIVE / NOT FOUND start from the ruled-out layers; USER-DRIVEN /
+  ISOLATED verdicts are not overturned (new evidence → re-run the post-mortem).
+  Context Manifest and sign-off updated.
+- `agent_roles/PostMortem/00_The_PostMortem_Analyst.md` — Step 6 offers
+  `revise --brainstorm` alongside `revise --postmortem` for a confirmed spec
+  finding the user wants to expand on; Section 7 describes the wider read.
+- `workflows/world-forge-postlaunch.md`, `workflows/world-forge-revise.md`,
+  `workflows/world-forge-discovery.md`, `workflows/world-forge.md`, `CLAUDE.md`
+  (principle #6, cross-file row), `tutorial.md` §10.7 — same description.
+
+---
+
 ## 2026-12-08 — Post-Mortem Analyst: find out why play went wrong (`/worldforge postmortem`) (#103)
 
 Nothing in the pipeline read what actually happened in play. The Auditioner
