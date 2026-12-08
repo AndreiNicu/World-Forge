@@ -1,11 +1,11 @@
 ---
-description: World Forge post-launch operations on shipped worlds — revise routing, convert summary, preset resync, audition. Referenced by workflows/world-forge.md.
+description: World Forge post-launch operations on shipped worlds — revise routing, convert summary, preset resync, audition, post-mortem. Referenced by workflows/world-forge.md.
 ---
 
 # WORLD FORGE — POST-LAUNCH OPERATIONS
 *Referenced by the router (`workflows/world-forge.md`). These are operating modes on **shipped** worlds — not build stages, and not part of the Stage 1–4 dispatch sequence.*
 
-A shipped world (Phase 5.5 complete, Export/ ready, world in play) is changed through the four operations below, each with its own trigger command (router → TRIGGER COMMANDS). The revise and convert operations have their own full workflow files; this file carries the routing rules between them plus the complete PRESET RESYNC and AUDITION operations.
+A shipped world (Phase 5.5 complete, Export/ ready, world in play) is changed through the four operations below, and probed through two read-only ones (AUDITION, POST-MORTEM), each with its own trigger command (router → TRIGGER COMMANDS). The revise and convert operations have their own full workflow files; this file carries the routing rules between them plus the complete PRESET RESYNC, AUDITION, and POST-MORTEM operations.
 
 ---
 
@@ -68,3 +68,20 @@ It is the **single-scenario, user-driven cousin of the Voice Auditor** (Phase 3.
 - **World layer, not engine layer.** It simulates from the Drafts (the content spec the Voice Auditor reads), not the Chat Completion Preset (the engine layer). When real play diverges from a YES verdict, the cause may be the preset, and `/worldforge resync-preset` may be the fix — the Auditioner flags this rather than pretending to have simulated the engine.
 - **Not a phase.** It does not advance the Pipeline State Ledger, does not invoke any downstream agent, and produces no first-class pipeline artifact. The optional `--save` record (`Drafts/Audition_[Char]_[slug].md`) is an informal log, read by nothing downstream and deletable freely.
 - **Shipped-world precondition, detected from the world — not the ledger.** It is a post-launch tool. It confirms shipped-status from the direct signal (a populated `Export/` + Refiner sign-off, with a Revision Log / `REVISED_FILES.md` as conclusive proof), **not** from the Pipeline State Ledger — which on a shipped-and-revised world is routinely stale or absent and must not be read as "mid-build." Likewise it reads **World Mode from Master Design Section 1**, so a sandbox world is never mistaken for an unfinished arc world. Only a world that never reached the Compiler is declined, with a pointer to the Voice Auditor (Phase 3.5).
+
+---
+
+## POST-MORTEM (play-log fault attribution, post-launch)
+
+You played a shipped world for a while and something isn't holding: a rule that slips, a character who drifts, a world that never pushes back. `/worldforge postmortem <log_path>` reads the actual SillyTavern log against your named complaints and works out **what caused each fault**, so the fix lands in the right place.
+
+It invokes **The Post-Mortem Analyst** (`agent_roles/PostMortem/00_The_PostMortem_Analyst.md`) as a standalone post-launch operation, **not** a numbered pipeline phase. Where the Auditioner simulates one hypothetical scene and the Brainstormer's revision-diagnostic posture diverges from a feeling the user can't name, the Post-Mortem Analyst works convergently from evidence: the messages where the fault happened, and the layer that produced it.
+
+**Load-bearing properties:**
+- **Read-only on the world.** It modifies no `Drafts/` content, no `Export/` file, no `Master_Design.md`, and never the log. It writes exactly two files: `Drafts/PostMortem_[date]_[slug]_Findings.md` (the flagged messages, chunk by chunk) and `Drafts/PostMortem_[date]_[slug]_Report.md` (one verdict per complaint). Audit/apply separation (CLAUDE.md principle #3) holds: it names the door, the user walks through it.
+- **Three log formats.** A SillyTavern `.jsonl` chat export (one message per line: exact message numbers, plus who wrote each turn, hidden messages, swipes, and the generating model as evidence), or a `.md` / `.txt` log, for which the agent first builds a message index from the speaker headers and numbers the messages itself (flags then also carry the file line). A paste longer than one chunk is saved to a file first, so the run stays chunked.
+- **Chunked reading.** The log is read in 50-message chunks (`--chunk N` to change it; `--from A --to B` to limit the range), front to back, with a 5-message overlap. After each chunk the flags and a chunk-ledger row are written to the findings log before the next chunk is read, so the token cost stays bounded and an interrupted run resumes from disk. It scans to the end rather than stopping at the first instance, because recurrence and onset are evidence. Messages are cited by SillyTavern's own message numbers.
+- **Six layers, five verdicts.** Each complaint is worked down an attribution ladder (user-authored → spec coverage → delivery → engine → recurrence count) and lands as **CONFIRMED** (layer `SPEC-SILENT`, `SPEC-WRONG`, `DELIVERY`, or `ENGINE`), **USER-DRIVEN**, **ISOLATED**, **INCONCLUSIVE**, or **NOT FOUND**. Deterministic causes (keys that can't match, a spec that says the opposite) are confirmed by one clean instance; stochastic ones need two or more.
+- **Pushback is required.** NOT FOUND, USER-DRIVEN, and ISOLATED verdicts are delivered in chat with message numbers and counter-evidence before the report is written, and the user gets one chance to answer. A posture failure (an NPC yielding, an attempt auto-succeeding, a rescue — CLAUDE.md principle #13) is never USER-DRIVEN: that verdict is reserved for faults the user's own messages authored.
+- **Routes to the right door.** Spec faults get a revise handle and feed `/worldforge revise --postmortem <report>` (one primary concern per report, the revise pipeline's one-concern-per-run rule). Delivery faults are a key/flag revision or a SillyTavern setting the user changes (labeled as not a revision). Engine faults point to `/worldforge resync-preset`, a depth-anchored reinforcement, or the model. INCONCLUSIVE and NOT FOUND complaints the user still feels go to `/worldforge revise --brainstorm`, whose Brainstormer offers to start from the report. The Section 1 / 11a / World Mode bright line applies: a cause there is a bounce, not a revise handle.
+- **Not a phase.** It does not advance the Pipeline State Ledger and invokes no other agent. Shipped status and World Mode are read from the world (Master Design Section 1, a populated `Export/`), never from the ledger — the same rule as the Auditioner.

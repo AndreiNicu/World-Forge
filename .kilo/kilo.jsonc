@@ -251,7 +251,8 @@
           "*Drafts/Intimacy_Architect_Checklist.md": "deny",
           "*Drafts/Revision_R*": "deny",
           "*Drafts/Revise_R*": "deny",
-          "*Drafts/Audition_*": "deny"
+          "*Drafts/Audition_*": "deny",
+          "*Drafts/PostMortem_*": "deny"
         },
         "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },
         "task": "deny"
@@ -414,7 +415,8 @@
           "*Drafts/Arc_Transition_Audit_*": "deny",
           "*Drafts/Intimacy_Audit_Report_*": "deny",
           "*Drafts/Revise_R*": "deny",
-          "*Drafts/Audition_*": "deny"
+          "*Drafts/Audition_*": "deny",
+          "*Drafts/PostMortem_*": "deny"
         },
         "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },
         "task": "deny"
@@ -576,6 +578,20 @@
         "edit": { "*": "deny", "*Drafts/Audition_*.md": "allow" },
         "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },
         "task": "deny"
+      }
+    },
+    "WorldForge-PostMortem": {
+      "description": "Play-log fault attribution (post-launch) — reads a SillyTavern roleplay log in chunks against the user's complaints, flags the messages that show each fault, traces it to its layer (spec / delivery / engine / user-authored / one-off), pushes back on unsupported complaints, and names the next door; read-only on the world",
+      "mode": "all",
+      "model": "openrouter/~deepseek/deepseek-pro-latest",
+      "temperature": 0.3,
+      "prompt": "{file:../agent_roles/PostMortem/00_The_PostMortem_Analyst.md}",
+      // Permissions: read-only on the world: writes only its findings log + report; the log may live in ST's data folder (read, ask).
+      "permission": {
+        "edit": { "*": "deny", "*Drafts/PostMortem_*_Findings.md": "allow", "*Drafts/PostMortem_*_Report.md": "allow" },
+        "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },
+        "task": "deny",
+        "external_directory": "ask"
       }
     }
   }

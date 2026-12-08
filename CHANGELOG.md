@@ -13,6 +13,72 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-08 — Post-Mortem Analyst: find out why play went wrong (`/worldforge postmortem`) (#103)
+
+Nothing in the pipeline read what actually happened in play. The Auditioner
+simulates one hypothetical scene from the Drafts, the Brainstormer's
+revision-diagnostic posture diverges from a feeling the user can't name, and
+the Reviser takes a concern the user has already named. When a world went
+wrong 100 messages into a SillyTavern chat, the user had to guess the cause,
+and the same symptom comes from very different places: a missing rule, a
+lorebook entry that never fired, a preset rule that lost to a long chat, or
+the user's own messages. A content revision aimed at a delivery or
+user-authored fault changes nothing. The new agent reads the log against the
+user's complaints and attributes each fault before anything is revised.
+
+### Added
+- `agent_roles/PostMortem/00_The_PostMortem_Analyst.md` — new standalone
+  post-launch agent (not a phase). Captures numbered complaints with expected
+  behavior, reads the log in 50-message chunks (5-message overlap, `--chunk N`,
+  `--from A --to B`) front to back — SillyTavern `.jsonl` exports (exact
+  numbering, `is_user` / `is_system` / swipes / model as evidence) and `.md` /
+  `.txt` logs (a message index built from speaker headers, self-numbered, flags
+  carry the file line) — and writes each chunk's flagged messages to
+  `Drafts/PostMortem_[date]_[slug]_Findings.md` before reading the next. Works
+  each complaint down an attribution ladder (user-authored → spec coverage →
+  delivery against the Export entry's keys/flags/scan depth, with one optional
+  prompt-itemization ask → engine → recurrence) to one of five verdicts
+  (CONFIRMED with a layer `SPEC-SILENT` / `SPEC-WRONG` / `DELIVERY` / `ENGINE`,
+  USER-DRIVEN, ISOLATED, INCONCLUSIVE, NOT FOUND). Required pushback in chat
+  for NOT FOUND, USER-DRIVEN, and ISOLATED verdicts, with message numbers and
+  counter-evidence. A posture failure (principle #13) is never USER-DRIVEN.
+  Writes `Drafts/PostMortem_[date]_[slug]_Report.md` with one primary concern
+  for revise, settings fixes labeled as not revisions, and a section for the
+  Brainstormer.
+- `/worldforge postmortem <log>` trigger — `workflows/world-forge.md` (trigger
+  rows, relay rule 5, file structure, post-launch pointers),
+  `workflows/world-forge-postlaunch.md` (new POST-MORTEM section), `AGENTS.md`
+  (dispatch line).
+- `/worldforge revise --postmortem <report>` — `agent_roles/revise/00_The_Reviser.md`
+  (invocation, INPUT, Step 2 capture of one CONFIRMED finding with a revise
+  handle as intent with the flagged messages as Evidence, decline rule for every
+  other verdict, `Mode:` field, sign-off line) and `workflows/world-forge-revise.md`
+  (evidence front door + trigger row).
+- `WorldForge-PostMortem` seat in `.kilo/kilo.jsonc` and all three
+  `Kilo_Variants/*.jsonc` (temperature 0.3 where the variant sets temperatures):
+  writes only the two `Drafts/PostMortem_*` files, `external_directory: ask`
+  for logs in SillyTavern's data folder.
+- `tutorial.md` §10.7, trigger-table rows, and the lifecycle line; a README
+  command row.
+
+### Changed
+- `agent_roles/Brainstormer/00_The_Brainstormer.md` — revision-diagnostic
+  posture gains step 1b: offers, ask-first, to start from the latest
+  post-mortem report's unresolved complaints, treating its ruled-out layers as
+  settled. Context Manifest and sign-off updated.
+- `.kilo/kilo.jsonc` + all `Kilo_Variants/*.jsonc` — Architect and
+  Architect-mini deny `*Drafts/PostMortem_*` (their `Drafts/*` allow would
+  otherwise cover another agent's report).
+- `workflows/world-forge-discovery.md` — revision-diagnostic sentence notes the
+  post-mortem pickup.
+- `wiki/Kilo-Code-Setup.md` (agent count 24 → 25, §5.5 permission row, relay
+  paragraph), `Kilo_Variants/README.md` (agent count), `CLAUDE.md` (structure
+  tree, principle #6 evidence front door, cross-file consistency row).
+- `AGENTS.md` session list now also names `/worldforge audition`, which was
+  missing.
+
+---
+
 ## 2026-12-06 — Kilo sessions start on the Orchestrator (`default_agent`) (#102)
 
 Every validator run asked for approval even though the Orchestrator's and

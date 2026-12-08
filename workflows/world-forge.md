@@ -20,7 +20,7 @@ This file is the **router**. It owns the map — pipeline overview, world mode, 
 | 3. Validation | `workflows/world-forge-validation.md` | 3 Editor · 3.5 Voice Auditor · 3.6 Arc Transition Auditor · 3.7 Intimacy Auditor (iterative loop) |
 | 4. Construction | `workflows/world-forge-construction.md` | 4 Compiler · 5 Prompt Engineer · 5.5 Manual Apply |
 
-Post-launch operations on shipped worlds are **not build stages** and live in their own workflow files: revise in `workflows/world-forge-revise.md`, convert in `workflows/world-forge-convert.md`, and preset resync + audition + the post-launch routing rules in `workflows/world-forge-postlaunch.md`.
+Post-launch operations on shipped worlds are **not build stages** and live in their own workflow files: revise in `workflows/world-forge-revise.md`, convert in `workflows/world-forge-convert.md`, and preset resync + audition + post-mortem + the post-launch routing rules in `workflows/world-forge-postlaunch.md`.
 
 **Load discipline:** hold this router plus the **active stage file only**. Never preload all stage files — the split exists so that each slice of the run carries only its own orchestration. The stage files do not restate the sections of this router; the router's PIPELINE STATE LEDGER, CHECKPOINT DISCIPLINE, and DISPATCH PROTOCOL sections govern every stage.
 
@@ -53,7 +53,7 @@ These rules exist because both failure modes below are documented from live runs
 
 4. **Deterministic backstop.** If a Python runtime is available, run `python tools/validate_pipeline_state.py <project folder>` (read-only) at every stage boundary and at pipeline completion. It re-checks the ledger against the artifacts on disk — missing reports, absent sign-off anchors, incoherent conditional skips, order violations — exactly the failure modes the gates above guard, checked without asking the model anything. Failures mean a phase must be re-dispatched; the script never modifies files.
 
-5. **Relay protocol (interactive agents).** A dispatched agent runs as a non-interactive child session: it cannot ask the user anything itself, so its questions come back to you as its result. The Brainstormer, Interviewer, Reviser, and Converter work this way by design — their phase *is* a conversation. You are a relay, not a participant:
+5. **Relay protocol (interactive agents).** A dispatched agent runs as a non-interactive child session: it cannot ask the user anything itself, so its questions come back to you as its result. The Brainstormer, Interviewer, Reviser, Converter, and Post-Mortem Analyst work this way by design — their phase *is* a conversation. You are a relay, not a participant:
    - **Questions out, verbatim.** Show the child's questions to the user exactly as returned, under a one-line header naming the agent. Do not paraphrase, merge, reorder, summarize, or soften them — the pushback is the agent's job, and a relayed question that lost its edge is a different question.
    - **Never answer on the user's behalf.** Not from earlier conversation, not from the seed, not because the answer "seems obvious." Every answer the child receives is the user's own reply.
    - **Answers back, verbatim.** Pass the user's reply to the child unedited, resuming the **same child session** (the `task_id` the dispatch returned). If the reply is ambiguous, pass it anyway — the child decides whether to follow up.
@@ -253,13 +253,15 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 | `/worldforge revise` | Begin the revision pipeline for surgical changes to an already-built world (see `workflows/world-forge-revise.md`) |
 | `/worldforge revise --freeform` | Revision pipeline with freeform intent input (paste a description, Reviser structures) |
 | `/worldforge revise --target [path]` | Revision pipeline with known target file/entry (skips diagnostic narrowing) |
-| `/worldforge revise --brainstorm` | Revision pipeline **diagnostic mode** — for when something feels off but you can't name it. Runs the Brainstormer (revision-diagnostic posture, `agent_roles/Brainstormer/00_The_Brainstormer.md` Section 9) to locate the concern — if a standing `Big_Brain_Storm.md` exists (from standalone `brainstorm --improve` sessions), it asks the user whether to fold those parked ideas into the diagnosis and adapts a chosen one into its notes — then the Reviser reads its `Brainstorm_Notes.md` and classifies as normal |
+| `/worldforge revise --postmortem <report>` | Revision pipeline seeded by a post-mortem report: the Reviser captures the report's `## Primary concern for revise` (or a candidate the user picks) as intent, with the flagged messages as evidence, then classifies as normal. Only CONFIRMED findings with a revise handle qualify. |
+| `/worldforge revise --brainstorm` | Revision pipeline **diagnostic mode** — for when something feels off but you can't name it. Runs the Brainstormer (revision-diagnostic posture, `agent_roles/Brainstormer/00_The_Brainstormer.md` Section 9) to locate the concern — if a standing `Big_Brain_Storm.md` exists (from standalone `brainstorm --improve` sessions), it asks the user whether to fold those parked ideas into the diagnosis and adapts a chosen one into its notes — then the Reviser reads its `Brainstorm_Notes.md` and classifies as normal. If a post-mortem report exists (`Drafts/PostMortem_*_Report.md`), the Brainstormer asks whether to start from its unresolved complaints |
 | `/worldforge revise status` | Show all Revision Log entries and their statuses |
 | `/worldforge revise resume R[N]` | Resume a pending revision from its last completed phase |
 | `/worldforge revise cancel R[N]` | Cancel a pending revision and mark CANCELLED |
 | `/worldforge resync-preset` | Regenerate a shipped world's Chat Completion Preset against the current template + block library, picking up pipeline changes made since the world was built (see the PRESET RESYNC section of `workflows/world-forge-postlaunch.md`). Preset-only; does not re-audit lorebooks or cards. |
 | `/worldforge audition` | **On-demand behavioral probe (post-launch), read-only.** Hand the Auditioner one character, one scene, and the active conditions; it simulates how the character would behave and returns YES / NO / IT DEPENDS against your expectation, with a trace to the spec and (on a gap) a revise handle. Changes nothing. See the AUDITION section of `workflows/world-forge-postlaunch.md`. |
 | `/worldforge audition --save` | Same as above, but also writes the audition to `Drafts/Audition_[Char]_[slug].md` as a durable record. |
+| `/worldforge postmortem <log>` | **Play-log fault attribution (post-launch), read-only on the world.** Hand the Post-Mortem Analyst a roleplay log (SillyTavern `.jsonl` export, `.md`, or `.txt`) and your complaints; it reads the log in 50-message chunks, flags the messages that show each complaint in `Drafts/PostMortem_[date]_[slug]_Findings.md`, traces each fault to its layer (spec / delivery / engine / user-authored / one-off), pushes back where the evidence doesn't support a complaint, and writes `Drafts/PostMortem_[date]_[slug]_Report.md` naming the next door. Flags: `--chunk N`, `--from A --to B`. See the POST-MORTEM section of `workflows/world-forge-postlaunch.md`. |
 | `/worldforge convert <source> <target>` | Reframe a shipped world into a new build (different protagonist, different World Mode, different Style Contract, different Core Concept). Produces a new `World_Seed.md` in `<target>`, then hands off to `/worldforge skip phase0`. See `workflows/world-forge-convert.md`. Read-only on `<source>`. |
 | `/worldforge convert <source> <target> --brief <path>` | Same as above, but driven by a pre-authored Convert Brief (`templates/Convert_Brief_Template.md`). Converter validates the brief against the source and interviews only on gaps. |
 | `/worldforge convert <source> <target> --rebaseline` | **Rebaseline mode** — same world, same protagonist: consolidate a world's accumulated revisions into a clean rebuild, optionally folding in new mechanics. Inverts the Converter's always-regenerate rules (Section 3/5/7b carry from the post-revision Master Design). Fresh UIDs — running chats do not migrate. Combines with `--brief`. See `agent_roles/Converter/00_The_Converter.md` Section 9. |
@@ -315,7 +317,10 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 │   ├── Editor_Critique_[Round N].md
 │   ├── Voice_Audit_Report_[Round N].md
 │   ├── Arc_Transition_Audit_[Round N].md
-│   └── Intimacy_Audit_Report_[Round N].md         ⭐ new (Phase 3.7)
+│   ├── Intimacy_Audit_Report_[Round N].md         ⭐ new (Phase 3.7)
+│   ├── Audition_[Char]_[slug].md                   ← Optional (post-launch `audition --save`)
+│   ├── PostMortem_[date]_[slug]_Findings.md        ← Optional (post-launch `postmortem` — flagged log messages)
+│   └── PostMortem_[date]_[slug]_Report.md          ← Optional (post-launch `postmortem` — verdicts + next door)
 ├── templates/
 │   ├── Char_Card_creation.md
 │   ├── Lorebook_creation.md
@@ -343,9 +348,10 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 
 ## POST-LAUNCH OPERATIONS (pointers — not build stages)
 
-Once a world has completed Phase 5.5 (pipeline complete, Export/ ready, world in play), four operating modes exist alongside the initial build. Their routing rules and full operations live in `workflows/world-forge-postlaunch.md`; only the map is here:
+Once a world has completed Phase 5.5 (pipeline complete, Export/ ready, world in play), four operating modes and two read-only probes exist alongside the initial build. Their routing rules and full operations live in `workflows/world-forge-postlaunch.md`; only the map is here:
 
 - **Revise** (`/worldforge revise`) — surgical, UID-preserving changes to a shipped world through the mini-agents. Full pipeline: `workflows/world-forge-revise.md`. The bright line (Master Design Section 1 / Section 11a / `World Mode` changes bounce to a rebuild) is documented in the POST-LAUNCH REVISIONS section of `workflows/world-forge-postlaunch.md`.
 - **Convert** (`/worldforge convert`) — reframe a shipped world into a new build (protagonist swap, World Mode flip, Style Contract change), or **rebaseline** (consolidate accumulated revisions). Full pipeline: `workflows/world-forge-convert.md`; summary and load-bearing properties: the CONVERT section of `workflows/world-forge-postlaunch.md`.
 - **Preset Resync** (`/worldforge resync-preset`) — refresh a shipped world's Chat Completion Preset against the current spec + post-revision content. Preset-only. Full operation: the PRESET RESYNC section of `workflows/world-forge-postlaunch.md`.
 - **Audition** (`/worldforge audition`) — on-demand, read-only behavioral probe of one character in one scene. Full operation: the AUDITION section of `workflows/world-forge-postlaunch.md`.
+- **Post-Mortem** (`/worldforge postmortem <log>`) — read-only fault attribution from a real roleplay log: flags the messages behind each complaint, traces each fault to its layer, pushes back on unsupported or user-authored complaints, and routes to revise, settings, resync-preset, or the Brainstormer. Full operation: the POST-MORTEM section of `workflows/world-forge-postlaunch.md`.

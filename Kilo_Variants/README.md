@@ -1,6 +1,6 @@
 # Kilo_Variants
 
-Drop-in alternates for the shipped `.kilo/kilo.jsonc` — same 24 World-Forge agents (including `WorldForge-Orchestrator`) and the **identical per-agent `permission` blocks** (`wiki/Kilo-Code-Setup.md` §5.5), different model (or provider) on every seat:
+Drop-in alternates for the shipped `.kilo/kilo.jsonc` — same 25 World-Forge agents (including `WorldForge-Orchestrator`) and the **identical per-agent `permission` blocks** (`wiki/Kilo-Code-Setup.md` §5.5), different model (or provider) on every seat:
 
 | File | Model (all seats) | Temperatures | Reasoning | Routing pin |
 |---|---|---|---|---|
