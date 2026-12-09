@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-08 — Close post-mortem complaints when they're dealt with
+## 2026-12-08 — Close post-mortem complaints when they're dealt with (#105)
 
 A post-mortem report stayed live forever: once its complaint had been revised,
 `revise --brainstorm` kept offering it as the newest report, and nothing
