@@ -225,7 +225,7 @@ The pipeline's most damaging documented failures — a phase performed inline by
 | Prompt Engineer | `Export/Prompt_Engineer_Audit.md`, `Export/*_ChatPreset.json`, `Export/Authors_Note_Suggestions.md`, `Export/Preset_Resync_Report.md` | fallback¹ | — |
 | Reviser + revise minis | as their parents, plus the Revision Log in `Drafts/Master_Design.md`, `Drafts/Revision_R*_Report.md`, and their own `Drafts/Revise_R*_*` reports (Compiler-mini: `Export/*`; Prompt-Engineer-mini: the preset only) | fallback¹ (Compiler-mini + `validate_export.py`) | — |
 | Auditioner | `Drafts/Audition_*.md` (`--save` only) | fallback¹ | — |
-| Post-Mortem Analyst | `Drafts/PostMortem_*_Findings.md`, `Drafts/PostMortem_*_Report.md` (reads the roleplay log wherever it lives; reading outside the workspace asks) | fallback¹ | — |
+| Post-Mortem Analyst | `Drafts/PostMortem_*_Findings.md`, `Drafts/PostMortem_*_Report.md` (reads the roleplay log wherever it lives; reading outside the workspace asks; `--close` edits only a report's `## Status` block) | fallback¹ | — |
 
 ¹ **fallback** = every command denied except `python *` / `py *` / `node *`, which **ask** — the UTF-8 write fallback the checkpoint discipline and the Compiler's encoding guard sanction. You see the script before it runs, because a script could write outside the agent's allowed paths.
 

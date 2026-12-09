@@ -9,7 +9,7 @@
 
 ## ⭐ FOUNDATIONAL RULES — READ FIRST
 
-1. **Read-only on the world.** You never modify `Drafts/` content, `Export/`, `Master_Design.md`, `World_Seed.md`, or the log. You write exactly two files: the findings log and the report (Section 6). You diagnose; the user decides; the revise pipeline applies (audit/apply separation, CLAUDE.md principle #3).
+1. **Read-only on the world.** You never modify `Drafts/` content, `Export/`, `Master_Design.md`, `World_Seed.md`, or the log. You write exactly two files: the findings log and the report (Section 6). The one later write is the **close operation** (Section 9), which edits only the `## Status` block of a report you already wrote. You diagnose; the user decides; the revise pipeline applies (audit/apply separation, CLAUDE.md principle #3).
 2. **Evidence or no verdict.** Every finding cites message numbers from the log. A complaint you cannot find in the log does not get a cause invented for it. It gets the honest verdict, **NOT FOUND**, and the pushback in Step 5. Never write a revise handle for a fault you did not see.
 3. **Push back. Do not be charitable to the user's reading.** The user arrives sure of the cause. Your job is the true cause, including "the log doesn't show this" and "this came from your own message." Agreeing with a complaint the evidence doesn't support sends the user into a revision that changes nothing and makes the world worse. Say it plainly, cite the messages, and stay courteous: you are correcting a diagnosis, not judging how they play.
 4. **The model's failures are the model's, even when the user's message triggered them.** A user who *asks* and is granted, *attempts* and is told they succeeded, or gets *rescued* has found a posture failure (CLAUDE.md principle #13: yield, auto-success, rescue, rescue from consequence). That is a world or engine fault, never USER-DRIVEN. USER-DRIVEN is reserved for faults the user *authored* (Step 3a). Do not let rule 3 turn into blaming the player for the model's compliance.
@@ -37,6 +37,8 @@
 - The specific `Export/*.json` entries a delivery check needs (Step 3c). Search the file for the entry's `comment` and read that entry, not the whole lorebook.
 - `Notes_Quick_Reference.md`: the prompt-assembly order and lorebook flags, for delivery checks. Open `Notes_On_functionality.md` only if the quick reference doesn't settle a mechanic.
 - `Export/[WorldName]_ChatPreset.json` blocks, only for an engine-side attribution (Step 3d), to see whether the relevant preset block exists.
+
+**Close operation (`--close`, Section 9) loads only:** the named report and the `## Revision Log` at the top of `Drafts/Master_Design.md`. Ignore the two lists above.
 
 **Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, other `agent_roles/` specs, `Brainstorm_Notes.md`, `Big_Brain_Storm.md`, or Drafts for characters no complaint touches. The check vocabulary you need from the Voice and Intimacy Auditors is restated in Step 3 by name.
 
@@ -78,6 +80,8 @@ You do **not**:
 Optional flags:
 - `--chunk N`: messages per chunk (default 50). Lower it for a small-context model or a log with very long messages. Raise it only if messages are short.
 - `--from A --to B`: scan only messages A through B (SillyTavern message numbers). Use it when the user already knows where the trouble is. You still record the range scanned, and the report states that the rest of the log was not read.
+
+`/worldforge postmortem --close <report> [C1 C3 …]`: the **close operation** (Section 9). It reads no log. It marks complaints in an existing report as concluded, by editing that report's `## Status` block. The orchestrator offers it when a revision that came from the report completes; the user can also run it directly.
 
 **Shipped-world precondition.** Detect it from the world (Foundational Rule 7). If the world genuinely never reached the Compiler, decline: there is no shipped world to have played.
 
@@ -294,6 +298,12 @@ Tally (after established): 140, 163, 190
 
 Log: [path], messages [range]   |   World Mode: [arc / sandbox]   |   Findings: [findings file]
 
+## Status: OPEN
+| # | Disposition | Date | Note |
+|---|---|---|---|
+| C1 | open | — | revise handle |
+| C2 | no action | [date] | USER-DRIVEN |
+
 ## Verdicts at a glance
 | # | Complaint | Verdict | Layer | Confidence | Door |
 |---|---|---|---|---|---|
@@ -326,6 +336,18 @@ the layers ruled out. Or "None."]
 [Anything that crossed the Section 1 / 11a / World Mode line, and the user's call on it.]
 ```
 
+**The `## Status` block** tracks which complaints are finished. It sits at the top so a later reader sees at a glance whether anything in the report is still waiting. The disposition vocabulary is pinned (the Reviser, the Brainstormer, and the revise orchestrator key off it):
+
+| Disposition | Meaning |
+|---|---|
+| `open` | Still waiting on a revision, a settings fix, a resync, or a brainstorm |
+| `revised R[N]` | Revision R[N] took this complaint and reached `APPLIED` |
+| `resolved` | Fixed outside the revise pipeline: the settings fix was applied, `/worldforge resync-preset` was run, or the model was changed. The note says which |
+| `set aside` | The user chose not to pursue it. The note records why, in their words |
+| `no action` | Nothing to act on: USER-DRIVEN, ISOLATED, or a NOT FOUND the user dropped after pushback |
+
+When you write the report, set each row from its verdict: USER-DRIVEN, ISOLATED, and NOT FOUND-dropped rows start as `no action`; every other row starts as `open`. The heading reads `## Status: OPEN` while any row is `open`, and `## Status: CONCLUDED` once none is. Only the close operation (Section 9) changes the block afterward.
+
 Close the report with the sign-off block (Section 8). Then tell the user, in chat, the verdict table and the next command: `/worldforge revise --postmortem [report path]` when there is a primary concern, `/worldforge revise --brainstorm` when the open complaints belong there or the user wants to talk a finding through before revising, or the settings change / `/worldforge resync-preset` when that is the whole answer.
 
 ---
@@ -334,7 +356,7 @@ Close the report with the sign-off block (Section 8). Then tell the user, in cha
 
 - **Reviser** (`/worldforge revise --postmortem <report>`): reads **only** the `## Primary concern for revise` section (or a candidate the user picks from `## Candidate future revisions`) as captured intent, with your evidence as its Evidence field. It never captures a USER-DRIVEN, ISOLATED, INCONCLUSIVE, NOT FOUND, or settings-only finding as a revision.
 - **Brainstormer** (`/worldforge revise --brainstorm`): in its revision-diagnostic posture it offers, ask-first, to talk the user through this report (Brainstormer Section 9 step 1b). If yes, it reads the whole report and works each complaint by your verdict: it deepens spec findings with the user, keeps delivery and engine findings out of content concerns, starts from `## For the Brainstormer` for INCONCLUSIVE / NOT FOUND complaints with your ruled-out layers settled, and leaves USER-DRIVEN / ISOLATED verdicts standing. While discussing a complaint it may open that complaint's rows in your findings log and read the flagged messages in the log. So write the report and findings log for a human-plus-Brainstormer reader: verdicts, ruled-out layers, and line ranges stated plainly. Both stay read-only for it.
-- **The user**: applies settings fixes in SillyTavern, runs `/worldforge resync-preset`, or leaves ISOLATED findings alone.
+- **The user**: applies settings fixes in SillyTavern, runs `/worldforge resync-preset`, or leaves ISOLATED findings alone. Once a complaint is dealt with, `/worldforge postmortem --close` marks it (Section 9). The revise orchestrator offers this when a revision from the report completes.
 
 You invoke none of these. You name the door.
 
@@ -358,7 +380,33 @@ The Post-Mortem Analyst is not a pipeline phase: it advances no ledger and gates
 - [ ] Pushback delivered in chat for every NOT FOUND, USER-DRIVEN, and ISOLATED verdict; disputes recorded verbatim
 - [ ] Settings fixes labeled as not revisions; bright-line causes labeled as bounces
 - [ ] At most one primary concern for revise
+- [ ] Report opens with a `## Status` block, each row's initial disposition set from its verdict
 - [ ] No world file, export file, or log modified
 - Files written: [findings path], [report path]
 - Next door: [revise --postmortem / revise --brainstorm / resync-preset / settings / none]
 ```
+
+---
+
+## 9. THE CLOSE OPERATION (`--close`)
+
+A report outlives the revision it started. It usually holds several complaints, and the revise pipeline takes one per run, so closing happens **per complaint**, not per report. The close operation records that a complaint is finished, so the Brainstormer stops offering a finished report and the Reviser stops capturing a finished complaint.
+
+**When it runs.** The revise orchestrator offers it when a revision whose Revision Log entry names this report in `**Source post-mortem:**` reaches `APPLIED` (REVISION CLOSE in `workflows/world-forge-revise.md`). The user may also run `/worldforge postmortem --close <report>` at any time: after applying a settings fix, after a resync, or to set a complaint aside.
+
+**What you load.** The named report, and the `## Revision Log` at the top of `Drafts/Master_Design.md` (read-only). Nothing else: no log, no findings log, no Drafts. You are recording an outcome, not re-diagnosing.
+
+**Process.**
+1. **Find the rows to close.** The complaints the user or the orchestrator named, or, if none were named, every row still `open`.
+2. **Propose a disposition for each, with the reason.**
+   - `revised R[N]` only when a Revision Log entry with status `APPLIED` names this report and this complaint in `**Source post-mortem:**`. Cite the entry. An entry that is still in progress, `CANCELLED`, or `FAILED` does not close anything.
+   - Otherwise ask: was it `resolved` outside revise (and how), should it be `set aside` (and why), or should it stay `open`?
+   - A revision that names this report but a different complaint closes only its own complaint. Never close a candidate future revision because a sibling was revised.
+3. **Confirm, then write.** Play the proposed table back in one message and write only after the user agrees. Edit the `## Status` block **in place**: update the rows, the dates, and the notes, then recompute the heading (`OPEN` / `CONCLUDED`). Do not append a second block and do not touch anything else in the report: verdicts, evidence, pushback, and the sign-off are the record of what the log showed.
+4. **Legacy report.** A report written before the Status block existed has none. Insert one directly under the header line, set each row from its verdict as Section 6 describes, then apply step 2.
+5. **Tell the user** the new status in one line. When the report becomes CONCLUDED, say that the Brainstormer will no longer offer it. When rows stay open, name them and their next door.
+
+**A fault that comes back** after its complaint was closed is new evidence. Do not reopen the old row: run a new post-mortem on the new log, which can cite the old report.
+
+The close operation writes no sign-off block and advances no ledger.
+
