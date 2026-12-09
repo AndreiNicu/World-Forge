@@ -78,8 +78,10 @@ description: A surgical-revision workflow for worlds that have already been buil
       |
       |-- [Recommendations?] --> PHASE R5.5: MANUAL APPLY (same as full pipeline 5.5)
       v
- Revision R[N] marked APPLIED in Master_Design.md Revision Log
+ REVISION CLOSE (orchestrator): Revision R[N] marked APPLIED in the
+ Master_Design.md Revision Log + ✅ REVISION COMPLETE appended
       |
+      |-- [Source post-mortem named?] --> offer /worldforge postmortem --close
       v
  ✅ REVISION COMPLETE
 ```
@@ -134,7 +136,7 @@ Captures the user's intent (interview by default; `--freeform` for direct paste;
 
 **Diagnostic front door (`--brainstorm`).** For the pre-articulation case — something feels off but the user can't name what to revise — `/worldforge revise --brainstorm` runs the **Brainstormer in its revision-diagnostic posture** (`agent_roles/Brainstormer/00_The_Brainstormer.md` Section 9) first. It reads `Drafts/Master_Design.md` read-only, diagnoses divergently (the six domain lenses are its diagnostic vocabulary; the "where does it sag" move is its primary instrument), converges on one primary concern plus candidate future concerns, and writes them to `Brainstorm_Notes.md` — informal notes, no Master Design edits, no scope classification. The Reviser then reads that file and captures the primary concern as this revision's intent, exactly as it would a typed-in concern. The Brainstormer respects the same Section 1 / 11a / World Mode bright line and flags any out-of-scope diagnosis as a bounce rather than a revision. If a post-mortem report exists in `Drafts/`, the Brainstormer asks the user whether to talk it through (Brainstormer Section 9 step 1b): it reads the whole report, can look at the flagged messages in the log with the user, and works each complaint by its verdict — deepening spec findings, starting from the unresolved ones, never turning a delivery or engine finding into a content concern, never overturning a USER-DRIVEN or ISOLATED verdict. Use this instead of `--postmortem` when you want to expand on what is wrong before the Reviser captures it.
 
-**Evidence front door (`--postmortem <report>`).** For the case where play already showed the fault: the Post-Mortem Analyst (`agent_roles/PostMortem/00_The_PostMortem_Analyst.md`, the POST-MORTEM section of `workflows/world-forge-postlaunch.md`) has read the roleplay log, flagged the messages, and attributed each complaint to a layer. `/worldforge revise --postmortem <report>` hands the Reviser that report: it captures the `## Primary concern for revise` (or a candidate the user picks from `## Candidate future revisions`) as this revision's intent, with the flagged messages as Evidence, and classifies as normal. Only CONFIRMED findings that carry a revise handle qualify — USER-DRIVEN, ISOLATED, INCONCLUSIVE, NOT FOUND, and settings-only findings are not revisions, and the Reviser declines them.
+**Evidence front door (`--postmortem <report>`).** For the case where play already showed the fault: the Post-Mortem Analyst (`agent_roles/PostMortem/00_The_PostMortem_Analyst.md`, the POST-MORTEM section of `workflows/world-forge-postlaunch.md`) has read the roleplay log, flagged the messages, and attributed each complaint to a layer. `/worldforge revise --postmortem <report>` hands the Reviser that report: it captures the `## Primary concern for revise` (or a candidate the user picks from `## Candidate future revisions`) as this revision's intent, with the flagged messages as Evidence, and classifies as normal. Only CONFIRMED findings that carry a revise handle qualify — USER-DRIVEN, ISOLATED, INCONCLUSIVE, NOT FOUND, and settings-only findings are not revisions, and the Reviser declines them. So is a complaint the report's `## Status` block no longer marks `open`. Whichever door the concern came through, the Reviser records the report and complaint in the entry's `**Source post-mortem:**` field, which REVISION CLOSE uses to offer closing the complaint.
 
 ---
 
@@ -257,7 +259,7 @@ Preset modification is conditional and tightly scoped:
 - **Sandbox roster grows and the preset lacks the `npc_ensemble` block** (e.g., the world predates it) → flag in the audit that `/worldforge resync-preset` should add NPC Ensemble & Enrichment; the mini does not author the block itself (block authoring is a full-Phase-5 / resync concern, not a surgical toggle)
 - Otherwise: preset is untouched
 
-If the audit produces recommendations in its Sections 7/8, proceed to R5.5 manual apply.
+If the audit produces recommendations in its Sections 7/8, proceed to R5.5 manual apply. If it does not (`R5_COMPLETE`), go straight to REVISION CLOSE.
 
 ---
 
@@ -267,11 +269,18 @@ If the audit produces recommendations in its Sections 7/8, proceed to R5.5 manua
 **Input:** `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md` Sections 7 and 8
 **Output:** Modified `Export/[CharName]_Card.json` and `Export/[LorebookName].json` files
 
-Same semantics as the full pipeline's Phase 5.5. User opens each named file, applies the recommendation, saves. After all recommendations applied:
+Same semantics as the full pipeline's Phase 5.5. User opens each named file, applies the recommendation, saves, then runs `/worldforge revise status` to say so. Go to REVISION CLOSE.
 
-- Revision Log entry status: `APPLIED`
-- Append `## ✅ REVISION COMPLETE` to the Revision Log entry
-- Revision is closed; another `/worldforge revise` may now run
+---
+
+## REVISION CLOSE (orchestrator)
+
+**Invoke:** No agent. The orchestrator does this itself, after R5 returns `R5_COMPLETE`, or after the user confirms the R5.5 recommendations are applied.
+**Input:** The Revision Log entry for R[N] in `Drafts/Master_Design.md`
+**Output:** The entry closed in `Drafts/Master_Design.md`; optionally, a dispatch of the post-mortem close operation
+
+1. **Close the entry.** Set the Revision Log entry's status to `APPLIED` and append `## ✅ REVISION COMPLETE` to it. This is the orchestrator's one write to the Revision Log; it already edits `Drafts/Master_Design.md` for the ledger. The revision is closed, and another `/worldforge revise` may now run.
+2. **Offer to close the post-mortem complaint.** If the entry's `**Source post-mortem:**` names a report (not `none`), ask the user once: *"R[N] came from `[report]`, [C#]. Mark [C#] concluded in the report? (`/worldforge postmortem --close`)"*. On yes, dispatch `WorldForge-PostMortem` with `--close [report] [C#]`. It confirms the table with the user and edits only the report's `## Status` block (Post-Mortem Analyst Section 9). On no, leave the report alone; the user can run the close operation later. Do not offer it for a `CANCELLED` or `FAILED` revision.
 
 ---
 
@@ -285,7 +294,8 @@ Same semantics as the full pipeline's Phase 5.5. User opens each named file, app
 | **R1 Cascade Expansion** | mini-Refiner finds cascade exceeds scope type | User confirms widening, narrows the revision, or cancels |
 | **R3 Stall** | Revision Log `Rounds:` R3 > 3 without improvement | Review flagged files and advise |
 | **R3.5/R3.6/R3.7 Critical / Stall** | Any auditor flags Critical, or its Revision Log `Rounds:` counter > 3 | Architect-mini revises, re-runs through Editor-mini and the auditor; on Stall, escalate to user |
-| **R5 Audit Recommendations** | Audit report Sections 7/8 contain corrections | User applies manually, then `/worldforge revise status` to mark APPLIED |
+| **R5 Audit Recommendations** | Audit report Sections 7/8 contain corrections | User applies manually, then `/worldforge revise status`; the orchestrator runs REVISION CLOSE |
+| **Revision Close: post-mortem** | The completed entry's `**Source post-mortem:**` names a report | User chooses whether to mark the complaint concluded (`/worldforge postmortem --close`) |
 
 ---
 
@@ -319,6 +329,7 @@ The `Drafts/Revision_R[N]_Report.md` is the single source of truth for what happ
 | `/worldforge revise --target [path]` | Begin from R0 (target mode — skip diagnostic narrowing) |
 | `/worldforge revise --brainstorm` | Begin from R0 in **diagnostic mode** — for when something feels off but you can't name it. Runs the Brainstormer (revision-diagnostic posture, Section 9) to locate the concern — if a standing `Big_Brain_Storm.md` exists (from standalone `brainstorm --improve` sessions), it asks the user whether to fold those parked ideas in and adapts a chosen one into its notes — then the Reviser reads its `Brainstorm_Notes.md` and classifies as normal |
 | `/worldforge revise --postmortem <report>` | Begin from R0 seeded by a post-mortem report — the Reviser captures its primary concern (or a user-picked candidate) as intent, with the flagged log messages as evidence |
-| `/worldforge revise status` | Show all Revision Log entries, their statuses, any pending |
+| `/worldforge revise status` | Show all Revision Log entries, their statuses, any pending. After R5.5 manual apply, it is how the user says the recommendations are applied, and the orchestrator runs REVISION CLOSE |
+| `/worldforge postmortem --close <report> [C#…]` | Mark complaints in a post-mortem report as concluded (`revised R[N]` / `resolved` / `set aside`) by editing its `## Status` block. Offered at REVISION CLOSE; also runnable any time (Post-Mortem Analyst Section 9) |
 | `/worldforge revise resume R[N]` | Resume a pending revision from its last completed phase |
 | `/worldforge revise cancel R[N]` | Cancel a pending revision (rolls back any draft edits, marks CANCELLED) |

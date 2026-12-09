@@ -101,6 +101,7 @@ Each phase is run by a specialized agent. Some phases are conditional, some loop
 | `/worldforge audition --save` | Same as above, but also writes the result to `Drafts/Audition_[Char]_[slug].md` as a durable record |
 | `/worldforge postmortem <log>` | Post-launch, read-only: read a SillyTavern roleplay log in 50-message chunks against your complaints, flag the messages that show each fault, and trace each one to its cause (spec, delivery, engine, your own messages, or a one-off) — pushes back when the log doesn't support a complaint (see Section 10.7) |
 | `/worldforge revise --postmortem <report>` | Start a revision from a post-mortem report's primary concern, with the flagged messages as evidence |
+| `/worldforge postmortem --close <report>` | Mark complaints in a post-mortem report as done (revised, resolved, or set aside). Offered automatically when a revision from that report completes (see Section 10.7) |
 | `/worldforge convert <source> <target>` | Post-launch: reframe a shipped world into a new build — different protagonist, World Mode, Style Contract, or Core Concept (see Section 8) |
 | `/worldforge convert <source> <target> --rebaseline` | Post-launch: consolidate a revised world into a clean rebuild — same protagonist, revisions carried, markers dropped (see Section 8) |
 | `/worldforge convert <source> <target> --rebaseline --then-interview` | Same, then go directly into the Interviewer to make major changes against the clean seed before the rebuild (see Section 8) |
@@ -832,6 +833,14 @@ Limit the scan to a range you already suspect, or use smaller chunks for a small
 **Then:**
 - `/worldforge revise --postmortem Drafts/PostMortem_[date]_[slug]_Report.md` turns the report's primary concern into a revision, with the flagged messages as evidence.
 - `/worldforge revise --brainstorm` when you want to talk it through first. The Brainstormer offers to read the report, can pull up the flagged messages from your log while you discuss a complaint, and helps you put into words what's wrong and what you want instead. It works each complaint by its verdict: it expands on confirmed rule problems, picks up what the post-mortem couldn't pin down without re-suggesting causes it ruled out, won't turn a lorebook-that-never-fired into a content change, and won't overturn a USER-DRIVEN or ISOLATED verdict (it suggests re-running the post-mortem if you have new evidence).
+
+**When a complaint is dealt with:** the report opens with a Status table, one row per complaint, marked `open` until it's done. When a revision that came from the report finishes, World Forge asks whether to mark that complaint concluded. You can also do it yourself, for example after changing a SillyTavern setting or deciding to drop a complaint:
+
+```
+/worldforge postmortem --close Drafts/PostMortem_[date]_[slug]_Report.md C2
+```
+
+It only edits the Status table. Once no complaint is open, the report reads CONCLUDED and `revise --brainstorm` stops offering it. If a fault comes back later, run a new post-mortem on the new log.
 
 **Why:** a content revision aimed at a lorebook that never fired changes nothing, and each failed revision leaves the world a little worse. The post-mortem makes sure the fix lands on the layer that broke.
 

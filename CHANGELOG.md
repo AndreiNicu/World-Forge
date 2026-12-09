@@ -13,6 +13,49 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-08 — Close post-mortem complaints when they're dealt with
+
+A post-mortem report stayed live forever: once its complaint had been revised,
+`revise --brainstorm` kept offering it as the newest report, and nothing
+recorded which complaints were finished. One report usually feeds several
+revisions (one concern per run), so closure is tracked per complaint, in place,
+rather than by moving the file. While wiring this up, the revise spec turned out
+never to say who marks a revision `APPLIED` when R5 comes back clean (only the
+manual-apply path did); the orchestrator now owns that step.
+
+### Added
+- `agent_roles/PostMortem/00_The_PostMortem_Analyst.md` — the report opens
+  with a `## Status` block: one row per complaint, pinned dispositions `open` /
+  `revised R[N]` / `resolved` / `set aside` / `no action`, and an `OPEN` /
+  `CONCLUDED` heading. New Section 9, the close operation
+  (`/worldforge postmortem --close <report> [C#…]`): reads only the report and
+  the Revision Log, proposes dispositions (`revised R[N]` only against an
+  `APPLIED` entry naming the report and complaint), confirms with the user, and
+  edits only the Status block. Legacy reports get a block inserted. A fault
+  that returns gets a new post-mortem, not a reopened row. Foundational Rule 1,
+  Context Manifest, invocation, handoff, and sign-off updated.
+- `workflows/world-forge-revise.md` — REVISION CLOSE step, run by the
+  orchestrator after a clean R5 or after R5.5: marks the entry `APPLIED`,
+  appends `✅ REVISION COMPLETE`, and offers `--close` when the entry names a
+  source post-mortem. Pause-gate and trigger rows added.
+
+### Changed
+- `agent_roles/revise/00_The_Reviser.md` — new `**Source post-mortem:**`
+  field in the Revision Log entry, filled on `--postmortem` runs and on
+  `--brainstorm` runs whose notes cite a post-mortem origin; declines a
+  complaint the report's Status block no longer marks `open`. Sign-off updated.
+- `agent_roles/Brainstormer/00_The_Brainstormer.md` — step 1b offers the
+  newest OPEN report (CONCLUDED reports only on request) and treats closed rows
+  as finished; sign-off updated.
+- `workflows/world-forge.md`, `workflows/world-forge-postlaunch.md`,
+  `AGENTS.md`, `tutorial.md` (command table, §10.7),
+  `wiki/Kilo-Code-Setup.md` §5.5, `CLAUDE.md` (cross-file row) — describe the
+  Status block and `--close`. No Kilo permission change: the Post-Mortem seat
+  already writes its reports, and the orchestrator already edits
+  `Drafts/Master_Design.md`.
+
+---
+
 ## 2026-12-08 — `revise --brainstorm` can talk a post-mortem through (#104)
 
 The first version of the Brainstormer's post-mortem pickup only offered a
