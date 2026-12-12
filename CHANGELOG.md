@@ -13,6 +13,45 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-12 — Helper scripts get a home (`_wf_scratch/`) and a stated command form (#106)
+
+The revise Compiler-mini went in circles trying to use Python (Kilo log, R9 on
+The_Suburbs). Its `python --version; python -c ...` check prompted for approval,
+which was granted 12 minutes later. Its helper script could not be written to
+`%TEMP%` (denied: the map allows only `Export/` and its reports). A PowerShell
+here-string piped into `python -` was denied, because only the catch-all `*`
+matches it. It then concluded "bash is denied" and skipped
+`tools/validate_export.py`, which runs without a prompt. The maps were right;
+the specs said "use a Python script" without saying where the script goes or
+which command forms the map accepts. On an earlier run the full Compiler had
+put `_build_export.py` in `Export/`, where it would ship with the world.
+
+### Added
+- `_wf_scratch/` — a disposable project folder for helper scripts. The
+  Compiler, Compiler-mini, Prompt Engineer, and Prompt-Engineer-mini seats may
+  write `*_wf_scratch/*` in `.kilo/kilo.jsonc` and all three
+  `Kilo_Variants/*.jsonc` (maps still identical). Script runs stay `ask`: an
+  auto-approved script could write anywhere and bypass the edit maps.
+- `agent_roles/04_The_Compiler.md` — **RUNNING SCRIPTS** block after the
+  encoding guard: prefer the file tools; scripts only in `_wf_scratch/`, never
+  `Export/` or a temp folder; run as exactly `python _wf_scratch/<name>.py`, one
+  command per call; PowerShell variables, here-strings, pipes, and cmdlets are
+  denied; an approval prompt is not a denial; `validate_export.py` runs without
+  a prompt and is never skipped; a denied command means the wrong form, not an
+  unavailable shell.
+- The same rule in compact form: `agent_roles/revise/04_The_Compiler_mini.md`
+  rule 8a (prefer the edit tool for surgical changes),
+  `agent_roles/05_The_Prompt_Engineer.md` (after the foundational rules),
+  `agent_roles/revise/05_The_Prompt_Engineer_mini.md` rule 8.
+
+### Changed
+- `workflows/world-forge.md` — project tree lists `_wf_scratch/`.
+- `wiki/Kilo-Code-Setup.md` §5.5 — write-authority rows and the fallback
+  footnote name the folder and the accepted command form.
+- `.gitignore` — ignores `_wf_scratch/`.
+
+---
+
 ## 2026-12-08 — Close post-mortem complaints when they're dealt with (#105)
 
 A post-mortem report stayed live forever: once its complaint had been revised,
