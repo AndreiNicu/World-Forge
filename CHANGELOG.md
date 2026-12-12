@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-12 — Helper scripts get a home (`_wf_scratch/`) and a stated command form
+## 2026-12-12 — Helper scripts get a home (`_wf_scratch/`) and a stated command form (#106)
 
 The revise Compiler-mini went in circles trying to use Python (Kilo log, R9 on
 The_Suburbs). Its `python --version; python -c ...` check prompted for approval,
