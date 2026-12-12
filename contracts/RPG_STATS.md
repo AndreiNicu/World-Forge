@@ -1,6 +1,6 @@
 # RPG Stats Contract — `[[RPG_STATS]]`
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-05
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-12
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RPG_STATS.md`.
@@ -155,6 +155,7 @@ the worked example in §8):
     "exertion": { "resource": "stamina",                      // what running costs (RESOLUTION §3.7d)
                   "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
     "rest": { "minHours": 1, "hpPerHour": 2 },                // what a quiet wait gives back (RESOLUTION §3.7g)
+    "travel": { "table": "roads", "perHour": 0.06, "defaultHours": 1 },  // what a journey meets (§3.15)
     "statuses": [                                             // the world's conditions (§3.14)
       { "key": "bleeding", "label": "Bleeding", "note": "Blood soaking through; leaves a trail.",
         "imposes": { "hpLoss": { "perExchange": 2, "perHour": 5 }, "trail": true },
@@ -208,9 +209,17 @@ the worked example in §8):
       "funds": { "base": 120, "spread": 80 },
       "stockTable": [ { "item": "field_dressing", "chance": 0.6, "qty": { "base": 2, "spread": 1 } } ] }
   ],
-  "scavenge": [                        // what kinds of place hold, rolled on search (§3.12)
+  "encounterTables": [                 // what can be met, shared by places and travel (§3.15)
+    { "id": "urban_dead", "groups": [
+      { "weight": 5, "spawn": [ { "entry": "shambler", "count": { "base": 2, "spread": 1 } } ] },
+      { "weight": 1, "spawn": [ { "entry": "shambler", "count": 1 } ], "on": ["arrival"],
+        "awareness": "unaware", "note": "Slumped in a corner, not moving yet." },
+      { "weight": 1, "vendor": "squatter_trader", "on": ["arrival"] } ] }
+  ],
+  "scavenge": [                        // kinds of place: what they hold, their terrain, their danger (§3.12)
     { "id": "pharmacy", "name": "Pharmacy", "aliases": ["chemist", "drugstore"], "depletes": true,
-      "loot": [ { "item": "field_dressing", "chance": 0.5, "qty": { "base": 2, "spread": 1 } } ] }
+      "loot": [ { "item": "field_dressing", "chance": 0.5, "qty": { "base": 2, "spread": 1 } } ],
+      "encounters": { "table": "urban_dead", "arrival": 0.4, "perHour": 0.06, "noise": 0.35 } }
   ]
 }
 ```
@@ -225,7 +234,8 @@ the worked example in §8):
 | `sheets` | array | yes | Starting sheets for persistent individuals (§3.4). Must contain exactly one `persona` sheet. |
 | `bestiary` | array | no | Enemy types, instanced per encounter (§3.5). |
 | `vendors` | array | no | Places and people that buy and sell: fixed settlement vendors and wandering vendor types (§3.10). Requires `system.currency`. |
-| `scavenge` | array | no | Scavenge tables: what kinds of place hold, rolled when searched (§3.12). |
+| `scavenge` | array | no | Scavenge tables: kinds of place, with what they hold (rolled when searched), their terrain, and their encounter chances (§3.12, §3.15). |
+| `encounterTables` | array | no | What can be met: groups of bestiary entries, or a wandering vendor, shared by places and travel (§3.15). |
 
 ### 3.2 `system` — the world's rules
 
@@ -370,6 +380,12 @@ member's stamina (the `exertion` resource) goes back to full, and each regains
 restores stamina and no HP, and only items heal. The rate is small on purpose: rest is for
 stamina and for the slow mending between fights, and medicine is what heals
 fast.
+
+**`travel`** — optional. What a journey can meet (`RESOLUTION.md` §2.5):
+`{ "table": encounterTableId, "perHour": 0–1, "defaultHours"?: number }`. The
+journey roll reads `perHour` over the duration the player states, or over
+`defaultHours` (default `1`) when they state none; distance isn't tracked in
+v0. How the roll resolves is §3.15. Absent ⇒ journeys are quiet.
 
 **`statuses`** — optional. The world's conditions: bleeding, a broken leg, an
 infection. Each one is built from a fixed set of effects the consumer knows how
@@ -763,8 +779,8 @@ Fixed-vendor **stock doesn't refresh** in v0. What the party buys out stays
 bought out; restocking is deferred (§7).
 
 **Wandering spawns.** A wandering instance appears only from a fork roll: a
-`vendor` line in a scavenge table (§3.12), or the consumer's encounter logic (the
-same trigger that spawns bestiary encounters, a consumer design question). Its
+`vendor` line in a scavenge table (§3.12), or a `vendor` group picked by an
+encounter roll (§3.15). Its
 funds and `stockTable` roll once at spawn, and its `stock` lines are added as
 they are. The model narrating a stranger with things to sell creates no vendor.
 That is scenery, with no mechanics (`OUTCOME_AUTHORITY.md` §3.2). The instance is
@@ -836,19 +852,21 @@ item is; the copy says *which one*.
 A scavenge table is a loot table attached to a **kind of place** rather than to
 an enemy: a pharmacy, a police cruiser, a gas station, a gutted apartment. It is
 the authored answer to "what's in here," so neither the player nor the model has
-to invent one.
+to invent one. It is also where a kind of place keeps its terrain and how
+dangerous it is (`encounters`, §3.15).
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | snake_case, unique among scavenge tables. |
 | `name` | string | yes | Display name of the kind of place. |
 | `aliases` | string[] | no | Other names the consumer matches against (`"chemist"`, `"drugstore"`). |
-| `loot` | array | yes | Loot lines as in §3.5 (`item`, `chance`, `qty`, `loaded`, `durability`, ranges allowed), plus **vendor lines**: `{ "vendor": vendorId, "chance": 0–1 }`, naming a `wandering` vendor the search can turn up. |
+| `loot` | array | no | Loot lines as in §3.5 (`item`, `chance`, `qty`, `loaded`, `durability`, ranges allowed), plus **vendor lines**: `{ "vendor": vendorId, "chance": 0–1 }`, naming a `wandering` vendor the search can turn up. Absent ⇒ nothing to search: a kind of place that carries only terrain or encounters (a road, a rooftop), for which no search action is offered. |
 | `depletes` | bool | no | Default `true`: a place searched once stays searched (below). |
 | `check` | check object | no | As in `system.refill` (§3.2): `full` rolls the table as authored, `half` halves every line's `chance`, `none` finds nothing and still spends the time. Absent ⇒ no check; the table rolls as authored. |
 | `fallback` | bool | no | At most one table. Backs the "Other" entry of the search action's manual choice (below). |
 | `note` | string | no | One line, observable register (already picked over; the back room is locked). |
 | `terrain` | object | no | What the place is like to fight in or run from (below). |
+| `encounters` | object | no | How dangerous the place is: its encounter table and the chances of the arrival, time, and noise rolls (§3.15). Absent ⇒ no encounters here, unless inherited (§3.15). |
 
 **`terrain`** — `{ "exits"?: [ { "label": string, "door"?: bool, "climb"?: bool } ], "chokepoint"?: "narrow" | "tight", "cover"?: bool }`.
 `exits` lists the ways out (default: two, unnamed); `door: true` marks one that
@@ -1008,6 +1026,112 @@ A bestiary entry lists in `immune` what it never takes.
 in-world hours: the Scene Tracker's time, and the durations of `wait`s and
 journeys. Without one, they don't run, and a status holds until it is treated.
 
+### 3.15 Encounters — what's there, and what comes
+
+Encounter data is the authored answer to two questions the engine asks
+(`RESOLUTION.md` §2.5): is anything here when the party arrives, and does
+anything come while it stays, makes noise, or travels. Without it the model
+decides what's behind every door, which makes it the encounter table
+(`OUTCOME_AUTHORITY.md` §2.2). Decided 2026-12-12.
+
+It comes in two halves. **What** comes is an encounter table, written once and
+shared, because most places in a world draw from the same mix. **How often** is
+set on each kind of place, because danger is what differs.
+
+**`encounterTables[]`** — top-level:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | snake_case, unique among encounter tables. |
+| `groups` | array | yes | What can come. A hit picks one group (below). |
+
+**A group** is one encounter: what arrives together.
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `weight` | number | no | Relative odds of this group being picked. Default `1`. |
+| `spawn` | array | one of `spawn` / `vendor` | `{ "entry": bestiaryId, "count"?: int \| range }`. `count` defaults to `1`, rolls per §3.6, and is at least 1. Several entries make a mixed group (an operator pair with their commander). |
+| `vendor` | string | one of `spawn` / `vendor` | A `wandering` vendor: the group is a trader rather than a fight, spawned as in §3.10.2. |
+| `band` | string | no | Starting range band: `engaged`, `near`, or `far` (`RESOLUTION.md` §3.3). Default `near`. |
+| `awareness` | string | no | Applies to arrival rolls. `"stealth"` (default): `RESOLUTION.md` §3.3a's rule, unaware if the party arrived quiet and passed its stealth check, otherwise alerted. `"unaware"`: always (asleep, feeding, busy with something). `"alerted"`: always (sentries, a watched door). |
+| `ambush` | bool | no | Default `false`. When the group starts alerted, it ambushes: an enemy step in the arriving exchange, and the `surprised` stress trigger (`RESOLUTION.md` §3.3a). A quiet party that slips past a `"stealth"` group's notice is never ambushed by it. |
+| `on` | string[] | no | Which rolls may pick it: `arrival`, `time`, `noise`, `journey`. Default: all four. The Shambler asleep in a stairwell is `["arrival"]`; a roaming pack is `["time", "noise", "journey"]`. |
+| `note` | string | no | One line, observable register, injected with the spawn (feeding on something in the corner; two of them, one watching the doorway). |
+
+**A place's `encounters`** — on a scavenge table (§3.12):
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | string | yes | The encounter table this kind of place draws from. |
+| `arrival` | 0–1 | no | Chance something is here when the party enters. Default `0`. |
+| `perHour` | 0–1 | no | Chance per hour that something finds the party while it stays (a `wait`). Default `0`. |
+| `noise` | 0–1 | no | Chance a noise draws something: gunfire, a check's partial, or a presence the player perceives (`RESOLUTION.md` §2.4a, §3.3a, §4.3). Default `0`. |
+| `rearmHours` | number | no | Hours before re-entering rolls arrival again (below). Default `24`; `0` rolls on every entry. |
+
+Journeys read `system.travel` (§3.2) the same way, with `perHour` over the
+journey's hours.
+
+**How a roll resolves.** Two steps, both made by the fork and pinned to the user
+turn that triggered them, so swipes replay them (`OUTCOME_AUTHORITY.md` §4.2):
+
+1. **Whether.** The chance for the roll: `arrival` on entering; `noise` for a
+   noise; for a span of `h` hours (a wait, or a journey), `1 − (1 − perHour)^h`.
+   One roll per trigger. On a miss nothing comes, and for an arrival the fork
+   says so: the place is empty, and the model is told it is.
+2. **What.** Among the table's groups whose `on` includes this roll, one is
+   picked by `weight`. Its instances spawn (§4.3) at its `band` with its
+   awareness, or its vendor's instance spawns (§3.10.2).
+
+- **Interrupted spans.** A hit during a wait or a journey lands at a random
+  hour inside it. The wait is cut short there, so only the hours before it
+  count toward rest and clocks, and it is not a rest (`RESOLUTION.md` §3.7g).
+  A journey's encounter happens on the road, partway.
+- **What finds the party arrives alerted.** A group picked by a time, noise,
+  or journey roll starts alerted whatever its `awareness`; `ambush` still
+  applies. `awareness` matters only on arrival.
+- **During a fight.** A noise roll that hits mid-encounter (the rest of the
+  street heard the shots) adds its group to the running encounter at its
+  `band` (`RESOLUTION.md` §3.3a).
+- **Skipped groups.** A group naming a `unique` entry whose defeat is in
+  campaign state (§4.4) can't be picked. If no group is left, the hit is a
+  miss. A `unique` instance that fled is still alive and can be picked again,
+  with its HP and statuses (§3.5).
+
+**Which place's data.** The kind of place is found by the same matching as the
+search offer (§3.12), in this order:
+
+1. a scavenge table matched to the current location;
+2. otherwise, the encounter data of the place the party entered it from:
+   "upstairs" in a house rolls with the house's chances and table. It keeps
+   its own record for re-entry, keyed to its own location. Terrain isn't
+   inherited: an unmatched place keeps the default terrain (§3.12);
+3. otherwise, the `fallback` table's `encounters`, if it has any;
+4. otherwise, nothing: the location commits with no roll
+   (`RESOLUTION.md` §2.12).
+
+Without a location signal there is no arrival roll (`RESOLUTION.md` §2.12), and
+time and noise rolls use the `fallback` table's data, if any.
+
+**Re-entry.** Going back into a place the party has been in:
+
+1. **What was left there is still there.** Enemies the party got away from or
+   left alive at a place, including pursuers that lost the party
+   (`RESOLUTION.md` §3.7b), are recorded in campaign state at that place.
+   Entering it meets them instead of rolling, at `near`, with awareness by the
+   `"stealth"` rule.
+2. **Nothing rolls inside `rearmHours`.** Otherwise, within the place's
+   `rearmHours` of its last arrival roll, the place is as the party left it.
+   The record is keyed like depletion: the table plus the location (§3.12).
+3. **Then the world moves on.** Once `rearmHours` have passed since the party
+   left, recorded enemies there are discarded and the next entry rolls fresh.
+   A `unique` instance is never discarded this way.
+
+The time roll still runs while the party stays, so a cleared place is never
+permanently safe. Hours count the way status clocks do, through waits,
+journeys, and the Scene Tracker's time (`RESOLUTION.md` §3.7g). Without a
+clock `rearmHours` never runs out: a visited place doesn't roll arrival again,
+and whatever was left there waits.
+
 ---
 
 ## 4. Consumer lifecycle — designed, not implemented
@@ -1123,7 +1247,8 @@ rounds" are exactly the facts the model must not drift from. Money is shown with
 the currency `symbol`. With `system.carry`: each party member's load against
 their limit and the encumbrance tier in force, with its `note`. While the party
 is trading: the vendor's funds and stock with current values. After a search:
-what it turned up. With `system.exertion`: each party member's stamina beside
+what it turned up. After an arrival roll: what is here, with the group's
+`note`, or that nothing is (§3.15). With `system.exertion`: each party member's stamina beside
 HP. Each status a party member has, one line each with its `note` and what it
 stops (`Maya — broken arm: hand strapped to her chest; can't carry anyone`). Each companion's standing order, one line each (`Maya — order: covering
 the door`). The current place's exits (§3.12). During combat it adds the
@@ -1207,6 +1332,17 @@ Absence never errors, matching every other seam:
   warning. An unknown `kind` loads as `"fixed"`; an unknown `fundsRefresh` as
   `"visit"`.
 - More than one `fallback` scavenge table ⇒ the first wins; warning.
+- An `encounters.table` or `system.travel.table` that names no encounter table
+  ⇒ no encounters there; warning. A `spawn` entry naming no bestiary entry, or
+  a group `vendor` naming no `wandering` vendor, is dropped; a group left with
+  nothing is dropped. A table with no groups turns every hit into a miss.
+- An unknown `on` value is ignored, and a group with none left uses the
+  default (all four). An unknown `band` is `near`; an unknown `awareness` is
+  `"stealth"`. A chance outside `0–1` is clamped; a negative `rearmHours` is
+  `0`.
+- No `encounters` on a place and nothing to inherit ⇒ no arrival, time, or
+  noise rolls there. No `system.travel` ⇒ journeys are quiet
+  (`RESOLUTION.md` §2.12).
 - `system.carry` declared but a party sheet has no `carry.max` ⇒ that sheet has no
   limit; warning. A starting load above the limit seeds anyway, with a warning;
   nothing more can be picked up until it's under.
@@ -1248,13 +1384,14 @@ Absence never errors, matching every other seam:
 
 1. **World Seed** — a new §2i *RPG System* (resources, proficiencies, slots,
    item catalog with weapons, ammunition, and weights, bestiary, currency,
-   settlement vendors and wandering vendor types, scavenge tables, carry tiers),
+   settlement vendors and wandering vendor types, scavenge tables with their
+   terrain and encounter chances, encounter tables, travel, carry tiers),
    plus a *Starting Build* field in §3 (protagonist) and in §4 (each statted NPC),
    including carry limit.
 2. **Interviewer** — elicits the stat system for the world's genre (proposing
    the main / secondary / ranged slot default, §3.2, and asking what the world
-   uses as money, which settlements trade, and what kinds of place are worth
-   searching), then
+   uses as money, which settlements trade, what kinds of place are worth
+   searching, and how dangerous each is), then
    **derives** a proposed starting build from the protagonist description and
    presents it with its reasoning, for the player to confirm or adjust. The coma
    and ex-SAS case is the model example: a weakened `current` with the reason
@@ -1360,6 +1497,16 @@ Absence never errors, matching every other seam:
       explained in `buildNote` when unusual.
 - [ ] Every `terrain` exit has a `label`; `chokepoint` is `narrow` or `tight`.
       A place described as having one way out authors one exit.
+- [ ] Every `encounters.table` and `system.travel.table` names an encounter
+      table. Every group has exactly one of `spawn` or `vendor`; every `spawn`
+      entry is a bestiary id with `count` ≥ 1, and every `vendor` a `wandering`
+      vendor. `band`, `awareness`, and `on` use only their listed values; every
+      chance is in `0–1` and `rearmHours` ≥ 0.
+- [ ] Danger agrees with the place's `note` and the World Seed: a place
+      described as overrun has a high `arrival`, a safe house's chances are
+      near `0`. An `unaware` group's `note` says why it hasn't noticed. A
+      `unique` boss appears only in a table drawn by the places the story puts
+      them, never in a shared table every street uses.
 - [ ] `pursues`, `fearless`, and `feeds` agree with the `note`: an enemy that
       runs people down pursues, the mindless dead are fearless.
 - [ ] Every bestiary entry that names a cast member carries `npc`. A bestiary
@@ -1384,8 +1531,8 @@ mechanics among them (combat, refill time, encumbrance effects, repair checks,
 restocking) are specified in [`RESOLUTION.md`](./RESOLUTION.md), written from
 the fork side. Any new authored data they need is added here.
 
-- **Combat resolution** — the encounter data that sets awareness and ambush,
-  fights between enemy groups, and play-testing the calibration.
+- **Combat resolution** — fights between enemy groups, and play-testing the
+  calibration. The encounter data that sets awareness and ambush is §3.15.
   The structure is drafted in `RESOLUTION.md` §3 (exchange, budget, enemy
   side, escape, death) and §4 (the core roll), with its data in §3.2, §3.3,
   §3.5, §3.7, and §3.12 here.
@@ -1414,6 +1561,11 @@ the fork side. Any new authored data they need is added here.
 - **Economy depth** — fixed-vendor restocking (the reserved `stockTable`),
   haggling and reputation pricing, more than one currency, exchange rates.
 - **Scavenge respawn** — depleted places refilling over time.
+- **Encounter depth** — danger that changes with the time of day, kinds of
+  route and modes of travel (a road versus open country, on foot versus by
+  car), non-hostile encounters other than vendors (a survivor, fresh signs
+  that something passed through), gunfire drawing more than a quiet noise, and
+  pursuers that go looking for the party (§3.15).
 - **Dice-notation ranges** (`3d10+25`) alongside `base ± spread`, reusing the
   oracle's roll grammar.
 - **Weighted or exclusive loot tables** beyond independent `chance` lines.
@@ -1551,6 +1703,7 @@ when half of them are down, and they can be talked down; the dead can't.
     "stealth": { "check": "stealth" },
     "exertion": { "resource": "stamina", "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
     "rest": { "minHours": 1, "hpPerHour": 2 },
+    "travel": { "table": "roads", "perHour": 0.06, "defaultHours": 1 },
     "statuses": [
       { "key": "bleeding", "label": "Bleeding", "note": "Blood soaking through the clothes; drips where they walk.",
         "imposes": { "hpLoss": { "perExchange": 2, "perHour": 5 }, "trail": true },
@@ -1802,6 +1955,24 @@ when half of them are down, and they can be talked down; the dead can't.
       "buys": ["consumable.*", "ammo.*"],
       "note": "Talks through a door chain. Wants medicine more than money." }
   ],
+  "encounterTables": [
+    { "id": "urban_dead", "groups": [
+      { "weight": 6, "spawn": [ { "entry": "shambler", "count": { "base": 2, "spread": 1 } } ] },
+      { "weight": 2, "spawn": [ { "entry": "shambler", "count": 1 } ], "on": ["arrival"],
+        "awareness": "unaware", "note": "Slumped against the wall, not moving until it smells someone." },
+      { "weight": 3, "spawn": [ { "entry": "runner", "count": { "base": 2, "spread": 1 } } ],
+        "on": ["time", "noise"] },
+      { "weight": 1, "spawn": [ { "entry": "bloated", "count": 1 } ] },
+      { "weight": 1, "spawn": [ { "entry": "rogue_operator", "count": 2 } ], "band": "far",
+        "awareness": "alerted", "ambush": true, "on": ["arrival"],
+        "note": "Two of them, one already watching the doorway." } ] },
+    { "id": "roads", "groups": [
+      { "weight": 3, "spawn": [ { "entry": "shambler", "count": { "base": 4, "spread": 2 } } ], "band": "far",
+        "note": "Drifting across the road in a loose line." },
+      { "weight": 3, "spawn": [ { "entry": "runner", "count": { "base": 2, "spread": 1 } } ] },
+      { "weight": 1, "spawn": [ { "entry": "rogue_operator", "count": 2 } ], "band": "far", "ambush": true,
+        "note": "A car slewed across the road, two men behind it." } ] }
+  ],
   "scavenge": [
     { "id": "pharmacy", "name": "Pharmacy", "aliases": ["chemist", "drugstore", "clinic"],
       "loot": [ { "item": "field_dressing", "chance": 0.6, "qty": { "base": 2, "spread": 2 } },
@@ -1810,13 +1981,15 @@ when half of them are down, and they can be talked down; the dead can't.
                 { "item": "antiviral", "chance": 0.03 },
                 { "item": "dollar", "chance": 0.4, "qty": { "base": 30, "spread": 25 } } ],
       "terrain": { "exits": [ { "label": "shopfront", "door": true }, { "label": "back door to the alley", "door": true } ] },
-      "note": "Usually hit early. Look behind the counter and in the back room." },
+      "note": "Usually hit early. Look behind the counter and in the back room.",
+      "encounters": { "table": "urban_dead", "arrival": 0.4, "perHour": 0.06, "noise": 0.35 } },
     { "id": "police_cruiser", "name": "Police cruiser", "aliases": ["cop car", "patrol car"],
       "loot": [ { "item": "glock_17", "chance": 0.3 },
                 { "item": "glock_mag_17", "chance": 0.5, "qty": { "base": 1, "spread": 1 },
                   "loaded": { "base": 8, "spread": 8 } },
                 { "item": "round_9mm", "chance": 0.4, "qty": { "base": 12, "spread": 8 } },
-                { "item": "stab_vest", "chance": 0.1, "durability": { "base": 40, "spread": 25 } } ] },
+                { "item": "stab_vest", "chance": 0.1, "durability": { "base": 40, "spread": 25 } } ],
+      "encounters": { "table": "urban_dead", "arrival": 0.2, "perHour": 0.06, "noise": 0.4, "rearmHours": 6 } },
     { "id": "apartment_block", "name": "Apartment block", "aliases": ["flats", "apartments", "tenement"],
       "loot": [ { "item": "dollar", "chance": 0.5, "qty": { "base": 20, "spread": 15 } },
                 { "item": "field_dressing", "chance": 0.2 },
@@ -1824,14 +1997,17 @@ when half of them are down, and they can be talked down; the dead can't.
                 { "item": "fire_axe", "chance": 0.05, "durability": { "base": 80, "spread": 30 } },
                 { "vendor": "squatter_trader", "chance": 0.08 } ],
       "terrain": { "exits": [ { "label": "main stairwell" }, { "label": "fire escape", "climb": true } ], "chokepoint": "tight" },
-      "note": "Most doors are open. The ones that aren't, someone is behind." },
+      "note": "Most doors are open. The ones that aren't, someone is behind.",
+      "encounters": { "table": "urban_dead", "arrival": 0.35, "perHour": 0.05, "noise": 0.4 } },
     { "id": "basement", "name": "Basement", "aliases": ["cellar", "boiler room"],
       "loot": [ { "item": "round_9mm", "chance": 0.1, "qty": { "base": 6, "spread": 4 } },
                 { "item": "fire_axe", "chance": 0.05, "durability": { "base": 70, "spread": 30 } } ],
       "terrain": { "exits": [ { "label": "stairs up", "door": true } ], "chokepoint": "narrow" },
-      "note": "One way in, one way out. Dark." },
+      "note": "One way in, one way out. Dark.",
+      "encounters": { "table": "urban_dead", "arrival": 0.3, "perHour": 0.02, "noise": 0.2, "rearmHours": 72 } },
     { "id": "anywhere_else", "name": "Anywhere else", "fallback": true, "depletes": false,
-      "loot": [ { "item": "dollar", "chance": 0.15, "qty": { "base": 5, "spread": 4 } } ] }
+      "loot": [ { "item": "dollar", "chance": 0.15, "qty": { "base": 5, "spread": 4 } } ],
+      "encounters": { "table": "urban_dead", "arrival": 0.25, "perHour": 0.05, "noise": 0.35 } }
   ]
 }
 ```
@@ -1846,7 +2022,7 @@ when half of them are down, and they can be talked down; the dead can't.
 | Director-card tag, alias coverage, `</style_contract>`, `[[WORLD_CALENDAR]]` | `WORLD_FORGE_SYNC.md` |
 | `[[DICE_TABLES]]` carrier, roll-table payload, dice-oracle injection | `DICE_ORACLE.md` |
 | `[[BODY_CYCLES]]` carrier, cycle seed payload | `BODY_CYCLES.md` |
-| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors | this document |
+| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, and encounters | this document |
 | Item `type` / `nature` vocabulary, possession and legality checks on weapons and money | `OUTCOME_AUTHORITY.md` (Draft) |
 | Dice, math, modifiers, time, combat, attempt parsing — how the engine uses this payload | `RESOLUTION.md` (§2–§4 Draft, rest Placeholder; fork-owned) |
 | Who decides outcomes; what `{{user}}`'s message can change | `OUTCOME_AUTHORITY.md` (Draft) |
@@ -1893,24 +2069,20 @@ not trip `BODY_CYCLES.md` §7.1's generic-carrier trigger (§1.3).
   encounter chance and depletion, or does it share its parent's?
   (`RESOLUTION.md` §2.11 example C rolls arrival for both in one turn.) Terrain
   (§3.12) leans on the same matching: the basement under an apartment block
-  needs its own record to be a dead end.
+  needs its own record to be a dead end. *Partly settled 2026-12-12:* a place
+  that matches no table uses the encounter data of the place it was entered
+  from, with its own re-entry record and default terrain (§3.15).
 - ~~**Matching a search to a table.**~~ Resolved 2026-11-11: a search is an
   explicit HUD action (§3.12). Free prose only suggests the matching action and
   never rolls a table; the manual "Search as…" choice covers places whose names
   match nothing.
-- **Encounter data for arrival, time, and journey rolls.** `RESOLUTION.md` §2.5
-  has the fork roll what's in a place when the party enters it (`move`), what
-  finds them while they stay (`wait`, scaled by duration), and what meets them
-  on the road (the journey roll, scaled by distance, duration, or kind of
-  route). All three need an authored encounter chance, per kind of place and
-  per span of time or route, referencing bestiary entries. Not yet a field here. Likely candidates: encounter lines on
-  the scavenge tables (§3.12), or a separate table keyed the same way. Its own
-  PR. The same data should set each encounter's starting band, awareness, and
-  whether it ambushes (`RESOLUTION.md` §3.3a); until it exists, every enemy
-  starts alerted at `near`.
-- **Re-entry.** Going back into a place already visited: does arrival roll
-  again (the world moved on) or not (it was cleared)? Possibly a per-table
-  setting, like `depletes`.
+- ~~**Encounter data for arrival, time, and journey rolls.**~~ Resolved
+  2026-12-12 (§3.15): shared `encounterTables` of weighted groups, with each
+  group's band, awareness, ambush, and which rolls may pick it; `encounters`
+  chances on each scavenge table; `system.travel` for journeys. What's still
+  missing is listed under encounter depth (§7).
+- ~~**Re-entry.**~~ Resolved 2026-12-12 (§3.15): enemies left at a place wait
+  there; otherwise arrival rolls again only after the place's `rearmHours`.
 - **World-authored stances.** `RESOLUTION.md` §2.7 defines five v0 stance axes
   (`weapon`, `noise`, `cover`, `posture`, `carrying`). Whether `system` may add a world's
   own axes or values (`warded`, `in formation`), and how a stance's modifier

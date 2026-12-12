@@ -13,6 +13,58 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-12 — RPG Stats: encounter data — what's there, and what comes (Draft v0)
+
+The arrival, time, noise, and journey rolls in `contracts/RESOLUTION.md` all
+waited on authored data that didn't exist, so the model still decided what was
+behind every door. This defines it in `contracts/RPG_STATS.md`. **What** comes
+is a shared encounter table of weighted groups; **how often** is set on each
+kind of place. Each group sets its starting band, awareness, and whether it
+ambushes, and which rolls can pick it, so a Shambler asleep in a stairwell
+never walks into the party's camp. A place inside another that matches no kind
+uses the data of the place it was entered from. Re-entering a place meets what
+the party left there, and otherwise rolls again only after the place's
+`rearmHours`. Drafted ahead of both sides; producers must not emit it, and no
+agent spec changes.
+
+### Added
+- `contracts/RPG_STATS.md` §3.15 — encounters: `encounterTables[]` with groups
+  (`weight`, `spawn` or `vendor`, `band`, `awareness`, `ambush`, `on`,
+  `note`); a place's `encounters` (`table`, `arrival`, `perHour`, `noise`,
+  `rearmHours`); the two-step roll (whether, then what); interrupted waits and
+  journeys; what finds the party arrives alerted; noise mid-fight joins the
+  encounter; defeated `unique` groups skipped; which place's data applies
+  (matched, inherited from the place entered from, fallback, none); re-entry.
+- `contracts/RPG_STATS.md` §3.2 — `system.travel` (`table`, `perHour`,
+  `defaultHours`) for the journey roll.
+- `contracts/RPG_STATS.md` §5, §6 — degradation for bad references and values;
+  conformance rules (references resolve, values in range, danger agrees with
+  the place's `note`, a unique boss only where the story puts them).
+- `contracts/RPG_STATS.md` §7 — encounter depth deferred: time of day, route
+  kinds and travel modes, survivors and signs, louder gunfire, pursuers that
+  search.
+- `contracts/RPG_STATS.md` §8 — `urban_dead` and `roads` tables, encounter
+  chances on every example place, and `system.travel`.
+
+### Changed
+- `contracts/RPG_STATS.md` §3.1, §3.12 — `loot` is optional, so a kind of place
+  can carry only terrain or encounters; new `encounters` field. §4.5 — the
+  state block states an arrival roll's result. §9 row.
+- `contracts/RPG_STATS.md` §10 — encounter data and re-entry resolved; places
+  inside places partly settled.
+- `contracts/RESOLUTION.md` §2.3, §2.4a, §2.5, §2.11 (examples C, J, M), §2.13,
+  §3.3, §3.3a, §3.7b, §3.8, §3.9, §4.3 — point at §3.15; the short roll is now
+  named the place's **noise roll**; starting band, awareness, and ambush come
+  from the group; a lost pursuer waits where it lost the party.
+- `contracts/OUTCOME_AUTHORITY.md` §3.5 — names the noise roll.
+- `contracts/RPG_STATS.md` §3.10.2 — a wandering vendor also spawns from a
+  `vendor` group in an encounter table. `CLAUDE.md` tree line for
+  `RPG_STATS.md` mentions encounter tables.
+
+### Fixed
+- `contracts/README.md` — RESOLUTION's Draft sections listed as §2–§3; §4 (the
+  core roll) is a Draft too.
+
 ## 2026-12-12 — Helper scripts get a home (`_wf_scratch/`) and a stated command form (#106)
 
 The revise Compiler-mini went in circles trying to use Python (Kilo log, R9 on
