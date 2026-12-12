@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-12 — RPG Stats: encounter data — what's there, and what comes (Draft v0)
+## 2026-12-12 — RPG Stats: encounter data — what's there, and what comes (Draft v0) (#107)
 
 The arrival, time, noise, and journey rolls in `contracts/RESOLUTION.md` all
 waited on authored data that didn't exist, so the model still decided what was
