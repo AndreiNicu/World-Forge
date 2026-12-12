@@ -1,3 +1,4 @@
 *.zip
 __pycache__/
 *.pyc
+_wf_scratch/

@@ -298,6 +298,7 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 ├── World_Seed.md                                  ← Produced by Phase 0
 ├── UNRESOLVED_QUESTIONS.md                        ← Conditional (Phase 1)
 ├── UNRESOLVED_INTIMACY.md                         ← Conditional (Phase 2.5)
+├── _wf_scratch/                                   ← Disposable helper scripts (Compiler / Prompt Engineer and their minis); never shipped, safe to delete
 ├── Notes_On_functionality.md                      ← ST docs (Phase 4 + 5)
 ├── Drafts/
 │   ├── Master_Design.md

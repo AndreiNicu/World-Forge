@@ -18,6 +18,8 @@ These rules are pre-save gates for the Chat Completion Preset JSON you author in
 
 If any fails, do not write the file. Diagnose the gap, fix the source, re-run validation.
 
+> **⚠️ RUNNING SCRIPTS — what your Kilo permissions allow.** Write the preset and your reports with your file write and edit tools; they write UTF-8 correctly, and the preset is full of em-dashes and curly quotes that PowerShell would corrupt. If you need a script (to build or check the preset JSON), write it to `_wf_scratch/` in the project folder (never `Export/`, never a temp folder; your write permission denies both) and run it as exactly `python _wf_scratch/<name>.py`, one command per call. PowerShell variables, here-strings, pipes into `python -`, and cmdlets are denied. A script run or a `python -c` one-liner shows the user an approval prompt: that is not a denial, so wait for the answer, and if it is declined, finish with your file tools rather than retrying in another form. A denied command means the form is wrong, not that the shell is unavailable.
+
 ---
 
 ## 📂 CONTEXT MANIFEST — load exactly this

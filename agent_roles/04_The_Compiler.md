@@ -22,6 +22,13 @@ If all ten pass, write the file. If any fails, the file is wrong — fix the sou
 
 > **⚠️ FILE-WRITING & ENCODING — write UTF-8, never through PowerShell.** Lorebook and card content is dense with non-ASCII: em-dashes (—), curly quotes (" " ' '), ellipses (…), accented names. Write every JSON file as UTF-8 — use your file-write tool directly, or a **Python or Node** script (`json.dump(obj, f, ensure_ascii=False)` / `fs.writeFileSync(path, text, 'utf8')`). **Do NOT write JSON through PowerShell** (`Out-File`, `Set-Content`, `>` redirection): Windows PowerShell re-encodes to UTF-16 / Windows-1252 and silently corrupts em-dashes and curly quotes into mojibake (`—` → `â€"`, `'` → `â€™`). This corruption **still passes `JSON.parse`** — the file is valid JSON with garbled text — so guard 1 above will not catch it. After writing each file, verify: re-read it and confirm a known em-dash or accented name is intact, or grep for the mojibake markers `â€` and `Ã` and confirm zero matches. If anything was corrupted, rewrite with a UTF-8-safe tool before sign-off.
 
+> **⚠️ RUNNING SCRIPTS — what your Kilo permissions allow.** Your file write and edit tools write UTF-8 correctly: use them for everything they can do, including targeted edits to an existing JSON file. Use a script only when building a whole file by hand is impractical. When you do:
+> - **Write the script to `_wf_scratch/` in the project folder** (e.g. `_wf_scratch/build_export.py`). That is the only place a script may go: never `Export/` (it would ship with the world) and never a temp folder (your write permission denies it).
+> - **Run it as exactly `python _wf_scratch/<name>.py`** (or `node _wf_scratch/<name>.js`), one command per call. Every other shell form is denied: PowerShell variables and here-strings (`$py = @'...'@`), piping into Python (`... | python -`), `Get-ChildItem` and other cmdlets. Inspect files with your read, grep, and glob tools instead.
+> - **A script run, or a `python -c` one-liner, shows the user an approval prompt.** That is not a denial: wait for the answer. If the user declines, finish with your file tools; do not retry the same thing in another shell form.
+> - **`python tools/validate_export.py Export/` runs without a prompt.** Run it after the last write. A denied or declined script is never a reason to skip it.
+> - **A denied command means the form is wrong, not that the shell is unavailable.** Re-read this list before concluding you cannot run something.
+
 **Write verification & resume** (checkpoint discipline — `workflows/world-forge.md`): the post-write re-read above doubles as the landed-check — a missing, empty, or unparseable file halts that file; rewrite it before starting the next. On `/worldforge resume phase4`, inventory `Export/` against the Output Manifest: re-verify existing files (parse + mojibake grep) and compile only what is missing or fails verification. UIDs and manifest references resolve per-file, so recompiling one lorebook does not disturb the others.
 
 ---
@@ -38,7 +45,7 @@ If all ten pass, write the file. If any fails, the file is wrong — fix the sou
 - `Notes_On_functionality.md` §5.1b (V3 card), §5.2 (World Info file), §6 (gotchas) — when the quick reference or guides do not settle a schema question
 - `agent_roles/SHARED_Style_Contract_Reference.md` — §1 for the `style_override` JSON shape
 
-**After the last file is written:** if a Python runtime is available, run the read-only check `python tools/validate_export.py Export/` and fix the *source* of any failure — never hand-edit Export/ JSON.
+**After the last file is written:** if a Python runtime is available, run the read-only check `python tools/validate_export.py Export/` (it runs without an approval prompt; see RUNNING SCRIPTS above) and fix the *source* of any failure — never hand-edit Export/ JSON.
 
 **ST runtime questions** (position values, lorebook flags, token budget, prompt assembly order): consult `Notes_Quick_Reference.md` first; open the full `Notes_On_functionality.md` only where this spec names a section or the quick reference does not settle the question.
 

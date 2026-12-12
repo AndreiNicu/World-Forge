@@ -223,9 +223,9 @@
       "model": "openrouter/moonshotai/kimi-k2.5",
       "temperature": 0.1,
       "prompt": "{file:../agent_roles/04_The_Compiler.md}",
-      // Permissions: the only Export/ JSON writer; never Drafts/ (fix the source, not the export).
+      // Permissions: the only Export/ JSON writer; never Drafts/ (fix the source, not the export). Helper scripts go in _wf_scratch/ (runs stay "ask").
       "permission": {
-        "edit": { "*": "deny", "*Export/*": "allow" },
+        "edit": { "*": "deny", "*Export/*": "allow", "*_wf_scratch/*": "allow" },
         "bash": {
           "*": "deny",
           "python *": "ask",
@@ -243,14 +243,15 @@
       "model": "openrouter/moonshotai/kimi-k2.5",
       "temperature": 0.3,
       "prompt": "{file:../agent_roles/05_The_Prompt_Engineer.md}",
-      // Permissions: read-only on cards/lorebooks: writes only its audit, the preset, and its reports (CLAUDE.md #3/#8).
+      // Permissions: read-only on cards/lorebooks: writes only its audit, the preset, its reports, and helper scripts in _wf_scratch/ (CLAUDE.md #3/#8).
       "permission": {
         "edit": {
           "*": "deny",
           "*Export/Prompt_Engineer_Audit.md": "allow",
           "*Export/*_ChatPreset.json": "allow",
           "*Export/Authors_Note_Suggestions.md": "allow",
-          "*Export/Preset_Resync_Report.md": "allow"
+          "*Export/Preset_Resync_Report.md": "allow",
+          "*_wf_scratch/*": "allow"
         },
         "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },
         "task": "deny"
@@ -400,11 +401,12 @@
       "model": "openrouter/moonshotai/kimi-k2.5",
       "temperature": 0.1,
       "prompt": "{file:../agent_roles/revise/04_The_Compiler_mini.md}",
-      // Permissions: touched Export/ files + REVISED_FILES.md + its compile log + revision report.
+      // Permissions: touched Export/ files + REVISED_FILES.md + its compile log + revision report + helper scripts in _wf_scratch/.
       "permission": {
         "edit": {
           "*": "deny",
           "*Export/*": "allow",
+          "*_wf_scratch/*": "allow",
           "*Drafts/Revise_R*_Compile_Log.md": "allow",
           "*Drafts/Master_Design.md": "allow",
           "*Drafts/Revision_R*_Report.md": "allow"
@@ -426,12 +428,13 @@
       "model": "openrouter/moonshotai/kimi-k2.5",
       "temperature": 0.3,
       "prompt": "{file:../agent_roles/revise/05_The_Prompt_Engineer_mini.md}",
-      // Permissions: the preset only on the Export side (narrow toggles) + its audit + revision report.
+      // Permissions: the preset only on the Export side (narrow toggles) + its audit + revision report + helper scripts in _wf_scratch/.
       "permission": {
         "edit": {
           "*": "deny",
           "*Export/*_ChatPreset.json": "allow",
           "*Drafts/Revise_R*_Prompt_Engineer_Audit.md": "allow",
+          "*_wf_scratch/*": "allow",
           "*Drafts/Master_Design.md": "allow",
           "*Drafts/Revision_R*_Report.md": "allow"
         },

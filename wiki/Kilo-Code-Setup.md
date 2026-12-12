@@ -221,13 +221,13 @@ The pipeline's most damaging documented failures — a phase performed inline by
 | Architect | `Drafts/*` except the locked Master Design and other agents' reports | fallback¹ | — |
 | Intimacy Architect | `Drafts/Tier2_*Intimacy*`, `Drafts/Tier3_*Intimacy_Register.md`, `Drafts/Intimacy_Architect_Checklist.md`, `UNRESOLVED_INTIMACY.md` | fallback¹ | — |
 | Editor / each Auditor | its own report only (`Editor_Critique_*`, `Voice_Audit_Report_*`, `Arc_Transition_Audit_*`, `Intimacy_Audit_Report_*`) | fallback¹ | — |
-| Compiler | `Export/*` | fallback¹ + `validate_export.py` | — |
-| Prompt Engineer | `Export/Prompt_Engineer_Audit.md`, `Export/*_ChatPreset.json`, `Export/Authors_Note_Suggestions.md`, `Export/Preset_Resync_Report.md` | fallback¹ | — |
-| Reviser + revise minis | as their parents, plus the Revision Log in `Drafts/Master_Design.md`, `Drafts/Revision_R*_Report.md`, and their own `Drafts/Revise_R*_*` reports (Compiler-mini: `Export/*`; Prompt-Engineer-mini: the preset only) | fallback¹ (Compiler-mini + `validate_export.py`) | — |
+| Compiler | `Export/*`, helper scripts in `_wf_scratch/` | fallback¹ + `validate_export.py` | — |
+| Prompt Engineer | `Export/Prompt_Engineer_Audit.md`, `Export/*_ChatPreset.json`, `Export/Authors_Note_Suggestions.md`, `Export/Preset_Resync_Report.md`, helper scripts in `_wf_scratch/` | fallback¹ | — |
+| Reviser + revise minis | as their parents, plus the Revision Log in `Drafts/Master_Design.md`, `Drafts/Revision_R*_Report.md`, and their own `Drafts/Revise_R*_*` reports (Compiler-mini: `Export/*`; Prompt-Engineer-mini: the preset only; both: helper scripts in `_wf_scratch/`) | fallback¹ (Compiler-mini + `validate_export.py`) | — |
 | Auditioner | `Drafts/Audition_*.md` (`--save` only) | fallback¹ | — |
 | Post-Mortem Analyst | `Drafts/PostMortem_*_Findings.md`, `Drafts/PostMortem_*_Report.md` (reads the roleplay log wherever it lives; reading outside the workspace asks; `--close` edits only a report's `## Status` block) | fallback¹ | — |
 
-¹ **fallback** = every command denied except `python *` / `py *` / `node *`, which **ask** — the UTF-8 write fallback the checkpoint discipline and the Compiler's encoding guard sanction. You see the script before it runs, because a script could write outside the agent's allowed paths.
+¹ **fallback** = every command denied except `python *` / `py *` / `node *`, which **ask** — the UTF-8 write fallback the checkpoint discipline and the Compiler's encoding guard sanction. You see the script before it runs, because a script could write outside the agent's allowed paths. The Compiler, Prompt Engineer, and their minis may write their scripts only to `_wf_scratch/` in the world project (never `Export/`, where a script would ship with the world), and their specs tell them the exact command form: `python _wf_scratch/<name>.py`, one command per call. PowerShell variables, here-strings, pipes into `python -`, and cmdlets match only the `*` deny, so an agent that tries them is denied, not prompted.
 
 Consequences worth knowing:
 
