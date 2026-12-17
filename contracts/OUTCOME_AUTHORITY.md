@@ -255,7 +255,7 @@ happened, what someone else decided.
   scenery.
 - **A perceived presence asks; it doesn't decide** (decided 2026-11-12). "I
   heard a noise" invites the world in. The fork answers with the roll it would
-  make anyway, a short time roll here or the arrival roll for the place named,
+  make anyway, the place's noise roll here or the arrival roll for the place named,
   and the roll decides what was there. Absence claims ("it was empty") never
   ask; they stay ignored (`RESOLUTION.md` §2.4a).
 - **Expectations about other characters are claims.** "Knowing he would give me

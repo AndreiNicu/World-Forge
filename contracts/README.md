@@ -34,11 +34,11 @@ the two sides of a seam land independently:
 - **Draft** — a design agreement for a seam that does not exist on either side.
   Nothing reads it, no agent spec references it, producers must not emit its
   carrier. Drafts live here so both sides can be designed against one shape
-  rather than two. `RPG_STATS.md`, `OUTCOME_AUTHORITY.md`, and §2–§3 of
+  rather than two. `RPG_STATS.md`, `OUTCOME_AUTHORITY.md`, and §2–§4 of
   `RESOLUTION.md`.
 - **Placeholder** — a reserved file whose content will be written later, from
   the side that owns it. Edits still land in this canonical copy. `RESOLUTION.md`
-  (all but §2–§3).
+  (all but §2–§4).
 
 Read a contract's header before assuming either side works — "the contract
 exists" and "the pipeline emits it" are different claims, and the header is where

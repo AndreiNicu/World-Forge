@@ -1,6 +1,6 @@
 # Resolution Contract — how attempts become outcomes
 
-**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-12-05
+**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-12-12
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RESOLUTION.md`.
@@ -166,7 +166,7 @@ Twelve kinds, grouped by the route each one takes.
 | `position` | Inside an encounter, changing distance to an enemy without leaving the place: closing in, backing off, falling back across the room. | "I back away from it", "I rush him", "I fall back to the stairs" | only to disengage | Checks it's possible, then moves one range band toward the target or away, two with `dash` (§3.3). Backing away from an enemy engaged with you is disengaging, which is a check. Outside an encounter there are no bands, and the beat is `flavor`. |
 | **The world's roll** | | | | |
 | `move` | Entering or leaving a distinct place: a room, a building, a street, an area; or setting out for one it doesn't reach in the same beat, which starts a journey (§2.5). | "I entered apartment 202", "We drive back to camp" | **yes** | Commits the new location, makes the **arrival roll** (§2.5), and offers the place's HUD actions (search, trade). A journey makes the **journey roll** instead; arriving is its own `move`. |
-| `wait` | Time passing: resting, sleeping, waiting, holing up. | "We hole up for the night", "I wait an hour" | **yes**, once encounter data exists | Makes the **time roll** for something finding the party (§2.5), and advances time once time exists (§1). A cut point when the roll interrupts (§2.6). |
+| `wait` | Time passing: resting, sleeping, waiting, holing up. | "We hole up for the night", "I wait an hour" | **yes** | Makes the **time roll** for something finding the party (§2.5), and advances time once time exists (§1). A cut point when the roll interrupts (§2.6). |
 | **The player's roll** | | | | |
 | `check` | An action whose outcome is uncertain and matters: against resistance, risk, or opposition. Includes firing a weapon, using an ability, and talking someone into something. | "I force the door", "I sneak past", "I fire three shots", "I use Triage on Maya", "I talk the guard into letting me through" | **yes** | Runs the legality check (a loaded weapon, an ability's `cost`), then rolls. `with` names the item or ability the action uses; without one, the weapon in hand (§2.7). How the check is chosen and resolved is the core roll (§4). A repeated action carries a `count` (§2.9). |
 | **An explicit action** | | | | |
@@ -284,13 +284,15 @@ hedged or not.
 the dark: the player is inviting the world in, and the world answers with a
 roll it would make anyway (§2.5).
 
-- **Here.** A presence perceived in the current place makes a short time roll,
-  as for a brief `wait`. A roll that finds something starts an encounter, and
+- **Here.** A presence perceived in the current place makes the place's
+  **noise roll** (`RPG_STATS.md` §3.15), the short roll gunfire and a partial
+  also make. A roll that finds something starts an encounter, and
   the turn ends there (§2.6).
 - **Somewhere else.** A presence perceived in a place `{{user}}` isn't in
   ("upstairs", "next door") makes that place's arrival roll now. The result is
   pinned to the place and used when `{{user}}` enters, so going to investigate
-  doesn't roll again. Nothing has met `{{user}}` yet, so it doesn't cut.
+  doesn't roll again. It counts as that place's arrival roll for re-entry
+  (`RPG_STATS.md` §3.15). Nothing has met `{{user}}` yet, so it doesn't cut.
 - **The roll decides what; the player only prompted whether.** If it turns up
   something, that is what the player heard. The fork's own roll confirms the
   claim, so it stays in the model's copy as written. If it turns up nothing,
@@ -353,7 +355,8 @@ That leaves exactly two sources of rolls:
    question of what comes: the **time roll** on a `wait` ("we hole up for the
    night"), its chance growing with the duration. Travelling raises it too: the
    **journey roll** (below). The fork rolls all three automatically, along with
-   the roll a perceived presence asks for (§2.4a).
+   the short **noise roll** that gunfire, a partial, and a perceived presence
+   ask for (§2.4a, §3.3a, §4.3).
 
 Everything else is free. Looking around never rolls, because what there is to
 see was set by the last arrival roll; looking is how the player finds out.
@@ -377,18 +380,21 @@ a turn of the wheel isn't a place. So a journey rolls once, as a whole:
 - A journey already under way before any beat pass ran (a chat that opens on the
   road) has no journey roll. The next arrival rolls as usual.
 
-How the chance scales (distance, duration, kind of route) is encounter data.
-Distance isn't tracked in v0; once it is, a player's "only 3 km more" becomes
-a `state` claim rather than `scenery`.
+The journey roll reads the world's `system.travel` (`RPG_STATS.md` §3.2): a
+chance per hour, over the duration the player states or the world's
+`defaultHours`. Distance isn't tracked in v0; once it is, a player's "only 3 km
+more" becomes a `state` claim rather than `scenery`. Kinds of route and modes
+of travel are deferred (`RPG_STATS.md` §7).
 
-**All three need authored data that doesn't exist yet.** The fork can only roll
-what's in a place, or what finds the party there or on the way, if the world
-says so: an encounter chance per kind of place (and, for waiting and journeys,
-per span of time or route), most likely as lines on the scavenge tables
-(`RPG_STATS.md` §3.12), referencing bestiary entries. That field belongs in
-`RPG_STATS.md` and is not specified there yet (`RPG_STATS.md` §10). Until it
-is, a `move` commits the location and offers the place's actions with no
-arrival roll, a `wait` passes without one, and a journey is quiet.
+**The data is authored in `RPG_STATS.md` §3.15.** Each kind of place carries
+its chances (`arrival`, `perHour`, `noise`) and names an encounter table that
+says what comes: weighted groups of bestiary entries, each with its starting
+band, awareness, and whether it ambushes. A place inside another that matches
+no kind uses the data of the place it was entered from. Re-entering a place
+meets whatever the party left there, and otherwise rolls arrival again only
+after the place's `rearmHours`. Where a place has no encounter data, a `move`
+commits the location and offers the place's actions with no arrival roll and a
+`wait` passes without one; a world without `system.travel` has quiet journeys.
 
 ### 2.6 Order and cut points
 
@@ -677,8 +683,9 @@ Beats 1–4 as in A, then:
   model's copy, and beat 4 walks into it, which ends the turn. If it finds
   nothing, beat 3 is marked, the model is told upstairs is quiet, and beat 4
   finds an empty floor. Either way upstairs is rolled once, and the model never
-  decides what made the noise. Two arrival rolls in one turn, for a place
-  inside a place, are open questions (§2.13; `RPG_STATS.md` §10).
+  decides what made the noise. Upstairs matches no kind of place, so it rolls
+  with the house's data (`RPG_STATS.md` §3.15). Two arrival rolls in one turn
+  are an open question (§2.13).
 
 **D. Shots, a click, and a reload, in a fight.** `{{user}}` holds the §8 Glock
 with **2 rounds** in the inserted magazine, an **empty** spare magazine, and 11
@@ -798,7 +805,7 @@ injector. Any cost comes from the state, never from the number of failures.
 
 | # | Beat | Kind | Fork action |
 | --- | --- | --- | --- |
-| 1 | "We hole up in the apartment for the night" | `wait`, `duration: for the night` | Time roll, once encounter data exists. If something finds them, the turn ends in the night. |
+| 1 | "We hole up in the apartment for the night" | `wait`, `duration: for the night` | Time roll over 8 hours, from the apartment's `perHour` (`RPG_STATS.md` §3.15). If something finds them, the turn ends in the night. |
 | 2 | "In the morning I pull out my lightsaber" | `gear`, `op: equip` | Premise claim: the §4.1b classifier marks an energy weapon absent from this world, so it is refused in-story. Producing an uncatalogued object from `{{user}}`'s own pack fails anyway (`OUTCOME_AUTHORITY.md` §3.1). |
 | 3 | "and cut through the barricade" | `check`, `with: lightsaber` | Depends on a tool that isn't there. The legality check fails it, nothing rolls, and the barricade stands. |
 
@@ -847,7 +854,7 @@ magazine and have loose 9mm in a pocket.
 | # | Beat | Kind | Fork action |
 | --- | --- | --- | --- |
 | 1 | "I managed to take a bite from the dried biscuit I found" | `gear`, `op: consume` | The search placed it, so it's eaten. Had `{{user}}` not had one, it would fail possession. |
-| 2 | "But then, it happened. I heard a noise and a grunt." | `claim: presence`, `perceived` | The lead-in joins the perception (§2.2). Asks for a short time roll here. |
+| 2 | "But then, it happened. I heard a noise and a grunt." | `claim: presence`, `perceived` | The lead-in joins the perception (§2.2). Asks for the apartment's noise roll. |
 
 - **The roll finds a Shambler.** The noise was real: beat 2 stays in the
   model's copy, the encounter starts, and the turn ends there. The model
@@ -929,9 +936,8 @@ Each is recorded once, in the file that will settle it.
 
 | Question | Where |
 | --- | --- |
-| Encounter data for the arrival, time, and journey rolls | `RPG_STATS.md` §10 |
-| Re-entry: does a revisited place roll arrival again | `RPG_STATS.md` §10 |
-| Places inside places (upstairs, a back room) | `RPG_STATS.md` §10, under location identity |
+| Places inside places with their own authored data (the basement under a block) | `RPG_STATS.md` §10, under location identity |
+| Encounter depth: time of day, route kinds, survivors, pursuers that search | `RPG_STATS.md` §7 |
 | World-authored stances | `RPG_STATS.md` §10 |
 | Split parties | `RPG_STATS.md` §10 |
 | The weapon in hand, as fork state | `RPG_STATS.md` §3.11 |
@@ -1053,9 +1059,9 @@ Each enemy instance is in one of three **range bands**, relative to the party:
   party member, except that an `engaged` instance names the member it's
   engaged with. Distances per party member wait on split parties
   (`RPG_STATS.md` §10).
-- **Starting band.** Instances start at `near` until encounter data sets the
-  band (`RPG_STATS.md` §10). The arrival roll is the expected place to set it,
-  along with whether the enemy is alerted (§3.3a).
+- **Starting band.** Instances start at their encounter group's `band`
+  (`RPG_STATS.md` §3.15), `near` by default. The same group sets whether they
+  start alerted (§3.3a).
 - **Enemies change band** through their own actions: `close` takes `speed`
   off the distance, `withdraw` moves one band away (§3.4).
 - **The party changes band** through `position` beats (§2.3), decided
@@ -1096,8 +1102,10 @@ Decided 2026-11-19. Each enemy instance is **`unaware`** or **`alerted`**.
   check (`system.stealth`, `RPG_STATS.md` §3.2) for the party, at the lowest
   rank among its standing members: on a success the instances start
   `unaware`. Otherwise, and whenever the party wasn't quiet, they start
-  `alerted`. Encounter data may set awareness instead (`RPG_STATS.md` §10).
-  With no encounter data, every instance starts `alerted`.
+  `alerted`. An encounter group may fix it instead, `unaware` or `alerted`
+  whatever the party does (`RPG_STATS.md` §3.15). Whatever a time, noise, or
+  journey roll brings has found the party, and starts `alerted`. With no
+  encounter data, every instance starts `alerted`.
 - **Unaware enemies take no action.** They stay where they are and roll no
   intent.
 - **Leaving unaware enemies** in `quiet` stance is free: a `position` away or
@@ -1110,14 +1118,16 @@ Decided 2026-11-19. Each enemy instance is **`unaware`** or **`alerted`**.
     every instance, and they **lose that exchange**: no enemy acts in it;
   - a `quiet` attack (bows, blades, fists by default) alerts only its target,
     and only if it survives. A quiet kill leaves the rest unaware.
-- **Being ambushed.** Enemies that ambush the party (encounter data) take an
+- **Being ambushed.** Enemies that ambush the party (a group marked `ambush`,
+  `RPG_STATS.md` §3.15) take an
   enemy step in the arriving exchange, and the `surprised` stress trigger fires
   (§4.4). A readiness conditional held as the party arrived (§3.4a) fires in
   that step.
-- **Gunfire is noise.** An exchange with any loud attack in it makes one short
-  time roll at its end (§2.5), the same roll a partial's noise asks for
-  (§4.3). It can start a second encounter in the same place: the rest of the
-  street heard the shots. Without encounter data, nothing comes.
+- **Gunfire is noise.** An exchange with any loud attack in it makes the
+  place's noise roll at its end (§2.5), the same roll a partial asks for
+  (§4.3). A hit adds a second group to the fight in the same place, at its
+  `band`: the rest of the street heard the shots. Without encounter data,
+  nothing comes.
 - Each instance's awareness shows in the state block and on the HUD.
 
 ### 3.4 An enemy's action
@@ -1516,9 +1526,11 @@ pursuers, the encounter becomes a **chase**. Each chase exchange:
   between enemy groups are open (§3.9); for now they just leave.
 - **Feeders stop** at a downed or left-behind body (§3.7e).
 - **A lost pursuer is recorded.** The fork keeps what lost the party, how many,
-  where, and when, in campaign state. What it does next (searching, turning up
-  later) is for the encounter data to decide (`RPG_STATS.md` §10). It isn't in
-  the state block, so the model can't bring it back on its own.
+  where, and when, in campaign state. It waits where it lost them: re-entering
+  that place meets it instead of a fresh arrival roll, until the place's
+  `rearmHours` run out (`RPG_STATS.md` §3.15). It isn't in the state block, so
+  the model can't bring it back on its own. Pursuers that go looking are open
+  (§3.9).
 - **Chases cross places.** A dash through an exit is a chase exchange like any
   other, and the new place's arrival roll applies (§3.7c).
 
@@ -1530,7 +1542,8 @@ Decided 2026-11-19.
   dash through one of the place's exits (§3.2a). Distances carry through the
   doorway: Shamblers at `near` in the basement are at `near` on the stairs, and
   follow the party up until it breaks contact. The new place's arrival roll
-  still applies (§2.5), so running can find more trouble.
+  still applies (§2.5), so running can find more trouble: what it finds joins
+  the encounter (`RPG_STATS.md` §3.15).
 - **Terrain is data, never narration.** Each kind of place may author
   `terrain` (`RPG_STATS.md` §3.12): its exits, whether it has a chokepoint, and
   whether it has cover. The fork records a place's terrain when the party
@@ -1735,7 +1748,7 @@ do until something the state records ends it.
   under `protagonist_jeopardy`.
 - **No `tactics`:** the default `["attack", "close"]`. No `speed`: `1`.
 - **No encounter data:** every instance starts `alerted`, nobody ambushes, and
-  gunfire's time roll finds nothing.
+  gunfire's noise roll finds nothing.
 - **No `system.stealth`:** stealth and evasion checks read no proficiency
   (rank 0, §4.2).
 - **No `system.exertion`:** dashes and disengages cost nothing but the action.
@@ -1758,8 +1771,8 @@ do until something the state records ends it.
   (§3.7c), stamina (§3.7d).
 - **Initiative and surprise.** Settled in part by awareness (§3.3a): unaware
   enemies, ambush both ways, and a held conditional firing in an ambush step.
-  Still open: the encounter data that sets awareness, starting band, and
-  ambush (`RPG_STATS.md` §10).
+  The encounter data that sets awareness, starting band, and ambush is
+  defined (`RPG_STATS.md` §3.15, 2026-12-12).
 - ~~**Companions.**~~ Resolved 2026-12-05: standing orders and refusal
   (§3.5).
 - **Dragging.** Whether a character who can't lift someone can drag them:
@@ -1773,8 +1786,9 @@ do until something the state records ends it.
   entries. Deferred on purpose to keep this round small; non-`fearless`
   pursuers just break off (§3.7b).
 - ~~**Barricades and holding a door.**~~ Resolved 2026-12-05 (§3.7c).
-- **What a pursuer does after losing the party.** Recorded (§3.7b). Whether it
-  searches, and whether it turns up again later, waits on encounter data.
+- **What a pursuer does after losing the party.** It waits where it lost them
+  and is met on re-entry (§3.7b, `RPG_STATS.md` §3.15). Still open: pursuers
+  that go looking, or turn up somewhere else later (`RPG_STATS.md` §7).
 - ~~**Talking an enemy down.**~~ Resolved 2026-12-05 (§3.4f).
 - ~~**Statuses from attacks.**~~ Resolved 2026-12-05 (§3.4d, §3.7g). Still
   open: a grab that holds (a status with `allows`, and a check to break free).
@@ -1900,8 +1914,9 @@ doesn't" lives.
 **The cost of a partial, on a check that isn't an attack,** is fixed, so the
 model never picks it:
 
-- **Outside a fight: noise.** It works, but loudly. The fork makes a short time
-  roll here, the same one a perceived presence asks for (§2.4a). Without
+- **Outside a fight: noise.** It works, but loudly. The fork makes the place's
+  noise roll (`RPG_STATS.md` §3.15), the same one a perceived presence asks
+  for (§2.4a). Without
   encounter data, the cost falls away and it is a plain success.
 - **Inside a fight: exposure.** It works, and the next attack against the
   actor this exchange gets +10 (§4.2).
