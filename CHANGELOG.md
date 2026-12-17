@@ -61,9 +61,24 @@ agent spec changes.
   `vendor` group in an encounter table. `CLAUDE.md` tree line for
   `RPG_STATS.md` mentions encounter tables.
 
+- `contracts/RPG_STATS.md` §4.3 — enemies left alive that the party escaped
+  from, lost, or walked away from are recorded at the place with their HP and
+  statuses; enemies that fled on their own are gone unless `unique`. §4.4 —
+  arrival rolls, leaving a place, left-behind enemies, and their discard are
+  commits, so rewinding reverts them.
+- `contracts/RESOLUTION.md` §2.4a — an arrival roll made ahead of time counts
+  as the place's arrival roll for re-entry. §3.7c — what a mid-chase arrival
+  roll finds joins the encounter.
+
 ### Fixed
 - `contracts/README.md` — RESOLUTION's Draft sections listed as §2–§3; §4 (the
   core roll) is a Draft too.
+- `contracts/RPG_STATS.md` §3.15 — `rearmHours` counts from when the party last
+  left, in both re-entry steps (one step had counted from the arrival roll). A
+  mid-chase arrival roll joins the encounter like a noise roll; vendor groups
+  can't be picked mid-fight and ignore `band` / `awareness` / `ambush`; an
+  ahead-of-time arrival roll is the place's arrival roll. §7 adds group sizes
+  that scale with the party.
 
 ## 2026-12-12 — Helper scripts get a home (`_wf_scratch/`) and a stated command form (#106)
 

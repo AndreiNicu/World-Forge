@@ -291,7 +291,8 @@ roll it would make anyway (§2.5).
 - **Somewhere else.** A presence perceived in a place `{{user}}` isn't in
   ("upstairs", "next door") makes that place's arrival roll now. The result is
   pinned to the place and used when `{{user}}` enters, so going to investigate
-  doesn't roll again. Nothing has met `{{user}}` yet, so it doesn't cut.
+  doesn't roll again. It counts as that place's arrival roll for re-entry
+  (`RPG_STATS.md` §3.15). Nothing has met `{{user}}` yet, so it doesn't cut.
 - **The roll decides what; the player only prompted whether.** If it turns up
   something, that is what the player heard. The fork's own roll confirms the
   claim, so it stays in the model's copy as written. If it turns up nothing,
@@ -1541,7 +1542,8 @@ Decided 2026-11-19.
   dash through one of the place's exits (§3.2a). Distances carry through the
   doorway: Shamblers at `near` in the basement are at `near` on the stairs, and
   follow the party up until it breaks contact. The new place's arrival roll
-  still applies (§2.5), so running can find more trouble.
+  still applies (§2.5), so running can find more trouble: what it finds joins
+  the encounter (`RPG_STATS.md` §3.15).
 - **Terrain is data, never narration.** Each kind of place may author
   `terrain` (`RPG_STATS.md` §3.12): its exits, whether it has a chokepoint, and
   whether it has cover. The fork records a place's terrain when the party

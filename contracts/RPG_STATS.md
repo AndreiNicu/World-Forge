@@ -1051,7 +1051,7 @@ set on each kind of place, because danger is what differs.
 | --- | --- | --- | --- |
 | `weight` | number | no | Relative odds of this group being picked. Default `1`. |
 | `spawn` | array | one of `spawn` / `vendor` | `{ "entry": bestiaryId, "count"?: int \| range }`. `count` defaults to `1`, rolls per §3.6, and is at least 1. Several entries make a mixed group (an operator pair with their commander). |
-| `vendor` | string | one of `spawn` / `vendor` | A `wandering` vendor: the group is a trader rather than a fight, spawned as in §3.10.2. |
+| `vendor` | string | one of `spawn` / `vendor` | A `wandering` vendor: the group is a trader rather than a fight, spawned as in §3.10.2. `band`, `awareness`, and `ambush` don't apply to it. Mind `on`: left at its default, a trader can answer gunfire. |
 | `band` | string | no | Starting range band: `engaged`, `near`, or `far` (`RESOLUTION.md` §3.3). Default `near`. |
 | `awareness` | string | no | Applies to arrival rolls. `"stealth"` (default): `RESOLUTION.md` §3.3a's rule, unaware if the party arrived quiet and passed its stealth check, otherwise alerted. `"unaware"`: always (asleep, feeding, busy with something). `"alerted"`: always (sentries, a watched door). |
 | `ambush` | bool | no | Default `false`. When the group starts alerted, it ambushes: an enemy step in the arriving exchange, and the `surprised` stress trigger (`RESOLUTION.md` §3.3a). A quiet party that slips past a `"stealth"` group's notice is never ambushed by it. |
@@ -1066,7 +1066,7 @@ set on each kind of place, because danger is what differs.
 | `arrival` | 0–1 | no | Chance something is here when the party enters. Default `0`. |
 | `perHour` | 0–1 | no | Chance per hour that something finds the party while it stays (a `wait`). Default `0`. |
 | `noise` | 0–1 | no | Chance a noise draws something: gunfire, a check's partial, or a presence the player perceives (`RESOLUTION.md` §2.4a, §3.3a, §4.3). Default `0`. |
-| `rearmHours` | number | no | Hours before re-entering rolls arrival again (below). Default `24`; `0` rolls on every entry. |
+| `rearmHours` | number | no | Hours after the party last left before re-entering rolls arrival again (below). Default `24`; `0` rolls on every entry. |
 
 Journeys read `system.travel` (§3.2) the same way, with `perHour` over the
 journey's hours.
@@ -1091,7 +1091,10 @@ turn that triggered them, so swipes replay them (`OUTCOME_AUTHORITY.md` §4.2):
   applies. `awareness` matters only on arrival.
 - **During a fight.** A noise roll that hits mid-encounter (the rest of the
   street heard the shots) adds its group to the running encounter at its
-  `band` (`RESOLUTION.md` §3.3a).
+  `band` (`RESOLUTION.md` §3.3a). So does an arrival roll in a place the
+  party runs into mid-chase (`RESOLUTION.md` §3.7c), with awareness by its
+  group's rule: a party fleeing at a run isn't quiet. Vendor groups can't be
+  picked mid-encounter; if they are all that's left, the hit is a miss.
 - **Skipped groups.** A group naming a `unique` entry whose defeat is in
   campaign state (§4.4) can't be picked. If no group is left, the hit is a
   miss. A `unique` instance that fled is still alive and can be picked again,
@@ -1116,15 +1119,22 @@ time and noise rolls use the `fallback` table's data, if any.
 
 1. **What was left there is still there.** Enemies the party got away from or
    left alive at a place, including pursuers that lost the party
-   (`RESOLUTION.md` §3.7b), are recorded in campaign state at that place.
-   Entering it meets them instead of rolling, at `near`, with awareness by the
-   `"stealth"` rule.
+   (`RESOLUTION.md` §3.7b), are recorded in campaign state at that place,
+   with their HP and statuses (§4.3). Entering it meets them instead of
+   rolling, at `near`, with awareness by the `"stealth"` rule.
 2. **Nothing rolls inside `rearmHours`.** Otherwise, within the place's
-   `rearmHours` of its last arrival roll, the place is as the party left it.
-   The record is keyed like depletion: the table plus the location (§3.12).
+   `rearmHours` of when the party last left it, the place is as the party
+   left it. The clock starts at leaving, not at the arrival roll, so a long
+   stay doesn't use it up; the time roll covered the stay. The record is
+   keyed like depletion: the table plus the location (§3.12).
 3. **Then the world moves on.** Once `rearmHours` have passed since the party
    left, recorded enemies there are discarded and the next entry rolls fresh.
    A `unique` instance is never discarded this way.
+
+An arrival roll made ahead of time, for a presence perceived in a place the
+party isn't in (`RESOLUTION.md` §2.4a), is that place's arrival roll: entering
+uses its result and rolls nothing more. A place the party has never entered
+has no record, so the pinned result stands until it does.
 
 The time roll still runs while the party stays, so a cleared place is never
 permanently safe. Hours count the way status clocks do, through waits,
@@ -1197,7 +1207,11 @@ the fight all go to the working copy too. A live HUD shows the working copy.
 
 When the encounter ends, the sheets' changes from the working copy are committed
 (§4.4), recovery rolls for spent `direct`-feed ammunition resolve (§3.8.3), loot
-rolls resolve into inventory, and the instances are discarded. Loot that would
+rolls resolve into inventory, and the instances are discarded, except those
+left at the place. Enemies still alive that the party escaped from, lost, or
+walked away from are recorded at the place where the encounter ended, with
+their HP and statuses, and re-entry meets them there (§3.15). Enemies that broke
+and fled on their own are gone, unless `unique` (§3.5). Loot that would
 push a sheet over its carry limit (§3.13) stays on the ground for the player to
 pick through.
 
@@ -1217,6 +1231,10 @@ Campaign state changes only at **commits**:
   and the vendor's funds all change, §3.10);
 - a fixed vendor's funds refresh, or a wandering vendor spawns (§3.10.2);
 - a search resolves, including depleting the place (§3.12);
+- an arrival roll resolves, made on entering or ahead of time, or the party
+  leaves a place (starting its `rearmHours`); an encounter ends with enemies
+  left at a place; recorded enemies are discarded when `rearmHours` run out
+  (§3.15);
 - an item moves between party sheets (§3.13);
 - equipment changes;
 - a permanent effect applies (a `target: "max"` item effect);
@@ -1564,8 +1582,9 @@ the fork side. Any new authored data they need is added here.
 - **Encounter depth** — danger that changes with the time of day, kinds of
   route and modes of travel (a road versus open country, on foot versus by
   car), non-hostile encounters other than vendors (a survivor, fresh signs
-  that something passed through), gunfire drawing more than a quiet noise, and
-  pursuers that go looking for the party (§3.15).
+  that something passed through), gunfire drawing more than a quiet noise,
+  group sizes that scale with the party's size, and pursuers that go looking
+  for the party (§3.15).
 - **Dice-notation ranges** (`3d10+25`) alongside `base ± spread`, reusing the
   oracle's roll grammar.
 - **Weighted or exclusive loot tables** beyond independent `chance` lines.
