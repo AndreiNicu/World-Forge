@@ -135,6 +135,9 @@ on who they are:
   setting out for one. The road between two places is one journey (§2.5), not a
   new place at every bend. Changing distance to an enemy inside a fight ("I
   back away", "I rush him") is a `position` beat (§2.3).
+- **Getting in or out of the party's own vehicle** ("I get back in the car") is
+  `flavor`. A vehicle they travel in isn't a place. Driving off is a `move`
+  with `journey: true`.
 - **Questions to the narrator** ("Is there anything useful in the room?") are
   perception: `flavor`. The answer comes from the state
   (`OUTCOME_AUTHORITY.md` §5): what's in plain sight, and for a place not yet
@@ -157,7 +160,7 @@ Twelve kinds, grouped by the route each one takes.
 | Kind | What it is | Example | Rolls? | What the fork does |
 | --- | --- | --- | --- | --- |
 | **Passed through** | | | | |
-| `flavor` | Pausing, looking around or looking for something, breathing, thinking, feeling; negated actions, questions to the narrator, and travel along the way (§2.2). No change to the world. What `{{user}}` perceives *in* the world, or expects someone else to do, is a `claim` (§2.4a). | "I paused a bit to look around", "looking if there was anything to loot", "I don't go in yet" | no | Nothing. The model narrates it. A question to the narrator carries `question: true`, and the fork offers the place's search action beside the answer. |
+| `flavor` | Pausing, looking around or looking for something, breathing, thinking, feeling; negated actions, questions to the narrator, travel along the way, and getting in or out of the party's own vehicle (§2.2). No change to the world. What `{{user}}` perceives *in* the world, or expects someone else to do, is a `claim` (§2.4a). | "I paused a bit to look around", "looking if there was anything to loot", "I don't go in yet" | no | Nothing. The model narrates it. A question to the narrator carries `question: true`, and the fork offers the place's search action beside the answer. |
 | `intent` | A plan or decision about later: *will*, *going to*, *decide to*, *want to*; and conditionals that aren't about readiness (§2.2). | "I decided that I will search them", "If he agrees, I'll buy two" | no | Nothing in v0. A plan is not an action. |
 | `speech` | Words `{{user}}` says, quoted or reported, and gestures to someone; instructions to party members, spoken or narrated (§2.2). | "Anyone in here?", "Maya, cover the stairs", "I wave her over" | no | Nothing by default; quoted words are never checked for claims. An instruction carries `asks`, and the fork checks it against the ally's own state (§2.2). A line meant to make someone do something they otherwise wouldn't (persuade, lie, intimidate) is labeled `check`, not `speech`; a line about buying, selling, or a price is labeled `trade`. |
 | **Checked, then committed** | | | | |
@@ -374,6 +377,10 @@ a turn of the wheel isn't a place. So a journey rolls once, as a whole:
 - If the journey roll finds something, the turn ends on the road (§2.6). If not,
   the journey is quiet, however many messages the player spends on it.
 - Arriving is its own `move`, with its own arrival roll.
+- **A move passes through the places between**, unless it takes a route the state
+  lists: from the basement to the street goes through the building. Each is
+  entered in turn, and whatever waits or arrives in one ends the turn there
+  (§2.6; `RPG_STATS.md` §3.16).
 - En route, the party is in no place (`RPG_STATS.md` §3.16). Enemies it leaves
   behind on the road are gone, unless `unique`.
 - A skip the fork carries out ("(OOC: skip ahead to the settlement)") makes the
@@ -532,9 +539,10 @@ classification pass (`OUTCOME_AUTHORITY.md` §4.1b), with the same discipline:
 something, whether it succeeds, or what is in a place. The fork does all of that
 deterministically.
 
-- **Input:** `{{user}}`'s message, the current place, the nearby places and any
-  other known place whose name appears in the message, each with its `id`,
-  names, and parent (`RPG_STATS.md` §3.16), `{{user}}`'s equipped
+- **Input:** `{{user}}`'s message, the current place, the nearby places and every
+  other known place whose name, alias, or kind shares a word with the message,
+  each with its `id`, names, kind, parent, and when the party last left it
+  (`RPG_STATS.md` §3.16), `{{user}}`'s equipped
   items by name and type, their abilities by name, the names of characters
   present and which of them are party members, and this vocabulary.
 - **Output:** the beats in order, each with its kind and only the fields that
@@ -559,22 +567,28 @@ deterministically.
   | `stance` | The axis it sets (`weapon`, `noise`, `cover`, `posture`, `carrying`) with its value, or `at_ease: true`; `object` if a weapon is named; `when` for a conditional (§2.7). |
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
-  | `move` | `to`, as written; `known` and `in` (below); `journey: true` when it sets out for a place it doesn't reach in the same beat; `leaves`, as for `position`. |
+  | `move` | `to`, as written, left out when leaving with nowhere named; `known`, `new`, and `in` (below); `via`, the way taken when the words name one ("up the fire escape", "through a window"); `journey: true` when it sets out for a place it doesn't reach in the same beat; `leaves`, as for `position`. |
   | `wait` | `duration` as written ("for the night", "an hour"). |
   | `check` | `target` if there is one; `with` when the clause names the item or ability it uses; `count` when the clause repeats the action ("three shots" is three trigger pulls); `declaresResult: true` when the clause stated its own outcome (§2.4); `skill`, a proficiency key from the world's declared list, when the check isn't an attack or an ability and one fits (§4.2); `steady: true` when the clause steadies `{{user}}`'s own nerves (§4.4); `suppress: true` for fire meant to pin rather than hit ("I keep their heads down") (§3.4b); `called: legs` for a shot at the legs (§3.4c). |
-  | `search` | `place`, as written; `known` and `in` (below). |
+  | `search` | `place`, as written; `known`, `new`, and `in` (below). |
   | `trade` | `vendor` if named; `gives` and `wants` as written (items, amounts); `quoted: true` for a quoted offer. |
-  | `claim` | `about` (§2.4a). For `outcome`, `own: true` when it's the result of `{{user}}`'s own `check`. For `state`, the quantity it contradicts where it can (`"rounds"`, `"hp"`). For `presence`, `perceived: true` when it's something `{{user}}` senses, `absent: true` when it says nothing is there, and `place` when it names somewhere other than here, with `known` and `in` (below). |
+  | `claim` | `about` (§2.4a). For `outcome`, `own: true` when it's the result of `{{user}}`'s own `check`. For `state`, the quantity it contradicts where it can (`"rounds"`, `"hp"`). For `presence`, `perceived: true` when it's something `{{user}}` senses, `absent: true` when it says nothing is there, and `place` when it names somewhere other than here, with `known`, `new`, and `in` (below). |
 
-  **`known` and `in`** say which place the words mean. `known` is the `id` of
-  the listed place they name, and is left out when they name none of them. For
+  **`known`, `new`, and `in`** say which place the words mean. `known` is the
+  `id` of the listed place they name. `new: true` says the words name a place
+  other than every one listed, even one with the same name: "a house", "the
+  next house", "I cross the street and enter the house". Both are left out
+  when the words don't settle it. For
   a place not listed, `in` is the listed place it is inside, or the `to` of an
   earlier `move` in the same message: "I stepped into the house… I went
   upstairs" gives `to: "upstairs"`, `in: "the house"`. "The apartment next
   door" is `in` the same block as this one. Telling which place a phrase names
-  is labeling, like matching "rifle" to the carbine. The fork compares names
-  first, uses `known` only when that finds nothing, and creates the place when
-  neither does (`RPG_STATS.md` §3.16).
+  is labeling, like matching "rifle" to the carbine. The fork creates the place
+  when told `new`. Otherwise it compares names first, uses `known` only when
+  that finds nothing, and creates the place when neither does
+  (`RPG_STATS.md` §3.16). It checks `via` against the exits it has: a listed
+  one is taken, and any other makes the `move` depend on an `opening`, which
+  the model judges (§2.4a).
 
   The pass labels a take as `gear` with `op: take` either way. Whether a roll
   placed the item is the fork's lookup, not the pass's judgment. Objects are
@@ -625,7 +639,9 @@ in, I didn't enter"). That is a correction of parsing, not of outcome
   Relabeling a beat is not a way to re-roll it.
 - **The wrong place** is a correction too ("that's the pharmacy from
   yesterday"): it changes the `move`'s target, so its roll is void and entering
-  the right place resolves by that place's record. Renaming a place changes no
+  the right place resolves by that place's record. That holds until the next
+  message is sent. After it, the two records merge and what happened stands, so
+  a correction can't erase a fight that has begun. Renaming a place changes no
   target, and the roll stands (`RPG_STATS.md` §3.16).
 - A correction recomputes what is folded, marked, and sent. Because nothing was
   deleted, a misparse costs one click, not the player's prose.
@@ -1575,6 +1591,10 @@ Decided 2026-11-19.
   says which applies (`RPG_STATS.md` §3.16), and the state
   block lists the exits. An unauthored place has two exits, cover, and no
   chokepoint.
+- **One dash, one place.** Running from the basement to the street is a dash into
+  the building and another out of it, each its own action, with whatever is in
+  the building met on the way. A listed exit that leads straight out (the fire
+  escape) takes one (`RPG_STATS.md` §3.16).
 - **Known places inside this one can be run into.** The state block lists them
   beside the exits: the basement under the block. Going there is a dash like
   one through an exit, but it isn't a way out, and doesn't stop a place from

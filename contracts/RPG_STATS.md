@@ -1174,40 +1174,52 @@ Decided 2026-12-21.
 | Field | Meaning |
 | --- | --- |
 | `id` | Stable. The slug of the name it was created with (`MEMORY_CONTRACT.md`'s slug rule), with a number added if that slug is taken (`pharmacy_2`). Never changes, even when the place is renamed. |
-| `name` | What the HUD and the state block call it. |
-| `aliases` | Every other name it has gone by. |
+| `name` | What the HUD and the state block call it. A second place with a name already in use is shown with a number (`House (2)`) until the player renames it. |
+| `aliases` | Other names it goes by: authored ones, and ones the player used or confirmed. |
+| `seenAs` | Names the Scene Tracker has given it. Compared only with later Scene Tracker names, never with the player's words. |
 | `kind` | The scavenge table that describes it (§3.12), or none. |
 | `parent` | The place it is inside, or none. |
-| what happened there | Whether it's depleted (§3.12), when the party last left it, the enemies left there, and an arrival roll made ahead of time (§3.15). |
+| what happened there | Whether it's depleted (§3.12), when the party last left it, where the party came in from, the enemies left there, and an arrival roll made ahead of time (§3.15). |
 
 The party's **current place** is one record's `id`, or *en route* during a
 journey (`RESOLUTION.md` §2.5), or unknown until the first one is set.
 
 **Only a move sets the current place.** That is a `move` beat
 (`RESOLUTION.md` §2.3) or a move the player makes in the HUD. The Scene
-Tracker's location is a name read out of prose by a small model. It is useful
-as an alias and as a second opinion (below), never as the key.
+Tracker's location is a name read out of prose by a small model. It is a second
+opinion (below), never the key.
 
-**Which place a name means.** Names are compared ignoring case, articles, and
-punctuation. In order:
+**Which place a name means.** The beat pass can say outright that the words
+name a new place ("a house", "the next house", "I cross the street and enter the
+house"), and then step 4 applies (`RESOLUTION.md` §2.9): only the sentence can
+tell a second house from the first. Otherwise, names are compared ignoring case,
+articles, and punctuation, in this order:
 
 1. **A nearby place with that name or alias.** Nearby is, closest first: the
    current place, the places inside it, the others inside the same parent, the
    places it is inside, and the places visited since the last journey that
-   aren't inside another. Rooms are left out of that last group: "upstairs" in
+   aren't inside another, latest first. Rooms are left out of that last group: "upstairs" in
    this house is never the upstairs of the house next door.
 2. **An authored place that isn't inside another**, wherever it is. "Junction
    Market" means Junction Market from anywhere. "The basement" doesn't mean a
    basement across town, so an authored place inside another is matched only
    when nearby.
-3. **The beat pass's answer.** The pass is given the nearby places, and any
-   other known place whose name appears in the message, and says which one the
-   words mean, or none (`RESOLUTION.md` §2.9). This is what tells "back to the
-   house" from a new house in the next town.
+3. **The beat pass's answer.** The pass is given the nearby places, and every
+   other known place whose name, alias, or `kind` (its name and aliases) shares
+   a word with the message, each with when the party last left it. It says
+   which one the words mean, or none (`RESOLUTION.md` §2.9). This is how "the
+   chemist we hit yesterday" finds the pharmacy, and "the Larkin building" the
+   Larkin Street block.
 4. **A new place.** The fork creates a record with the name as written.
 
-- **"A house" is a new house.** A name with an indefinite word ("a house",
-  "another apartment", "one of the cruisers") skips steps 1 and 2.
+- **Leaving with nowhere named** ("I get out of there") goes to the place this
+  one is inside; if it is inside none, back to the place the party came in
+  from; and if that was the road, to a new place outside it ("Outside the
+  pharmacy").
+- **A vehicle the party travels in isn't a place.** Getting in or out of it is
+  no move, and the journey begins when it sets off. A vehicle that isn't
+  theirs, the cruiser at the curb, is a place like any other until they take
+  it.
 - **Moving to where the party already is** changes nothing and rolls nothing.
 - **The `kind` is set once**, when the record is created, by the scavenge table
   whose `name` or an alias appears in the place's name as whole words; the
@@ -1220,12 +1232,16 @@ punctuation. In order:
 parent. The player can:
 
 - **say it's another known place.** The name used becomes an alias of that
-  place. This corrects a misread `move`, so the wrong place's roll is void and
-  the right one's entry resolves (`RESOLUTION.md` §2.10). If the wrong record
-  already had a history, the two merge: depleted if either was, the enemies
-  left at both, the later leaving time, and the places inside either.
+  place. Until the next message is sent, this corrects a misread `move`: the
+  wrong place's roll is void and the right one's entry resolves
+  (`RESOLUTION.md` §2.10). After that the story has moved on, and nothing is
+  undone: the two records merge, and a fight under way goes on. The merged
+  place is depleted if either was, and keeps the enemies left at both, the
+  later leaving time, and the places inside either.
 - **say it's a new place**, when a name matched one it shouldn't have. The
-  same correction the other way: the entry resolves again, for a new record.
+  same correction the other way: until the next message, the entry resolves
+  again for a new record; after it, the new record starts from here, and what
+  has already happened stands.
 - **rename it.** The old name stays as an alias. Rolls stand.
 - **change its `kind` or parent**, until it has been searched. Rolls already
   made stand.
@@ -1234,13 +1250,18 @@ parent. The player can:
 `move`: they're dragged off, or the scene skips ahead. The fork doesn't commit
 that by itself. When the Scene Tracker's location changes:
 
-- a name that matches the current place, or a place it is inside, agrees;
-- the first name after a move becomes an alias of the place moved to, unless
-  it already names another known place. It describes where the party just went;
+- a name that contains a name, alias, or `seenAs` of the current place, or of a
+  place it is inside, agrees ("Kitchen, apartment 202" in Apartment 202),
+  unless it is another known place's name;
+- the first name after a move is added to the `seenAs` of the place moved to,
+  unless it names another known place. It usually describes where the party
+  just went. When it doesn't ("Back alley", because the reply had them chased
+  out of the pharmacy), the mistake goes no further: `seenAs` is never read
+  against the player's words, so "I run into the back alley" is still a move;
 - anything else, outside a journey, is shown: *Scene says: Back alley.* with
   **Move there** and **Same place**. Move there is a move like any other, with
-  its arrival roll. Same place adds the alias. Left alone, nothing changes, and
-  the same name isn't asked about twice.
+  its arrival roll. Same place adds the name to `seenAs`. Left alone, nothing
+  changes, and the same name isn't asked about twice.
 
 So every roll stays tied to something the player chose, and the model can't
 move the party by narrating it.
@@ -1262,6 +1283,18 @@ move is made there.
   it since it came inside. Nothing rolls, but enemies left there are still
   there and are met (§3.15). A parent the party hasn't been in yet, because it
   climbed in upstairs, rolls its arrival the first time.
+- **A move passes through the places between.** From the basement to the street
+  goes through the building; from the street to the basement does too; from
+  one apartment to the next goes through the block. Each is entered in turn by
+  the rules above, and one where something waits or arrives stops the move
+  there. The others pass without a word.
+- **A listed route skips them.** A `move` that names an exit in the `terrain` of
+  the place it leaves or of a place it passes ("up the fire escape") goes
+  straight there. A place inside that has terrain of its own is reached only
+  through its own exits: the fire escape doesn't lead to the basement. A place
+  with none gets the way in added to its exits, so the party can leave as it
+  came. A route the state doesn't list ("through a window") is an `opening`,
+  and the model judges it (`RESOLUTION.md` §2.4a).
 - **Encounter data is inherited** from the nearest parent that has any
   (§3.15), through as many levels as there are. Terrain and searches aren't:
   each place has its own.
