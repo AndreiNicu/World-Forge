@@ -13,7 +13,7 @@ numbers. Newest first.
 
 ---
 
-## 2026-12-21 — RPG Stats: places — which place is which (Draft v0)
+## 2026-12-21 — RPG Stats: places — which place is which (Draft v0) (#108)
 
 Search depletion, vendor visits, terrain, re-entry, enemies left behind, and
 arrival rolls made ahead of time all keyed off the Scene Tracker's location: a
