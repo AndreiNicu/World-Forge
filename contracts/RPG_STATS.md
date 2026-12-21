@@ -1,6 +1,6 @@
 # RPG Stats Contract — `[[RPG_STATS]]`
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-12
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-21
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RPG_STATS.md`.
@@ -203,7 +203,7 @@ the worked example in §8):
   ],
   "vendors": [                         // places and people that buy and sell (§3.10)
     { "id": "junction_trader", "kind": "fixed", "name": "Junction Trader",
-      "location": "Junction Market", "funds": { "base": 300, "spread": 150 },
+      "location": "junction_market", "funds": { "base": 300, "spread": 150 },  // a place id (§3.16)
       "stock": [ { "item": "round_556", "qty": 200 } ], "buyRate": 0.5 },
     { "id": "squatter_trader", "kind": "wandering", "name": "Squatter Trader",
       "funds": { "base": 120, "spread": 80 },
@@ -220,6 +220,11 @@ the worked example in §8):
     { "id": "pharmacy", "name": "Pharmacy", "aliases": ["chemist", "drugstore"], "depletes": true,
       "loot": [ { "item": "field_dressing", "chance": 0.5, "qty": { "base": 2, "spread": 1 } } ],
       "encounters": { "table": "urban_dead", "arrival": 0.4, "perHour": 0.06, "noise": 0.35 } }
+  ],
+  "places": [                          // particular places the world names (§3.16)
+    { "id": "junction_market", "name": "Junction Market", "aliases": ["Junction"],
+      "encounters": { "table": "urban_dead", "noise": 0.1 } },
+    { "id": "larkin_pharmacy", "name": "Larkin Pharmacy", "kind": "pharmacy" }
   ]
 }
 ```
@@ -236,6 +241,7 @@ the worked example in §8):
 | `vendors` | array | no | Places and people that buy and sell: fixed settlement vendors and wandering vendor types (§3.10). Requires `system.currency`. |
 | `scavenge` | array | no | Scavenge tables: kinds of place, with what they hold (rolled when searched), their terrain, and their encounter chances (§3.12, §3.15). |
 | `encounterTables` | array | no | What can be met: groups of bestiary entries, or a wandering vendor, shared by places and travel (§3.15). |
+| `places` | array | no | Particular places the world names in advance: a settlement, a landmark, the basement under a block (§3.16). |
 
 ### 3.2 `system` — the world's rules
 
@@ -747,7 +753,7 @@ the loop.
 | `kind` | both | string | `"fixed"` \| `"wandering"`. Default `"fixed"`. |
 | `name` | both | string | Display name. Required. |
 | `npc` | fixed | string | `MEMORY_CONTRACT.md` slug of the character who runs it. Links trade to that character's lorebook voice. A wandering vendor has none: if a trader should recur as a person, author them as `fixed`. |
-| `location` | fixed | string | Free-text place name, matching the location's lorebook naming. Where trade can happen (§3.10.3). |
+| `location` | fixed | string | Where trade can happen (§3.10.3): a place `id` (§3.16), or a plain place name, which becomes a place record at bootstrap (§4.1). |
 | `funds` | both | number \| range | Cash the vendor can pay out. Absent ⇒ unlimited. |
 | `fundsRefresh` | fixed | string | When funds re-roll: `"visit"` (default), `"day"`, or `"never"`. |
 | `stock` | both | array | `{ "item": itemId, "qty"?: int, "price"?: int, "loaded"?, "durability"? }`. Fixed: the starting stock (required). Wandering: guaranteed lines (optional). `qty` absent ⇒ unlimited. `price` overrides the item's base `price` here. |
@@ -765,15 +771,15 @@ carry the rest to someone else.
 the trader's cash in hand has changed since the party last saw them.
 
 - `"visit"` — a visit begins when the party arrives at the vendor's `location`
-  and ends when it leaves (the Scene Tracker location changes). Each new visit
-  re-rolls. Walking out and straight back in also re-rolls, so a player can fish
+  and ends when it leaves. Stepping into a place inside it (the back room, a
+  stall) isn't leaving (§3.16). Each new visit re-rolls. Walking out and straight back in also re-rolls, so a player can fish
   for a rich day; the world accepts that.
 - `"day"` — at most once per in-world day (the Scene Tracker day counter), on
   the first visit that day. The choice for worlds that want the fishing closed.
 - `"never"` — rolled once at bootstrap; only trade moves it.
 
-Without a location signal, the consumer treats each opening of an explicit
-trade action as a visit.
+While the current place is unknown (§3.16), the consumer treats each opening of
+an explicit trade action as a visit.
 
 Fixed-vendor **stock doesn't refresh** in v0. What the party buys out stays
 bought out; restocking is deferred (§7).
@@ -789,8 +795,8 @@ whatever wasn't bought is gone with it.
 
 #### 3.10.3 Where trade happens
 
-Trade with a **fixed** vendor requires the party to be at its `location` (the
-Scene Tracker's current location, matched case-insensitively), or the vendor's
+Trade with a **fixed** vendor requires the party to be at its `location` or
+somewhere inside it (§3.16), or the vendor's
 `npc` to be present in the scene (the `present` list of the `npcmem` turn tag,
 `MEMORY_CONTRACT.md`). With neither signal available, the consumer gates trade
 through an explicit HUD trade action. A **wandering** instance is present by
@@ -855,6 +861,10 @@ the authored answer to "what's in here," so neither the player nor the model has
 to invent one. It is also where a kind of place keeps its terrain and how
 dangerous it is (`encounters`, §3.15).
 
+A table describes a **kind** of place. A **particular** place, the pharmacy the
+party is standing in, is a place record with that table as its `kind` (§3.16).
+Everything that happens to it, being searched included, is kept on the record.
+
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | snake_case, unique among scavenge tables. |
@@ -875,8 +885,8 @@ true` marks one that has to be climbed (a fire escape, a wall), which a
 character with a `noClimb` status can't use (§3.14). `chokepoint` caps how many enemies can be engaged
 with each party member at once (`"narrow"` 1, `"tight"` 2; absent: no cap).
 `cover: false` means there is nothing to get behind (default `true`). The
-consumer records a place's terrain when the party enters it, by the same
-matching as the search offer, and puts its exits in the state block; an exit
+consumer takes a place's terrain from its record (its own, or its `kind`'s,
+§3.16) and puts its exits in the state block; an exit
 the record doesn't have isn't there. A place with one exit is a dead end once
 enemies come through it. How the engine uses all of it is `RESOLUTION.md`
 §3.7c. Terrain is data so that the model can't invent a locked door mid-chase.
@@ -887,15 +897,14 @@ never rolls a table on its own. This keeps every find deterministic and tied to 
 deliberate act, the same reasoning as the fire-mode toggle (§10): rolling a table
 is bookkeeping, and bookkeeping belongs to an explicit control.
 
-1. **Offer.** When the Scene Tracker location changes, the consumer matches it
-   against table `name` and `aliases` and offers each match as an action
-   ("Search Pharmacy"). It always offers a manual choice as well ("Search as…",
-   listing every table), because most searchable places are never authored: the
-   apartment the party wandered into has no entry, and its name won't match. The
-   `fallback` table, if any, backs an "Other" entry. Matching runs once per
-   location change against a short string, not against every message. Without a
-   location signal there is nothing to match, so only the manual choice is
-   offered.
+1. **Offer.** A place with a `kind` (§3.16) offers that table's search
+   ("Search Pharmacy"), and no other. A place with none offers a manual choice
+   instead ("Search as…", listing every table), because most searchable places
+   are never authored: the apartment the party wandered into has no entry, and
+   its name won't match. The choice becomes the place's `kind`, so a place is
+   searched as one thing. The `fallback` table, if any, backs an "Other" entry,
+   which searches the place and leaves its `kind` unset. While the current
+   place is unknown, only the manual choice is offered.
 2. **Roll.** Choosing an action is the attempt. The consumer resolves the
    table's `check`, if it has one, rolls the loot, and pins the roll to the user
    turn the action is sent with: the player's message, or a turn the consumer
@@ -910,8 +919,9 @@ is bookkeeping, and bookkeeping belongs to an explicit control.
 **Prose suggests; it does not roll.** When `{{user}}` writes "I check the
 cruiser," the consumer may surface the matching action ("Search Police
 cruiser?"), by name and alias matching or through the beat pass, which labels
-the clause a `search` (`RESOLUTION.md` §2.3, §2.9). It never rolls without the
-player choosing the action. An unconfirmed prose search finds no catalog items:
+the clause a `search` (`RESOLUTION.md` §2.3, §2.9). The cruiser at the curb is
+a place inside the street, searched without being entered (§3.16). It never
+rolls without the player choosing the action. An unconfirmed prose search finds no catalog items:
 whatever the scene supports is scenery and carries no stats.
 
 **The search is still an act in the fiction.** The action is the attempt and
@@ -919,13 +929,15 @@ the injected result is its outcome; the player can write around it ("while Maya
 keeps watch at the door"). Noise, the time it takes, and the table's `check`
 all still apply.
 
-**Depletion** is keyed by table and place: the table `id` plus the Scene
-Tracker's current location. Searching a depleted place finds nothing ("the
-shelves were cleared already"), including on a later visit. The consumer shows a
+**Depletion** is a mark on the place record (§3.16), set by the first search
+with a table that `depletes`. Searching a depleted place finds nothing ("the
+shelves were cleared already"), including on a later visit and under another
+name. Each place has its own mark: clearing the back room doesn't clear the
+store. The consumer shows a
 depleted place's action as already searched ("Pharmacy — searched") rather than
-hiding it, so empty shelves are never a surprise. Without a location signal,
-depletion can't be tracked and is skipped. Places refilling over time is
-deferred (§7).
+hiding it, so empty shelves are never a surprise. While the current place is
+unknown, depletion can't be tracked and is skipped. Places refilling over time
+is deferred (§7).
 
 **Vendor lines** are how the world produces a wandering trader: a search of an
 apartment block turns up a barricaded unit with someone inside willing to deal.
@@ -1100,20 +1112,26 @@ turn that triggered them, so swipes replay them (`OUTCOME_AUTHORITY.md` §4.2):
   miss. A `unique` instance that fled is still alive and can be picked again,
   with its HP and statuses (§3.5).
 
-**Which place's data.** The kind of place is found by the same matching as the
-search offer (§3.12), in this order:
+**Which place's data.** The place record (§3.16) decides, in this order:
 
-1. a scavenge table matched to the current location;
-2. otherwise, the encounter data of the place the party entered it from:
-   "upstairs" in a house rolls with the house's chances and table. It keeps
-   its own record for re-entry, keyed to its own location. Terrain isn't
-   inherited: an unmatched place keeps the default terrain (§3.12);
-3. otherwise, the `fallback` table's `encounters`, if it has any;
-4. otherwise, nothing: the location commits with no roll
+1. the place's own authored `encounters`;
+2. otherwise, its `kind`'s;
+3. otherwise, those of the nearest place it is **inside** that has any by 1 or
+   2: "upstairs" in a house rolls with the house's chances and table, however
+   the party got there. Climbing in from the street doesn't bring the
+   street's danger. It keeps its own record for re-entry. Terrain isn't
+   inherited: a place with none of its own keeps the default (§3.12);
+4. otherwise, the `fallback` table's `encounters`, if it has any;
+5. otherwise, nothing: the move commits with no roll
    (`RESOLUTION.md` §2.12).
 
-Without a location signal there is no arrival roll (`RESOLUTION.md` §2.12), and
-time and noise rolls use the `fallback` table's data, if any.
+`rearmHours` comes with whichever data was used. A safe place says so with an
+`encounters` whose chances are left out (`{ "table": "urban_dead" }`): with no
+`encounters` at all, it would fall through to the `fallback`'s.
+
+While the current place is unknown there is no arrival roll
+(`RESOLUTION.md` §2.12), and time and noise rolls use the `fallback` table's
+data, if any.
 
 **Re-entry.** Going back into a place the party has been in:
 
@@ -1125,22 +1143,187 @@ time and noise rolls use the `fallback` table's data, if any.
 2. **Nothing rolls inside `rearmHours`.** Otherwise, within the place's
    `rearmHours` of when the party last left it, the place is as the party
    left it. The clock starts at leaving, not at the arrival roll, so a long
-   stay doesn't use it up; the time roll covered the stay. The record is
-   keyed like depletion: the table plus the location (§3.12).
+   stay doesn't use it up; the time roll covered the stay. Going into a place
+   inside it isn't leaving (§3.16).
 3. **Then the world moves on.** Once `rearmHours` have passed since the party
    left, recorded enemies there are discarded and the next entry rolls fresh.
    A `unique` instance is never discarded this way.
 
 An arrival roll made ahead of time, for a presence perceived in a place the
 party isn't in (`RESOLUTION.md` §2.4a), is that place's arrival roll: entering
-uses its result and rolls nothing more. A place the party has never entered
-has no record, so the pinned result stands until it does.
+uses its result and rolls nothing more. The result is kept on the place's
+record, created for it if need be (§3.16), and stands until the party enters.
 
 The time roll still runs while the party stays, so a cleared place is never
 permanently safe. Hours count the way status clocks do, through waits,
 journeys, and the Scene Tracker's time (`RESOLUTION.md` §3.7g). Without a
 clock `rearmHours` never runs out: a visited place doesn't roll arrival again,
 and whatever was left there waits.
+
+### 3.16 Places — which place is which
+
+Depletion, vendor visits, terrain, re-entry, enemies left behind, and arrival
+rolls made ahead of time all belong to a **particular place**. If a place were
+only its name, "Apt 202" and "apartment 202" would be two apartments: searched
+twice, rolled twice, with the Shamblers left in one missing from the other. So
+the fork keeps a record per place, and everything keys off the record's `id`.
+Decided 2026-12-21.
+
+**The place record** is campaign state, one set per chat:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable. The slug of the name it was created with (`MEMORY_CONTRACT.md`'s slug rule), with a number added if that slug is taken (`pharmacy_2`). Never changes, even when the place is renamed. |
+| `name` | What the HUD and the state block call it. A second place with a name already in use is shown with a number (`House (2)`) until the player renames it. |
+| `aliases` | Other names it goes by: authored ones, and ones the player used or confirmed. |
+| `seenAs` | Names the Scene Tracker has given it. Compared only with later Scene Tracker names, never with the player's words. |
+| `kind` | The scavenge table that describes it (§3.12), or none. |
+| `parent` | The place it is inside, or none. |
+| what happened there | Whether it's depleted (§3.12), when the party last left it, where the party came in from, the enemies left there, and an arrival roll made ahead of time (§3.15). |
+
+The party's **current place** is one record's `id`, or *en route* during a
+journey (`RESOLUTION.md` §2.5), or unknown until the first one is set.
+
+**Only a move sets the current place.** That is a `move` beat
+(`RESOLUTION.md` §2.3) or a move the player makes in the HUD. The Scene
+Tracker's location is a name read out of prose by a small model. It is a second
+opinion (below), never the key.
+
+**Which place a name means.** The beat pass can say outright that the words
+name a new place ("a house", "the next house", "I cross the street and enter the
+house"), and then step 4 applies (`RESOLUTION.md` §2.9): only the sentence can
+tell a second house from the first. Otherwise, names are compared ignoring case,
+articles, and punctuation, in this order:
+
+1. **A nearby place with that name or alias.** Nearby is, closest first: the
+   current place, the places inside it, the others inside the same parent, the
+   places it is inside, and the places visited since the last journey that
+   aren't inside another, latest first. Rooms are left out of that last group: "upstairs" in
+   this house is never the upstairs of the house next door.
+2. **An authored place that isn't inside another**, wherever it is. "Junction
+   Market" means Junction Market from anywhere. "The basement" doesn't mean a
+   basement across town, so an authored place inside another is matched only
+   when nearby.
+3. **The beat pass's answer.** The pass is given the nearby places, and every
+   other known place whose name, alias, or `kind` (its name and aliases) shares
+   a word with the message, each with when the party last left it. It says
+   which one the words mean, or none (`RESOLUTION.md` §2.9). This is how "the
+   chemist we hit yesterday" finds the pharmacy, and "the Larkin building" the
+   Larkin Street block.
+4. **A new place.** The fork creates a record with the name as written.
+
+- **Leaving with nowhere named** ("I get out of there") goes to the place this
+  one is inside; if it is inside none, back to the place the party came in
+  from; and if that was the road, to a new place outside it ("Outside the
+  pharmacy").
+- **A vehicle the party travels in isn't a place.** Getting in or out of it is
+  no move, and the journey begins when it sets off. A vehicle that isn't
+  theirs, the cruiser at the curb, is a place like any other until they take
+  it.
+- **Moving to where the party already is** changes nothing and rolls nothing.
+- **The `kind` is set once**, when the record is created, by the scavenge table
+  whose `name` or an alias appears in the place's name as whole words; the
+  longest match wins. A name doesn't give a place the kind of the place it is
+  inside: the pharmacy's back room isn't a second pharmacy. With no match the
+  `kind` is unset until the player picks one with "Search as…" (§3.12). From
+  then on it stays: the apartment searched as an apartment block is one.
+
+**Correcting a place.** The HUD shows the current place's name, `kind`, and
+parent. The player can:
+
+- **say it's another known place.** The name used becomes an alias of that
+  place. Until the next message is sent, this corrects a misread `move`: the
+  wrong place's roll is void and the right one's entry resolves
+  (`RESOLUTION.md` §2.10). After that the story has moved on, and nothing is
+  undone: the two records merge, and a fight under way goes on. The merged
+  place is depleted if either was, and keeps the enemies left at both, the
+  later leaving time, and the places inside either.
+- **say it's a new place**, when a name matched one it shouldn't have. The
+  same correction the other way: until the next message, the entry resolves
+  again for a new record; after it, the new record starts from here, and what
+  has already happened stands.
+- **rename it.** The old name stays as an alias. Rolls stand.
+- **change its `kind` or parent**, until it has been searched. Rolls already
+  made stand.
+
+**When the Scene Tracker disagrees.** Prose can move the party without a
+`move`: they're dragged off, or the scene skips ahead. The fork doesn't commit
+that by itself. When the Scene Tracker's location changes:
+
+- a name that contains a name, alias, or `seenAs` of the current place, or of a
+  place it is inside, agrees ("Kitchen, apartment 202" in Apartment 202),
+  unless it is another known place's name;
+- the first name after a move is added to the `seenAs` of the place moved to,
+  unless it names another known place. It usually describes where the party
+  just went. When it doesn't ("Back alley", because the reply had them chased
+  out of the pharmacy), the mistake goes no further: `seenAs` is never read
+  against the player's words, so "I run into the back alley" is still a move;
+- anything else, outside a journey, is shown: *Scene says: Back alley.* with
+  **Move there** and **Same place**. Move there is a move like any other, with
+  its arrival roll. Same place adds the name to `seenAs`. Left alone, nothing
+  changes, and the same name isn't asked about twice.
+
+So every roll stays tied to something the player chose, and the model can't
+move the party by narrating it.
+
+**The first place.** A chat opens somewhere, and no `move` said so. The Scene
+Tracker's first location is shown the same way, and accepting it sets the
+current place with no arrival roll: the opening scene already says who is
+there. The first `move` sets it too, and rolls as usual.
+
+**Places inside places.** A place entered from within another (upstairs, a back
+room, a basement, one apartment in a block) has that place as its `parent`.
+The beat pass says so with the move (`RESOLUTION.md` §2.9); the HUD asks when a
+move is made there.
+
+- **Being inside counts as being there.** While the party is in the back room
+  it hasn't left the store: the store's `rearmHours` don't start, a vendor's
+  visit doesn't end, and a wandering vendor there isn't discarded.
+- **Going back out into the parent isn't an arrival**, if the party has been in
+  it since it came inside. Nothing rolls, but enemies left there are still
+  there and are met (§3.15). A parent the party hasn't been in yet, because it
+  climbed in upstairs, rolls its arrival the first time.
+- **A move passes through the places between.** From the basement to the street
+  goes through the building; from the street to the basement does too; from
+  one apartment to the next goes through the block. Each is entered in turn by
+  the rules above, and one where something waits or arrives stops the move
+  there. The others pass without a word.
+- **A listed route skips them.** A `move` that names an exit in the `terrain` of
+  the place it leaves or of a place it passes ("up the fire escape") goes
+  straight there. A place inside that has terrain of its own is reached only
+  through its own exits: the fire escape doesn't lead to the basement. A place
+  with none gets the way in added to its exits, so the party can leave as it
+  came. A route the state doesn't list ("through a window") is an `opening`,
+  and the model judges it (`RESOLUTION.md` §2.4a).
+- **Encounter data is inherited** from the nearest parent that has any
+  (§3.15), through as many levels as there are. Terrain and searches aren't:
+  each place has its own.
+- **A thing searched but not entered** is a place inside the current one: the
+  cruiser at the curb. Searching it is not a move, so there is no arrival
+  roll, and there is one of each `kind` per place: a second cruiser on the
+  same street is the same record. Entering it is a `move` like any other.
+
+**On the road** there is no place. Leaving on a journey starts the clocks of
+the places left. A new destination gets its record on arrival. Enemies left
+behind on the road are gone, unless `unique`.
+
+**`places[]`** — optional. A world can name places in advance. They are
+starting records, copied into campaign state at bootstrap (§4.1):
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | snake_case, unique among places. The slug of `name`. |
+| `name` | string | yes | Matching the place's lorebook naming. |
+| `aliases` | string[] | no | Other names it goes by. For a place that isn't inside another, only names that mean this place anywhere. |
+| `kind` | string | no | A scavenge table `id` (§3.12). Absent ⇒ none; the name isn't matched. |
+| `parent` | string | no | The `id` of the place it is inside. |
+| `note` | string | no | One line, observable register, used instead of the `kind`'s `note`. |
+| `encounters` | object | no | As in §3.15, used instead of the `kind`'s. |
+| `terrain` | object | no | As in §3.12, used instead of the `kind`'s. |
+
+Author the places where being that place matters: a settlement with a trader, a
+landmark, a basement that has to be a dead end. The rest of the world is
+covered by kinds, and gets its records as the party walks into it.
 
 ---
 
@@ -1153,8 +1336,10 @@ the same picture of what the starting values are *for*.
 
 On the first RPG action in a chat with no campaign state (pristine), the consumer
 reads the carrier and **snapshots the whole payload** into the chat's campaign
-state: `system`, `items`, and `bestiary` as the campaign's rules, and `sheets`
-and fixed-vendor `stock` as its starting state. Stateful inventory lines are
+state: `system`, `items`, `bestiary`, `scavenge`, and `encounterTables` as the
+campaign's rules, and `sheets`, fixed-vendor `stock`, and `places` as its
+starting state. A fixed vendor's `location` that isn't a place `id` is matched
+to a place by name, or becomes a new place record with that name (§3.16). Stateful inventory lines are
 expanded into individual copies with consumer-assigned ids (§3.11). Fixed vendors'
 `funds` roll on their first refresh (§3.10.2). It records a content hash of the
 carrier alongside the snapshot.
@@ -1209,8 +1394,9 @@ When the encounter ends, the sheets' changes from the working copy are committed
 (§4.4), recovery rolls for spent `direct`-feed ammunition resolve (§3.8.3), loot
 rolls resolve into inventory, and the instances are discarded, except those
 left at the place. Enemies still alive that the party escaped from, lost, or
-walked away from are recorded at the place where the encounter ended, with
-their HP and statuses, and re-entry meets them there (§3.15). Enemies that broke
+walked away from are recorded at the place where they were left, with
+their HP and statuses, and re-entry meets them there (§3.15). On the road there
+is no place to record them, and they are gone (§3.16). Enemies that broke
 and fled on their own are gone, unless `unique` (§3.5). Loot that would
 push a sheet over its carry limit (§3.13) stays on the ground for the player to
 pick through.
@@ -1231,6 +1417,8 @@ Campaign state changes only at **commits**:
   and the vendor's funds all change, §3.10);
 - a fixed vendor's funds refresh, or a wandering vendor spawns (§3.10.2);
 - a search resolves, including depleting the place (§3.12);
+- the current place changes, or a place record is created, renamed, corrected,
+  merged, or given a `kind`, parent, or alias (§3.16);
 - an arrival roll resolves, made on entering or ahead of time, or the party
   leaves a place (starting its `rearmHours`); an encounter ends with enemies
   left at a place; recorded enemies are discarded when `rearmHours` run out
@@ -1269,7 +1457,9 @@ what it turned up. After an arrival roll: what is here, with the group's
 `note`, or that nothing is (§3.15). With `system.exertion`: each party member's stamina beside
 HP. Each status a party member has, one line each with its `note` and what it
 stops (`Maya — broken arm: hand strapped to her chest; can't carry anyone`). Each companion's standing order, one line each (`Maya — order: covering
-the door`). The current place's exits (§3.12). During combat it adds the
+the door`). The current place by its `name`, with the place it is inside
+(`Basement, in the Larkin Street block`), its exits (§3.12), and the known
+places inside it. During combat it adds the
 encounter: each instance's name, rough condition, range band (and who it's
 engaged with), awareness, and `note`, plus any boss `phases` note that has
 fired, each party member's stress level with its `note` (§3.2), whether the
@@ -1364,8 +1554,14 @@ Absence never errors, matching every other seam:
 - `system.carry` declared but a party sheet has no `carry.max` ⇒ that sheet has no
   limit; warning. A starting load above the limit seeds anyway, with a warning;
   nothing more can be picked up until it's under.
-- No Scene Tracker location ⇒ depletion is skipped, and trade with fixed vendors
-  goes through an explicit trade action (§3.10.3, §3.12).
+- Current place unknown (no `move` or HUD move yet) ⇒ no arrival rolls,
+  depletion is skipped, and trade with fixed vendors goes through an explicit
+  trade action (§3.10.3, §3.12, §3.16). No Scene Tracker ⇒ nothing to disagree
+  with: moves set the current place as usual.
+- No `places` ⇒ every place record is created in play. A `places` entry with no
+  `id` or `name`, or with an `id` already used, is dropped; warning. A `kind`
+  naming no scavenge table is treated as none; a `parent` naming no place, or
+  closing a loop, is dropped; warning.
 - A weapon with no `combat` block has no accuracy modifier and does no damage
   (`RESOLUTION.md` §4.7). An unknown band key in `accuracy` is ignored.
 - `system.stress` with a `check` that names no declared proficiency ⇒ no one
@@ -1403,13 +1599,15 @@ Absence never errors, matching every other seam:
 1. **World Seed** — a new §2i *RPG System* (resources, proficiencies, slots,
    item catalog with weapons, ammunition, and weights, bestiary, currency,
    settlement vendors and wandering vendor types, scavenge tables with their
-   terrain and encounter chances, encounter tables, travel, carry tiers),
+   terrain and encounter chances, encounter tables, named places, travel, carry
+   tiers),
    plus a *Starting Build* field in §3 (protagonist) and in §4 (each statted NPC),
    including carry limit.
 2. **Interviewer** — elicits the stat system for the world's genre (proposing
    the main / secondary / ranged slot default, §3.2, and asking what the world
    uses as money, which settlements trade, what kinds of place are worth
-   searching, and how dangerous each is), then
+   searching, how dangerous each is, and which particular places matter by
+   name), then
    **derives** a proposed starting build from the protagonist description and
    presents it with its reasoning, for the player to confirm or adjust. The coma
    and ex-SAS case is the model example: a weakened `current` with the reason
@@ -1520,6 +1718,14 @@ Absence never errors, matching every other seam:
       entry is a bestiary id with `count` ≥ 1, and every `vendor` a `wandering`
       vendor. `band`, `awareness`, and `on` use only their listed values; every
       chance is in `0–1` and `rearmHours` ≥ 0.
+- [ ] Every place `id` is the slug of its `name` and unique; every `kind` names a
+      scavenge table and every `parent` a place, with no loops. Names match the
+      lorebook's. A place that isn't inside another has no name or alias that
+      is only a kind of place ("the pharmacy", "the market"). Two places inside
+      the same parent share no name or alias.
+- [ ] Every fixed vendor's `location` is a place `id`, or the plain name of a
+      place nothing else needs to refer to. A settlement authors its
+      `encounters`, so the `fallback`'s never apply to it.
 - [ ] Danger agrees with the place's `note` and the World Seed: a place
       described as overrun has a high `arrival`, a safe house's chances are
       near `0`. An `unaware` group's `note` says why it hasn't noticed. A
@@ -1932,7 +2138,7 @@ when half of them are down, and they can be talked down; the dead can't.
   ],
   "vendors": [
     { "id": "junction_trader", "kind": "fixed", "name": "The Junction Trader", "npc": "sal_moreno",
-      "location": "Junction Market",
+      "location": "junction_market",
       "funds": { "base": 300, "spread": 150 }, "fundsRefresh": "visit",
       "stock": [
         { "item": "round_9mm", "qty": 120 },
@@ -1949,7 +2155,7 @@ when half of them are down, and they can be talked down; the dead can't.
       "buys": ["firearm.*", "ammo.*", "consumable.*"],
       "note": "Cash only. Won't touch anything that's been bitten." },
     { "id": "okoro_gunsmith", "kind": "fixed", "name": "Okoro Gunsmithing", "npc": "daniel_okoro",
-      "location": "Northgate Settlement",
+      "location": "northgate_settlement",
       "funds": { "base": 600, "spread": 300 }, "fundsRefresh": "day",
       "stock": [
         { "item": "beretta_m9", "qty": 1, "price": 1400 },
@@ -2027,6 +2233,22 @@ when half of them are down, and they can be talked down; the dead can't.
     { "id": "anywhere_else", "name": "Anywhere else", "fallback": true, "depletes": false,
       "loot": [ { "item": "dollar", "chance": 0.15, "qty": { "base": 5, "spread": 4 } } ],
       "encounters": { "table": "urban_dead", "arrival": 0.25, "perHour": 0.05, "noise": 0.35 } }
+  ],
+  "places": [
+    { "id": "junction_market", "name": "Junction Market", "aliases": ["Junction"],
+      "note": "Stalls under the overpass, a guard on each ramp.",
+      "encounters": { "table": "urban_dead", "noise": 0.1 },
+      "terrain": { "exits": [ { "label": "north ramp" }, { "label": "south ramp" } ] } },
+    { "id": "northgate_settlement", "name": "Northgate Settlement", "aliases": ["Northgate"],
+      "note": "Shipping containers welded into a wall. The gate shuts at dusk.",
+      "encounters": { "table": "urban_dead", "noise": 0.05 },
+      "terrain": { "exits": [ { "label": "main gate", "door": true }, { "label": "drainage culvert" } ] } },
+    { "id": "larkin_street_block", "name": "Larkin Street block", "aliases": ["Larkin block"],
+      "kind": "apartment_block" },
+    { "id": "larkin_street_basement", "name": "Larkin Street basement", "aliases": ["basement", "boiler room"],
+      "kind": "basement", "parent": "larkin_street_block",
+      "note": "Ankle-deep water, and something moving in it.",
+      "encounters": { "table": "urban_dead", "arrival": 0.7, "perHour": 0.02, "noise": 0.3, "rearmHours": 72 } }
   ]
 }
 ```
@@ -2041,7 +2263,7 @@ when half of them are down, and they can be talked down; the dead can't.
 | Director-card tag, alias coverage, `</style_contract>`, `[[WORLD_CALENDAR]]` | `WORLD_FORGE_SYNC.md` |
 | `[[DICE_TABLES]]` carrier, roll-table payload, dice-oracle injection | `DICE_ORACLE.md` |
 | `[[BODY_CYCLES]]` carrier, cycle seed payload | `BODY_CYCLES.md` |
-| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, and encounters | this document |
+| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, encounters, and places | this document |
 | Item `type` / `nature` vocabulary, possession and legality checks on weapons and money | `OUTCOME_AUTHORITY.md` (Draft) |
 | Dice, math, modifiers, time, combat, attempt parsing — how the engine uses this payload | `RESOLUTION.md` (§2–§4 Draft, rest Placeholder; fork-owned) |
 | Who decides outcomes; what `{{user}}`'s message can change | `OUTCOME_AUTHORITY.md` (Draft) |
@@ -2075,22 +2297,19 @@ not trip `BODY_CYCLES.md` §7.1's generic-carrier trigger (§1.3).
   the **player** writes is a `gear` beat with `op: reload`, `refill`, or `mode`,
   resolved before generation (`RESOLUTION.md` §2.3). Still open: the HUD
   control, and reloads the model narrates for other characters.
-- **Location identity.** Scavenge depletion and fixed-vendor trade both key off
-  the Scene Tracker's current location as a free-text string. Two names for the
-  same pharmacy deplete separately, and a vendor's `location` must match
-  verbatim. The search action (§3.12) leans on it harder: the location is what
-  the HUD matches to decide which searches to offer. A stable location id (the
-  way `MEMORY_CONTRACT.md` gives NPCs one) is likely needed before v1. It would
-  also open an additive producer field later: authored named places, each
-  listing the scavenge tables it offers, so a known pharmacy offers its search
-  without any name matching. **Places inside places** sharpen it: upstairs in a
-  house, the back room of a store. Is each its own location with its own
-  encounter chance and depletion, or does it share its parent's?
-  (`RESOLUTION.md` §2.11 example C rolls arrival for both in one turn.) Terrain
-  (§3.12) leans on the same matching: the basement under an apartment block
-  needs its own record to be a dead end. *Partly settled 2026-12-12:* a place
-  that matches no table uses the encounter data of the place it was entered
-  from, with its own re-entry record and default terrain (§3.15).
+- ~~**Location identity.**~~ Resolved 2026-12-21 (§3.16): the fork keeps a
+  record per place with a stable `id`, a `kind`, and a `parent`; only a move
+  sets the current place; places inside places inherit encounter data from
+  their parent; worlds may author `places[]`.
+- **Room by room.** Every place inside a place rolls its own arrival and has
+  its own search, so a player who works through a house one room at a time
+  meets more and finds more than one who searches the house. Whether that is
+  fair play or needs a limit (a cap per parent, chances that shrink with
+  depth) is for play-testing.
+- **Sharing place ids with npc-memory.** The `npcmem` turn tag's `location` is
+  a free-form label (`MEMORY_CONTRACT.md`). Recording the place `id` there
+  would let a character remember where something happened under every name the
+  place goes by. A change to that contract, and its own round.
 - ~~**Matching a search to a table.**~~ Resolved 2026-11-11: a search is an
   explicit HUD action (§3.12). Free prose only suggests the matching action and
   never rolls a table; the manual "Search as…" choice covers places whose names

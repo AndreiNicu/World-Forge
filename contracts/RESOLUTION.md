@@ -1,6 +1,6 @@
 # Resolution Contract — how attempts become outcomes
 
-**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-12-12
+**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-12-21
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RESOLUTION.md`.
@@ -135,6 +135,9 @@ on who they are:
   setting out for one. The road between two places is one journey (§2.5), not a
   new place at every bend. Changing distance to an enemy inside a fight ("I
   back away", "I rush him") is a `position` beat (§2.3).
+- **Getting in or out of the party's own vehicle** ("I get back in the car") is
+  `flavor`. A vehicle they travel in isn't a place. Driving off is a `move`
+  with `journey: true`.
 - **Questions to the narrator** ("Is there anything useful in the room?") are
   perception: `flavor`. The answer comes from the state
   (`OUTCOME_AUTHORITY.md` §5): what's in plain sight, and for a place not yet
@@ -157,7 +160,7 @@ Twelve kinds, grouped by the route each one takes.
 | Kind | What it is | Example | Rolls? | What the fork does |
 | --- | --- | --- | --- | --- |
 | **Passed through** | | | | |
-| `flavor` | Pausing, looking around or looking for something, breathing, thinking, feeling; negated actions, questions to the narrator, and travel along the way (§2.2). No change to the world. What `{{user}}` perceives *in* the world, or expects someone else to do, is a `claim` (§2.4a). | "I paused a bit to look around", "looking if there was anything to loot", "I don't go in yet" | no | Nothing. The model narrates it. A question to the narrator carries `question: true`, and the fork offers the place's search action beside the answer. |
+| `flavor` | Pausing, looking around or looking for something, breathing, thinking, feeling; negated actions, questions to the narrator, travel along the way, and getting in or out of the party's own vehicle (§2.2). No change to the world. What `{{user}}` perceives *in* the world, or expects someone else to do, is a `claim` (§2.4a). | "I paused a bit to look around", "looking if there was anything to loot", "I don't go in yet" | no | Nothing. The model narrates it. A question to the narrator carries `question: true`, and the fork offers the place's search action beside the answer. |
 | `intent` | A plan or decision about later: *will*, *going to*, *decide to*, *want to*; and conditionals that aren't about readiness (§2.2). | "I decided that I will search them", "If he agrees, I'll buy two" | no | Nothing in v0. A plan is not an action. |
 | `speech` | Words `{{user}}` says, quoted or reported, and gestures to someone; instructions to party members, spoken or narrated (§2.2). | "Anyone in here?", "Maya, cover the stairs", "I wave her over" | no | Nothing by default; quoted words are never checked for claims. An instruction carries `asks`, and the fork checks it against the ally's own state (§2.2). A line meant to make someone do something they otherwise wouldn't (persuade, lie, intimidate) is labeled `check`, not `speech`; a line about buying, selling, or a price is labeled `trade`. |
 | **Checked, then committed** | | | | |
@@ -165,7 +168,7 @@ Twelve kinds, grouped by the route each one takes.
 | `gear` | A deterministic action with an item or the party's own gear. The beat names the operation in `op` (below). | "I drink a dressing", "I swap magazines", "I take the shotgun it dropped", "I go through his pockets", "I hand Maya the dressing" | only `refill` in an encounter | Runs the legality check for that `op` (`OUTCOME_AUTHORITY.md` §4.1a), then makes the matching commit (`RPG_STATS.md` §4.4). A `refill` inside an encounter makes the check `RPG_STATS.md` §3.8.4 asks for. A `take` of a catalog item no roll placed commits nothing and brings up the place's search action (§2.4a). |
 | `position` | Inside an encounter, changing distance to an enemy without leaving the place: closing in, backing off, falling back across the room. | "I back away from it", "I rush him", "I fall back to the stairs" | only to disengage | Checks it's possible, then moves one range band toward the target or away, two with `dash` (§3.3). Backing away from an enemy engaged with you is disengaging, which is a check. Outside an encounter there are no bands, and the beat is `flavor`. |
 | **The world's roll** | | | | |
-| `move` | Entering or leaving a distinct place: a room, a building, a street, an area; or setting out for one it doesn't reach in the same beat, which starts a journey (§2.5). | "I entered apartment 202", "We drive back to camp" | **yes** | Commits the new location, makes the **arrival roll** (§2.5), and offers the place's HUD actions (search, trade). A journey makes the **journey roll** instead; arriving is its own `move`. |
+| `move` | Entering or leaving a distinct place: a room, a building, a street, an area; or setting out for one it doesn't reach in the same beat, which starts a journey (§2.5). | "I entered apartment 202", "We drive back to camp" | **yes** | Finds which place is meant, or creates it, and commits it as the current place (`RPG_STATS.md` §3.16); makes the **arrival roll** (§2.5); and offers the place's HUD actions (search, trade). A journey makes the **journey roll** instead; arriving is its own `move`. |
 | `wait` | Time passing: resting, sleeping, waiting, holing up. | "We hole up for the night", "I wait an hour" | **yes** | Makes the **time roll** for something finding the party (§2.5), and advances time once time exists (§1). A cut point when the roll interrupts (§2.6). |
 | **The player's roll** | | | | |
 | `check` | An action whose outcome is uncertain and matters: against resistance, risk, or opposition. Includes firing a weapon, using an ability, and talking someone into something. | "I force the door", "I sneak past", "I fire three shots", "I use Triage on Maya", "I talk the guard into letting me through" | **yes** | Runs the legality check (a loaded weapon, an ability's `cost`), then rolls. `with` names the item or ability the action uses; without one, the weapon in hand (§2.7). How the check is chosen and resolved is the core roll (§4). A repeated action carries a `count` (§2.9). |
@@ -290,8 +293,8 @@ roll it would make anyway (§2.5).
   the turn ends there (§2.6).
 - **Somewhere else.** A presence perceived in a place `{{user}}` isn't in
   ("upstairs", "next door") makes that place's arrival roll now. The result is
-  pinned to the place and used when `{{user}}` enters, so going to investigate
-  doesn't roll again. It counts as that place's arrival roll for re-entry
+  pinned to the place's record (`RPG_STATS.md` §3.16) and used when `{{user}}`
+  enters, under whatever name, so going to investigate doesn't roll again. It counts as that place's arrival roll for re-entry
   (`RPG_STATS.md` §3.15). Nothing has met `{{user}}` yet, so it doesn't cut.
 - **The roll decides what; the player only prompted whether.** If it turns up
   something, that is what the player heard. The fork's own roll confirms the
@@ -374,6 +377,12 @@ a turn of the wheel isn't a place. So a journey rolls once, as a whole:
 - If the journey roll finds something, the turn ends on the road (§2.6). If not,
   the journey is quiet, however many messages the player spends on it.
 - Arriving is its own `move`, with its own arrival roll.
+- **A move passes through the places between**, unless it takes a route the state
+  lists: from the basement to the street goes through the building. Each is
+  entered in turn, and whatever waits or arrives in one ends the turn there
+  (§2.6; `RPG_STATS.md` §3.16).
+- En route, the party is in no place (`RPG_STATS.md` §3.16). Enemies it leaves
+  behind on the road are gone, unless `unique`.
 - A skip the fork carries out ("(OOC: skip ahead to the settlement)") makes the
   journey roll first, then jumps to the arrival. A skip passes over the
   narration, never the road (`OUTCOME_AUTHORITY.md` §1.2).
@@ -389,8 +398,9 @@ of travel are deferred (`RPG_STATS.md` §7).
 **The data is authored in `RPG_STATS.md` §3.15.** Each kind of place carries
 its chances (`arrival`, `perHour`, `noise`) and names an encounter table that
 says what comes: weighted groups of bestiary entries, each with its starting
-band, awareness, and whether it ambushes. A place inside another that matches
-no kind uses the data of the place it was entered from. Re-entering a place
+band, awareness, and whether it ambushes. A place with no data of its own uses
+that of the place it is inside. Going back out into the place it is inside
+isn't an arrival (`RPG_STATS.md` §3.16). Re-entering a place
 meets whatever the party left there, and otherwise rolls arrival again only
 after the place's `rearmHours`. Where a place has no encounter data, a `move`
 commits the location and offers the place's actions with no arrival roll and a
@@ -529,7 +539,10 @@ classification pass (`OUTCOME_AUTHORITY.md` §4.1b), with the same discipline:
 something, whether it succeeds, or what is in a place. The fork does all of that
 deterministically.
 
-- **Input:** `{{user}}`'s message, the current location, `{{user}}`'s equipped
+- **Input:** `{{user}}`'s message, the current place, the nearby places and every
+  other known place whose name, alias, or kind shares a word with the message,
+  each with its `id`, names, kind, parent, and when the party last left it
+  (`RPG_STATS.md` §3.16), `{{user}}`'s equipped
   items by name and type, their abilities by name, the names of characters
   present and which of them are party members, and this vocabulary.
 - **Output:** the beats in order, each with its kind and only the fields that
@@ -554,12 +567,28 @@ deterministically.
   | `stance` | The axis it sets (`weapon`, `noise`, `cover`, `posture`, `carrying`) with its value, or `at_ease: true`; `object` if a weapon is named; `when` for a conditional (§2.7). |
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
-  | `move` | `to`; `journey: true` when it sets out for a place it doesn't reach in the same beat; `leaves`, as for `position`. |
+  | `move` | `to`, as written, left out when leaving with nowhere named; `known`, `new`, and `in` (below); `via`, the way taken when the words name one ("up the fire escape", "through a window"); `journey: true` when it sets out for a place it doesn't reach in the same beat; `leaves`, as for `position`. |
   | `wait` | `duration` as written ("for the night", "an hour"). |
   | `check` | `target` if there is one; `with` when the clause names the item or ability it uses; `count` when the clause repeats the action ("three shots" is three trigger pulls); `declaresResult: true` when the clause stated its own outcome (§2.4); `skill`, a proficiency key from the world's declared list, when the check isn't an attack or an ability and one fits (§4.2); `steady: true` when the clause steadies `{{user}}`'s own nerves (§4.4); `suppress: true` for fire meant to pin rather than hit ("I keep their heads down") (§3.4b); `called: legs` for a shot at the legs (§3.4c). |
-  | `search` | `place`. |
+  | `search` | `place`, as written; `known`, `new`, and `in` (below). |
   | `trade` | `vendor` if named; `gives` and `wants` as written (items, amounts); `quoted: true` for a quoted offer. |
-  | `claim` | `about` (§2.4a). For `outcome`, `own: true` when it's the result of `{{user}}`'s own `check`. For `state`, the quantity it contradicts where it can (`"rounds"`, `"hp"`). For `presence`, `perceived: true` when it's something `{{user}}` senses, `absent: true` when it says nothing is there, and `place` when it names somewhere other than here. |
+  | `claim` | `about` (§2.4a). For `outcome`, `own: true` when it's the result of `{{user}}`'s own `check`. For `state`, the quantity it contradicts where it can (`"rounds"`, `"hp"`). For `presence`, `perceived: true` when it's something `{{user}}` senses, `absent: true` when it says nothing is there, and `place` when it names somewhere other than here, with `known`, `new`, and `in` (below). |
+
+  **`known`, `new`, and `in`** say which place the words mean. `known` is the
+  `id` of the listed place they name. `new: true` says the words name a place
+  other than every one listed, even one with the same name: "a house", "the
+  next house", "I cross the street and enter the house". Both are left out
+  when the words don't settle it. For
+  a place not listed, `in` is the listed place it is inside, or the `to` of an
+  earlier `move` in the same message: "I stepped into the house… I went
+  upstairs" gives `to: "upstairs"`, `in: "the house"`. "The apartment next
+  door" is `in` the same block as this one. Telling which place a phrase names
+  is labeling, like matching "rifle" to the carbine. The fork creates the place
+  when told `new`. Otherwise it compares names first, uses `known` only when
+  that finds nothing, and creates the place when neither does
+  (`RPG_STATS.md` §3.16). It checks `via` against the exits it has: a listed
+  one is taken, and any other makes the `move` depend on an `opening`, which
+  the model judges (§2.4a).
 
   The pass labels a take as `gear` with `op: take` either way. Whether a roll
   placed the item is the fork's lookup, not the pass's judgment. Objects are
@@ -608,6 +637,12 @@ in, I didn't enter"). That is a correction of parsing, not of outcome
   the corrected beat resolves fresh.
 - A correction that leaves the kind and target the same keeps the pinned roll.
   Relabeling a beat is not a way to re-roll it.
+- **The wrong place** is a correction too ("that's the pharmacy from
+  yesterday"): it changes the `move`'s target, so its roll is void and entering
+  the right place resolves by that place's record. That holds until the next
+  message is sent. After it, the two records merge and what happened stands, so
+  a correction can't erase a fight that has begun. Renaming a place changes no
+  target, and the roll stands (`RPG_STATS.md` §3.16).
 - A correction recomputes what is folded, marked, and sent. Because nothing was
   deleted, a misparse costs one click, not the player's prose.
 
@@ -673,8 +708,8 @@ Beats 1–4 as in A, then:
 | --- | --- | --- | --- |
 | 1 | "I stepped into the house" | `move` | Location → the house; arrival roll; [Search House] offered |
 | 2 | "looking if there was anything around to loot" | `flavor` | None. Looking isn't searching, and beat 1 already offered the search action. |
-| 3 | "I thought I heard noises upstairs" | `claim: presence`, `perceived`, `place: upstairs` | Asks for upstairs' arrival roll now; the result is pinned to upstairs |
-| 4 | "I went to investigate" | `move` | Location → upstairs; uses the pinned roll |
+| 3 | "I thought I heard noises upstairs" | `claim: presence`, `perceived`, `place: upstairs`, `in: the house` | Creates upstairs, inside the house. Asks for upstairs' arrival roll now; the result is pinned to upstairs |
+| 4 | "I went to investigate" | `move`, `to: upstairs`, `in: the house` | Location → upstairs, the same record; uses the pinned roll |
 
 - **The house holds something:** the turn ends at the door; beats 2–4 are
   folded as *Not reached*, and upstairs isn't rolled.
@@ -683,9 +718,10 @@ Beats 1–4 as in A, then:
   model's copy, and beat 4 walks into it, which ends the turn. If it finds
   nothing, beat 3 is marked, the model is told upstairs is quiet, and beat 4
   finds an empty floor. Either way upstairs is rolled once, and the model never
-  decides what made the noise. Upstairs matches no kind of place, so it rolls
-  with the house's data (`RPG_STATS.md` §3.15). Two arrival rolls in one turn
-  are an open question (§2.13).
+  decides what made the noise. Upstairs has no `kind`, so it rolls with the
+  data of the house it is inside (`RPG_STATS.md` §3.15). Coming back down
+  isn't an arrival, and the house isn't rolled again (`RPG_STATS.md` §3.16).
+  Two arrival rolls in one turn are an open question (§2.13).
 
 **D. Shots, a click, and a reload, in a fight.** `{{user}}` holds the §8 Glock
 with **2 rounds** in the inserted magazine, an **empty** spare magazine, and 11
@@ -905,8 +941,13 @@ shows the offer $50 short, and nothing changes hands.
   stated attempt is an attempt", and the engine block's "the player's
   description of the world is a proposal", `OUTCOME_AUTHORITY.md` §5). HUD
   actions still work when chosen by hand.
-- **No location signal:** a `move` can't commit a location. No arrival roll,
-  no place actions; the manual "Search as…" choice still works.
+- **No beat pass, for places:** the player can still move in the HUD, which
+  commits the place and rolls its arrival like a `move`. Until something sets
+  the current place it is unknown: no arrival roll and no place actions, but
+  the manual "Search as…" choice still works (`RPG_STATS.md` §3.16).
+- **No Scene Tracker location:** moves set the current place as usual. A scene
+  that moves the party in prose goes unnoticed until the player moves in the
+  HUD.
 - **No encounter data** for the place: the location commits and actions are
   offered, with no arrival roll. A journey is quiet, and a perceived presence
   passes through to the model as a proposal (§2.4a, §2.5).
@@ -936,7 +977,7 @@ Each is recorded once, in the file that will settle it.
 
 | Question | Where |
 | --- | --- |
-| Places inside places with their own authored data (the basement under a block) | `RPG_STATS.md` §10, under location identity |
+| Room by room: whether places inside places need a limit on rolls and searches | `RPG_STATS.md` §10 |
 | Encounter depth: time of day, route kinds, survivors, pursuers that search | `RPG_STATS.md` §7 |
 | World-authored stances | `RPG_STATS.md` §10 |
 | Split parties | `RPG_STATS.md` §10 |
@@ -1546,10 +1587,20 @@ Decided 2026-11-19.
   the encounter (`RPG_STATS.md` §3.15).
 - **Terrain is data, never narration.** Each kind of place may author
   `terrain` (`RPG_STATS.md` §3.12): its exits, whether it has a chokepoint, and
-  whether it has cover. The fork records a place's terrain when the party
-  enters it, matched the way a search is (`RPG_STATS.md` §3.12), and the state
+  whether it has cover. A named place may author its own. The place's record
+  says which applies (`RPG_STATS.md` §3.16), and the state
   block lists the exits. An unauthored place has two exits, cover, and no
   chokepoint.
+- **One dash, one place.** Running from the basement to the street is a dash into
+  the building and another out of it, each its own action, with whatever is in
+  the building met on the way. A listed exit that leads straight out (the fire
+  escape) takes one (`RPG_STATS.md` §3.16).
+- **Known places inside this one can be run into.** The state block lists them
+  beside the exits: the basement under the block. Going there is a dash like
+  one through an exit, but it isn't a way out, and doesn't stop a place from
+  being a dead end. A room nobody has authored or visited, declared mid-chase
+  ("I duck into the back office"), is an opening for the model to judge
+  (§2.4a).
 - **An exit the record doesn't have isn't there.** A `move` through it fails,
   and the attempt spends the action (§3.2a). The model narrates the exits the
   state lists. This is what keeps a dead end from being sourceless adversity
@@ -2129,7 +2180,7 @@ who pursue then start a chase, priced in the last row.
 ## 5. Boundary with the producer
 
 World Forge authors **starting values and world data** (stats, items, sheets,
-bestiary, vendors, scavenge tables). It never authors resolution rules, never
+bestiary, vendors, scavenge and encounter tables, named places). It never authors resolution rules, never
 emits roll logic, and carries no carrier for this contract. If resolution needs
 a new piece of authored world data (a difficulty table, a weapon's damage
 range, an encounter chance per kind of place), that field is added to
@@ -2140,7 +2191,7 @@ uses it.
 
 | Concern | Governed by |
 | --- | --- |
-| What exists: stats, items, sheets, bestiary (including attacks, speed, tactics, pursuit, feeding, and morale), stamina, rest, statuses, terrain, death paths, economy | `RPG_STATS.md` (Draft) |
+| What exists: stats, items, sheets, bestiary (including attacks, speed, tactics, pursuit, feeding, and morale), stamina, rest, statuses, places and terrain, encounters, death paths, economy | `RPG_STATS.md` (Draft) |
 | Who decides: attempts vs. results, pinned rolls, legality | `OUTCOME_AUTHORITY.md` (Draft) |
 | How an attempt resolves: beats, the exchange budget and the enemy side of a fight, escape, chases, death, wounds and statuses, morale, rest and treatment, the core roll, modifiers, stress, parsing | this document (§2–§4 Draft, rest Placeholder) |
 | Stateless narrative roll tables | `DICE_ORACLE.md` |

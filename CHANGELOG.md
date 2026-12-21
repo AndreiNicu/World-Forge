@@ -13,6 +13,53 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-21 — RPG Stats: places — which place is which (Draft v0) (#108)
+
+Search depletion, vendor visits, terrain, re-entry, enemies left behind, and
+arrival rolls made ahead of time all keyed off the Scene Tracker's location: a
+free-text name a small model reads out of prose. "Apt 202" and "apartment 202"
+were two apartments. The fork now keeps a record per place with a stable `id`,
+and all six key off it. Only a move sets where the party is; the Scene
+Tracker's name is a second opinion the player confirms. Places
+inside places have a parent, and a move passes through the ones between. A world may name places in advance. Drafted ahead
+of both sides; producers must not emit it, and no agent spec changes.
+
+### Added
+- `contracts/RPG_STATS.md` §3.16 — the place record (`id`, `name`, `aliases`,
+  `seenAs`, `kind`, `parent`, what happened there); how a name finds its place
+  (the beat pass can call it new; otherwise nearby, then authored, then the beat
+  pass's pick, then new); leaving with nowhere named; vehicles; correcting,
+  renaming, and merging places; what happens when the Scene Tracker disagrees;
+  the first place of a chat; places inside places, passing through them, and
+  listed routes that skip them; things searched but not entered; the road; the
+  optional `places[]` payload field.
+- `contracts/RPG_STATS.md` §5, §6, §8 — degradation, conformance rules (not in
+  force), and four example places, one of them a basement with its own danger.
+- `contracts/RPG_STATS.md` §10 — two new open questions: whether going room by
+  room needs a limit, and sharing place ids with npc-memory.
+- `contracts/RESOLUTION.md` §2.9 — the beat pass is given the places the message
+  might mean and answers with `known`, `new`, `in`, and `via`. §2.10 —
+  correcting the wrong place, which voids its roll only until the next message.
+  §2.2, §2.3 — getting in or out of the party's own vehicle is `flavor`.
+
+### Changed
+- `contracts/RPG_STATS.md` §3.15 — a place with no encounter data inherits from
+  the place it is **inside**, not the one the party came from, so climbing in
+  through a window doesn't bring the street's danger. A place's own
+  `encounters` come first.
+- `contracts/RPG_STATS.md` §3.12 — a place has one `kind` and is searched as
+  that. "Search as…" is offered only where the kind is unset, and sets it.
+  Depletion is a mark on the place.
+- `contracts/RPG_STATS.md` §3.10.2, §3.10.3 — a fixed vendor's `location` is a
+  place `id` or a name that becomes a place at bootstrap; places inside it
+  count. §4.1, §4.3–§4.5 — bootstrap, left-behind enemies, commits, and the
+  state block follow the record.
+- `contracts/RESOLUTION.md` §2.3–§2.5, §2.11 (example C), §2.12, §2.13, §3.7c,
+  §5, §6 — point at the place record; known places inside this one can be run
+  into mid-chase, and each place passed through is its own dash.
+- `CLAUDE.md` tree line and `contracts/README.md` row for `RPG_STATS.md` mention
+  places (and, in the README, encounter tables).
+
 ## 2026-12-12 — RPG Stats: encounter data — what's there, and what comes (Draft v0) (#107)
 
 The arrival, time, noise, and journey rolls in `contracts/RESOLUTION.md` all
