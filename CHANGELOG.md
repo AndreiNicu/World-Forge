@@ -13,6 +13,21 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-22 — Body cycles merge across active lorebooks (no pipeline behavior change)
+
+With two lorebooks active, each carrying `[[BODY_CYCLES]]`, the Scene Tracker read
+only the first and dropped the other book's cycles (AndreiNicu/SillyTavern#79). It now
+reads all of them. The payload and `schema` are unchanged, and the pipeline still
+emits one carrier, in the World lorebook.
+
+### Changed
+- `contracts/BODY_CYCLES.md` §2 — at most one carrier per lorebook; carriers from
+  several active books merge, and the first cycle for an `id` wins.
+- `contracts/BODY_CYCLES.md` §5.2 — a second cycle on one character is dropped by a
+  schema-1 consumer; this was "unspecified".
+
+---
+
 ## 2026-12-21 — RPG Stats: places — which place is which (Draft v0) (#108)
 
 Search depletion, vendor visits, terrain, re-entry, enemies left behind, and
