@@ -1,6 +1,6 @@
 # Body Cycles Contract — `[[BODY_CYCLES]]`
 
-**Status:** v1 **Established** (both sides) · v2 **Draft** (neither side built) · **Version:** 2 (draft) · **Last updated:** 2026-12-05
+**Status:** v1 **Established** (both sides) · v2 **Draft** (neither side built) · **Version:** 2 (draft) · **Last updated:** 2026-12-22
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/BODY_CYCLES.md`.
@@ -195,16 +195,30 @@ producer never models any of it.
 
 ---
 
-## 2. The carrier: one `[[BODY_CYCLES]]` world-info entry
+## 2. The carrier: a `[[BODY_CYCLES]]` world-info entry
 
-One world-level World Info entry whose `comment` contains the marker token
+A World Info entry whose `comment` contains the marker token
 `[[BODY_CYCLES]]` (mirroring `[[WORLD_CALENDAR]]` and `[[DICE_TABLES]]`); its
-`content` is a single JSON object (§3). At most one per world — if several are
-present, the first returned by the consumer's sorted-entries read wins.
+`content` is a single JSON object (§3). At most one per lorebook.
+
+**Several active lorebooks: the carriers merge.** A session can have more than one
+lorebook active (two worlds, or a world plus a character lorebook), each with its
+own carrier. The consumer reads every enabled carrier and seeds the union of their
+cycles, as npc-memory does with the manifests of several books. Under schema 1 a
+character has one cycle, so when an `id` repeats, within one payload or across
+carriers, the first in the consumer's sorted-entries order wins and the later one is
+dropped with a console warning. A carrier with an unparseable payload is skipped
+with a console warning; the others still seed. *(Before 2026-12-22 the consumer read
+only the first carrier. The payload did not change, so `schema` did not either.)*
+**(v2)** Cycles merge by `(subject, label)` (§3.8) and clocks by `id`; shapes resolve
+within their own payload, before the merge.
+
+The World-Forge pipeline still emits exactly one, in the World (Tier 1) lorebook
+(§6). The merge is for sessions that combine separately built books.
 
 > **Carrier flags — same load-bearing rule as `[[WORLD_CALENDAR]]`
 > (`WORLD_FORGE_SYNC.md` §5.2) and `[[DICE_TABLES]]` (`DICE_ORACLE.md` §2).** Both
-> existing readers filter with `.find(e => e && !e.disable && …)` over
+> existing readers skip `disable: true` entries in
 > `getSortedEntries()`, so the entry MUST be **enabled** (`disable: false`) and
 > kept **inert** so it never reaches the prompt: `key: []` and `constant: false`.
 > An entry emitted `disable: true` is silently skipped and the world seeds
@@ -725,11 +739,11 @@ cycle is dropped":
 | `tags`, `lead`, `window` | Ignored — note injected all day, no countdown | Yes — schema-1 behavior |
 | `inject: "present"` / `"never"` | Ignored — injected every turn | Costly, not wrong |
 | **`concealed: true`** | **Ignored — injected with no concealment framing** | **No — this is the leak §4.3 exists to stop** |
-| Second cycle on one character | Both seeded; identity collision in the schema-1 store is unspecified | Unknown |
+| Second cycle on one character | Dropped, whatever its `label`: the first with that `id` wins (§2) | Yes — less than asked for |
 
-Hence: no `concealed` cycle and no second cycle per character may be emitted
-until the consumer implements schema 2. Everything else degrades to "less than
-asked for" rather than "wrong."
+Hence: no `concealed` cycle may be emitted until the consumer implements schema 2,
+and a second cycle per character should not be, since it would never be seen.
+Everything else degrades to "less than asked for" rather than "wrong."
 
 ---
 
