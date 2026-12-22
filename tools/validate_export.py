@@ -595,8 +595,8 @@ def check_lorebook(data, fail, info=None, warn=None):
         for entry in dice_tables:
             check_dice_tables(entry, warn)
         if len(body_cycles) > 1:
-            warn(f"{len(body_cycles)} [[BODY_CYCLES]] entries in one lorebook - the Scene Tracker "
-                 "uses the first and ignores the rest (BODY_CYCLES §2)")
+            warn(f"{len(body_cycles)} [[BODY_CYCLES]] entries in one lorebook - the contract allows "
+                 "at most one; put every cycle in a single payload (BODY_CYCLES §2)")
         for entry in body_cycles:
             check_body_cycles(entry, warn, info)
 

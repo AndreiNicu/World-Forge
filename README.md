@@ -112,7 +112,7 @@ You need: VS Code with an agentic extension — [Kilo Code](https://github.com/K
 
 ## A worked example
 
-`Samples/` contains a complete pipeline output for the "Lucifer" world: a four-arc grimdark narrative with a protagonist, a primary character (Anna), a World Director card managing NPCs, intimacy across multiple arcs, and the full lorebook system. Inspect `Samples/Drafts/` to see what each agent produces; inspect `Samples/Export/` to see the resulting SillyTavern-ready JSON. `Samples/World_Seed_Lucifer.md` is the starting point — the document you would hand to the Refiner.
+`Samples/` contains a complete pipeline output for the "Lucifer" world: a four-arc grimdark narrative with a protagonist, a primary character (Anna), a World Director card managing NPCs, intimacy across multiple arcs, and the full lorebook system. Inspect `Samples/Drafts/` to see what each agent produces; inspect `Samples/Export/` to see the resulting SillyTavern-ready JSON. `Samples/World_Seed_Lucifer.md` is the starting point — the document you would hand to the Refiner. The sample's entry fields follow the current format, but its structure is a snapshot from May 2026: it still has a Group lorebook and carries no `[[NPC_MANIFEST]]`. For the current export structure, see `Samples/Apartment_Test/` and `Samples/Apartment_Test_Director/`.
 
 ## Repository structure
 
