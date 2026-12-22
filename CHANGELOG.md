@@ -13,6 +13,32 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-22 — Lorebook entries no longer compete for one slot
+
+The Compiler set `group` on every entry to its tier (`"World"`, `"[CharName]"`,
+`"Arc[N]"`, `"Sandbox"`) "for easy identification in ST editor". SillyTavern does not
+treat `group` as a label: entries that share one compete, and only one per turn
+reaches the prompt. Every world the pipeline has exported lost lorebook entries this
+way, including constant ones such as ARC_STATE and CHARACTER_STATE.
+
+**Existing exports:** set `group` to `""` on each entry, or in the SillyTavern fork
+turn on "Disable inclusion group competition" for each lorebook. More entries will
+fire per turn, so the World Info budget may need raising.
+
+### Fixed
+- `agent_roles/04_The_Compiler.md` — `group` is `""` on every entry unless the draft
+  asks for one-of-many entries (Rule 10, Steps 5–7, the intimacy registers, checks).
+- `agent_roles/revise/04_The_Compiler_mini.md` — clears old tier-label groups in any
+  lorebook it rewrites.
+- `templates/Lorebook_creation.md`, `Notes_Quick_Reference.md` — say what `group` does.
+- `Samples/` — `group` cleared on 291 entries in 17 lorebooks.
+
+### Added
+- `tools/validate_export.py` — WARN when enabled entries in one lorebook share a
+  `group`, unless the lorebook turns the competition off.
+
+---
+
 ## 2026-12-22 — Lucifer sample converted to current entry fields (#109)
 
 `Samples/Export` failed `tools/validate_export.py` with 270 errors, one per lorebook

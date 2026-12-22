@@ -16,7 +16,7 @@ These rules are pre-save guards. If any check fails, do NOT write the file. Fix 
 7. **Position fields correct.** World Lorebook entries `position: 0`; character lorebook entries `position: 1`; ARC_STATE / SANDBOX_STATE `position: 1` with `ignoreBudget: true`; TENSION / WORLD_PULSE `position: 4` with `depth: 2–4`. No Tier 1 or Tier 2 entry at `position: 2` or `3` (those are Author's Note slots for tone directives only).
 8. **All entries have Position Rationale.** Either the literal string `DEFAULT` (when entry uses documented default position+flags) or a one-sentence justification per the Architect's spec. This survives compilation.
 9. **Entry object keys equal entry UIDs.** SillyTavern stores and looks up world-info entries as `entries[uid]` — every editor read and write goes through that lookup, so an entry whose string key does not equal `String(entry.uid)` imports without error and then **never renders in the World Info editor**. Every entry's object key MUST equal its `uid`: entry with `"uid": 20` is keyed `"20"`. Never key entries by sequential indices that diverge from the UIDs.
-10. **Entry fields use ST's canonical camelCase names.** Per-entry override fields are `scanDepth`, `caseSensitive`, `matchWholeWords`, `useGroupScoring` (nullable, `null` = inherit defaults). NEVER emit the snake_case aliases `case_sensitive` / `match_whole_words` / `use_regex`, nor the legacy `characterFilterNames` / `characterFilterExclude` pair — those names belong to the embedded `character_book` card format (`Notes_On_functionality.md` §5.1b), not standalone World Info files; ST imports them without error but the GUI reads only the camelCase fields, so the values are silently dead. Character filtering, when actually needed, is the optional `characterFilter` object (`{"isExclude": false, "names": [], "tags": []}`) — omit it entirely when unused.
+10. **Entry fields use ST's canonical camelCase names.** Per-entry override fields are `scanDepth`, `caseSensitive`, `matchWholeWords`, `useGroupScoring` (nullable, `null` = inherit defaults). NEVER emit the snake_case aliases `case_sensitive` / `match_whole_words` / `use_regex`, nor the legacy `characterFilterNames` / `characterFilterExclude` pair — those names belong to the embedded `character_book` card format (`Notes_On_functionality.md` §5.1b), not standalone World Info files; ST imports them without error but the GUI reads only the camelCase fields, so the values are silently dead. Character filtering, when actually needed, is the optional `characterFilter` object (`{"isExclude": false, "names": [], "tags": []}`) — omit it entirely when unused. **`group` is always `""`.** It is not a label: SillyTavern treats entries that share a `group` as competitors and keeps **one** per turn, so a tier name such as `"World"` or `"Arc1"` silently drops every other entry that fired, constant entries like ARC_STATE included. Set it only when the draft explicitly asks for one-of-many entries.
 
 If all ten pass, write the file. If any fails, the file is wrong — fix the source.
 
@@ -215,7 +215,7 @@ Source: `Drafts/Tier1_World_Entries.md`
 - CONSTANT entries: `constant: true`, `selective: true`, `key: []`, `ignoreBudget: true`
 - Keyed entries: `constant: false`, `selective: true`, `key: [array of strings]`
 - Sort entries within the lorebook by Order Priority (highest first when listing).
-- Set `group: "World"` on all entries for easy identification in ST editor.
+- Set `group: ""` on all entries (Foundational Rule 10).
 - **If the draft carries a `### CARRIER: [[WORLD_CALENDAR]]` block, also embed the inert World Calendar carrier here (Step 7.8).** It rides inside this World Lorebook file — note its flags differ from the NPC manifest (`disable: false`, not `true`).
 - **If the draft carries a `### CARRIER: [[DICE_TABLES]]` block, also embed the inert Dice Oracle carrier here (Step 7.9).** Same inert-but-enabled flags as the calendar carrier (`disable: false`, `key: []`, `constant: false`).
 - **If the draft carries a `### CARRIER: [[BODY_CYCLES]]` block, also embed the inert Body Cycles carrier here (Step 7.10).** Same inert-but-enabled flags.
@@ -229,7 +229,7 @@ One lorebook file per character/NPC. Include all relational and psychological en
 - Physical description entry: `order: 100`, `position: 1`.
 - Psychological and relational entries: `order: 80–90`, `position: 1`.
 - NPC comprehensive entries: `order: 90`, `position: 1`.
-- Set `group: "[CharName]"` on all entries.
+- Set `group: ""` on all entries (Foundational Rule 10).
 
 ### Step 7 — Build the Tier 3 Lorebook(s)
 
@@ -246,7 +246,7 @@ One lorebook file per arc.
 - DRAMATIC_BEAT entries: `order: 85`, `position: 1`.
 - TENSION entries: `order: 90`, `position: 4`, `depth: 2–4` (injects inside chat history at depth from the end — maximum recency for immediate model awareness of active stakes).
 - LOCATION entries: `order: 70–79`, `position: 1`.
-- Set `group: "Arc[N]"` on all entries.
+- Set `group: ""` on all entries (Foundational Rule 10).
 
 #### Step 7B — Build the Sandbox Lorebook (`Export/[WorldName]_Sandbox_Lorebook.json`) — *sandbox mode*
 
@@ -257,9 +257,9 @@ Exactly **one** lorebook file, always active (the user never swaps it). It is th
 - **WORLD_PULSE entries: `order: 90`, `position: 4`, `depth: 2–4`** (recency-injected, the TENSION analog). If a WORLD_PULSE entry is authored CONSTANT in the draft, set `constant: true`, `key: []`, `ignoreBudget: true`; otherwise `constant: false`, `selective: true` with its trigger keys.
 - LOCATION entries: `order: 70–79`, `position: 1`, `constant: false`, `selective: true`.
 - There are no NPC_SHIFT, DRAMATIC_BEAT, or CHARACTER_STATE entries in a sandbox lorebook.
-- Set `group: "Sandbox"` on all entries.
+- Set `group: ""` on all entries (Foundational Rule 10).
 
-**Intimacy registers (when Phase 2.5 produced them):** compile the Tier 3 intimacy register the same way as the lorebook above (same `[WorldName]_` filename prefix) — *arc mode:* `[WorldName]_Arc[N]_Intimacy_Register.json` per arc; *sandbox mode:* a single `[WorldName]_Sandbox_Intimacy_Register.json` (group `"SandboxIntimacy"`), with the standing `INTIMACY_FUNCTION` entry `constant: true`, `key: []`, `ignoreBudget: true`. Compile NPC intimacy profiles alongside the other Tier 2 profiles: principal NPC full profiles as their own `[WorldName]_[NPCName]_Intimacy_Profile.json`; roster NPC compact stat blocks as `[WorldName]_NPC_Intimacy_Roster.json` (`position: 1`, keyed entries).
+**Intimacy registers (when Phase 2.5 produced them):** compile the Tier 3 intimacy register the same way as the lorebook above (same `[WorldName]_` filename prefix) — *arc mode:* `[WorldName]_Arc[N]_Intimacy_Register.json` per arc; *sandbox mode:* a single `[WorldName]_Sandbox_Intimacy_Register.json`, with the standing `INTIMACY_FUNCTION` entry `constant: true`, `key: []`, `ignoreBudget: true`. Compile NPC intimacy profiles alongside the other Tier 2 profiles: principal NPC full profiles as their own `[WorldName]_[NPCName]_Intimacy_Profile.json`; roster NPC compact stat blocks as `[WorldName]_NPC_Intimacy_Roster.json` (`position: 1`, keyed entries).
 
 ### Step 7.7 — Emit NPC Memory Manifest entries
 
@@ -402,7 +402,7 @@ Before saving any file (per Foundational Rules at top of this file):
 - `data.extensions.depth_prompt` present on all character cards (prompt may be empty string) — Foundational Rule #4
 - `data.extensions.world_forge.style_override` present on all character cards — Foundational Rule #5 (schema per SHARED §1)
 - **Entry key/UID parity check (Foundational Rule #9):** every entry's object key in `entries` equals `String(entry.uid)` — no sequential-index keys that diverge from UIDs
-- **Entry field-name check (Foundational Rule #10):** per-entry overrides are camelCase (`scanDepth`, `caseSensitive`, `matchWholeWords`, `useGroupScoring`); no entry contains `case_sensitive`, `match_whole_words`, `use_regex`, `characterFilterNames`, or `characterFilterExclude`; `displayIndex` present and equal to the entry's `uid`; `characterFilter`, if present, is the `{"isExclude", "names", "tags"}` object
+- **Entry field-name check (Foundational Rule #10):** per-entry overrides are camelCase (`scanDepth`, `caseSensitive`, `matchWholeWords`, `useGroupScoring`); no entry contains `case_sensitive`, `match_whole_words`, `use_regex`, `characterFilterNames`, or `characterFilterExclude`; `displayIndex` present and equal to the entry's `uid`; `characterFilter`, if present, is the `{"isExclude", "names", "tags"}` object `group` is `""` on every entry unless the draft asks for one-of-many entries.
 - No Markdown *structure* leaked into JSON string values (escape `"` as `\"`, newlines as `\n`; no code fences, no stray headers wrapping the JSON). **Draft content itself transfers verbatim, including intentional markdown emphasis** — never strip `**bold**`/`*italic*` markers from entry content; ARC_STATE / SANDBOX_STATE depend on their literal `**Dramatic Situation:**` / `**Standing Situation:**` / `**Tonal Mandate:**` labels
 - CONSTANT entries: `constant: true`, `selective: true`, `key: []`, `ignoreBudget: true`
 - Keyed entries: `constant: false`, `selective: true`, key array non-empty
@@ -470,7 +470,7 @@ Append to `Export/Compiler_Log.md`:
 - [ ] No entries use `enabled` field — all use `disable: false` ✓
 - [ ] Protagonist Lorebook: alias and true name trigger keywords present ✓
 - [ ] **Every lorebook entry's object key equals `String(uid)` — no key/UID mismatch in any lorebook (Foundational Rule 9) ✓**
-- [ ] **All entry fields camelCase per the ST schema — no `case_sensitive` / `match_whole_words` / `use_regex` / `characterFilterNames` / `characterFilterExclude` anywhere; `displayIndex` matches `uid` (Foundational Rule 10) ✓**
+- [ ] **All entry fields camelCase per the ST schema — no `case_sensitive` / `match_whole_words` / `use_regex` / `characterFilterNames` / `characterFilterExclude` anywhere; `displayIndex` matches `uid`; `group` is `""` (Foundational Rule 10) ✓**
 - [ ] All `data.extensions.depth_prompt` fields present on all character cards ✓
 - [ ] All `data.extensions.world_forge.style_override` fields present on all character cards (null for non-overriding, seven-key object for overriding: perspective_override, tense_override, narration_marker_override, dialogue_marker_override, emphasis_marker_override, directives, override_rationale) ✓
 - [ ] **No non-schema metadata fields in any JSON content** — no `path`, `file_path`, `source`, `generated_by`, `generated_at`, `timestamp`, `commit`, `pipeline_version`, or similar. The destination filename is a tool argument, not a content field. Scan every emitted JSON for unknown top-level keys and reject if any are present. ✓
