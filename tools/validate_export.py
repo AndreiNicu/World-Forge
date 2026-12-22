@@ -24,6 +24,8 @@ Checks the failure modes that slip past "the JSON parses":
               - no snake_case/legacy alias fields (case_sensitive, match_whole_words,
                 use_regex, characterFilterNames, characterFilterExclude) - native World
                 Info uses camelCase and the characterFilter object
+              - no `group` shared by several enabled entries (WARN-only: legitimate for
+                one-of-many entries, but as a tier label it makes ST drop all but one)
               - any [[NPC_MANIFEST]] entry (NPC Memory Contract): at most one per file;
                 carrier has disable:true / key:[]; content parses as a JSON object with
                 an integer schema; lorebook.kind in the allowed enum; every npc has a
@@ -537,6 +539,7 @@ def check_lorebook(data, fail, info=None, warn=None):
     calendars = []
     dice_tables = []
     body_cycles = []
+    groups = {}
     for key, entry in entries.items():
         label = entry.get("comment") or key
         position = entry.get("position")
@@ -557,6 +560,10 @@ def check_lorebook(data, fail, info=None, warn=None):
             fail(f"entry '{label}': snake_case/legacy alias field(s) {aliases} - native World Info "
                  "uses camelCase (caseSensitive, matchWholeWords, scanDepth, useGroupScoring) "
                  "and the optional characterFilter object")
+        if not entry.get("disable"):
+            # ST splits `group` on commas; an entry can be in several groups.
+            for name in {g.strip() for g in str(entry.get("group") or "").split(",")} - {""}:
+                groups[name] = groups.get(name, 0) + 1
         comment = str(entry.get("comment") or "")
         if comment.startswith(NPC_MANIFEST_MARKER):
             manifests.append(entry)
@@ -584,6 +591,12 @@ def check_lorebook(data, fail, info=None, warn=None):
                     if isinstance(npc, dict) and isinstance(npc.get("id"), str):
                         info.setdefault("npc_ids", set()).add(npc["id"])
     if warn is not None:
+        # The per-lorebook toggle in the SillyTavern fork switches the competition off.
+        if not data.get("disable_inclusion_group_competition"):
+            for name, count in groups.items():
+                if count > 1:
+                    warn(f"{count} enabled entries share group '{name}' - SillyTavern keeps only one "
+                         "of them per turn; set group to \"\" unless they are meant to be one-of-many")
         if len(calendars) > 1:
             warn(f"{len(calendars)} [[WORLD_CALENDAR]] entries in one lorebook - the Scene Tracker "
                  "uses the first and ignores the rest (WORLD_FORGE_SYNC §5.2)")

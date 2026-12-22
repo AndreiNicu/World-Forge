@@ -81,7 +81,8 @@ Source: Notes §5.2 key-meanings table.
 - `excludeRecursion` / `preventRecursion` / `delayUntilRecursion` — WI entries can
   trigger other entries; these control self-trigger chains.
 - `group` / `groupOverride` / `groupWeight` / `useGroupScoring` — one-winner-per-group
-  conflict resolution among co-activated entries.
+  conflict resolution among co-activated entries, constants included. Never a label: leave
+  `group` as `""` unless the entries are deliberately one-of-many.
 - `sticky` / `cooldown` / `delay` — temporal effects across message turns.
 - `uid` — stable identity; chat state tracking depends on it (revise pipeline preserves
   UIDs on unchanged entries). The entry's object key in `entries` must equal

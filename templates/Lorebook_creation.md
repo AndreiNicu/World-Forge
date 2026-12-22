@@ -43,7 +43,7 @@ KEY FIELD RULES:
 - "useProbability": false for entries that should always fire when triggered. true only for stochastic entries where probability < 100.
 - "ignoreBudget": true for ARC_STATE / SANDBOX_STATE and critical CONSTANT entries that must never be omitted. false for standard entries.
 - "disable": false for all active entries. Do NOT use "enabled: true" — the correct field is "disable: false".
-- "group": use to group entries by tier for ST lorebook editor management (e.g., "World", "Anna", "Arc1" for arc worlds; "Sandbox" for the single always-active sandbox lorebook).
+- "group": leave as "". This is NOT a label for the editor: entries that share a group compete, and SillyTavern keeps only one of them per turn. Set it only for entries that are deliberately one-of-many (e.g., alternative rumors).
 - "depth": only relevant when position = 4. How many messages from the bottom of chat history to inject.
 
 {
