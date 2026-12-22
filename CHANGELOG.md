@@ -13,6 +13,28 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-22 — Lucifer sample converted to current entry fields (#109)
+
+`Samples/Export` failed `tools/validate_export.py` with 270 errors, one per lorebook
+entry: it still carried the inert snake_case fields flagged for migration on
+2026-06-12. It now passes.
+
+### Changed
+- `Samples/Export/Lucifer-*.json` (14 lorebooks, 270 entries) — removed
+  `case_sensitive`, `match_whole_words`, `use_regex`, `characterFilterNames`, and
+  `characterFilterExclude`; added `scanDepth`, `caseSensitive`, `matchWholeWords`,
+  `useGroupScoring` (all `null`) and `displayIndex` (= `uid`). SillyTavern ignored
+  the old fields, so `null` (inherit the user's settings) keeps the behavior.
+  Content, keys, order, and every other field are unchanged.
+- `README.md` — says the sample's structure is a May 2026 snapshot and points to the
+  Apartment samples for the current one.
+
+### Fixed
+- `tools/validate_export.py` — the warning for several `[[BODY_CYCLES]]` entries in
+  one lorebook no longer says the tracker ignores all but the first (#110).
+
+---
+
 ## 2026-12-22 — Body cycles merge across active lorebooks (no pipeline behavior change)
 
 With two lorebooks active, each carrying `[[BODY_CYCLES]]`, the Scene Tracker read
