@@ -13,6 +13,28 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-23 — Shared aliases no longer reach the NPC manifest
+
+In worlds with families, the Compiler listed the bare surname (`"Wilson"`) and shared
+titles (`"the CEO"`) as aliases of every matching NPC. The SillyTavern `npc-memory`
+extension then gave memories to relatives who were never in the scene (issue #113).
+
+**Existing exports:** run `tools/validate_export.py` on the `Export/` folder and remove
+the aliases it names. The matching SillyTavern fork update also handles old exports.
+
+### Changed
+- `contracts/WORLD_FORGE_SYNC.md` (version 3) — new §3.4: an alias belongs to one
+  character, except a required bare first name; how consumers treat shared names. The
+  manifest `schema` stays 1.
+- `contracts/MEMORY_CONTRACT.md` — `npcs[].aliases` points to that rule.
+- `agent_roles/04_The_Compiler.md` (Step 7.7i), `agent_roles/revise/04_The_Compiler_mini.md`
+  — remove shared aliases, comparing every manifest and `personas.user`.
+
+### Added
+- `tools/validate_export.py` — WARN for each name two characters share.
+
+---
+
 ## 2026-12-22 — Lorebook entries no longer compete for one slot
 
 The Compiler set `group` on every entry to its tier (`"World"`, `"[CharName]"`,
