@@ -591,7 +591,9 @@ with a death path added; the field table and defaults live there:
   character's `move` or `position` is a crawl because they're prone, and "I get up" is a
   `stance` beat the status refuses.
 - **`recovery`** is closed: nothing outside the list ends the status. A revive
-  ability is itself an attempt the fork resolves.
+  ability is itself an attempt the fork resolves. For someone who went down
+  outside a fight, the `encounterEnd` line means being treated or healed
+  (`RESOLUTION.md` §3.7e).
 - **`diesWhen`** is closed too: a downed character dies only by bleeding out,
   a hit while down, or being fed on, as listed (`RESOLUTION.md` §3.7e). The
   fork decides a death, never the narration. An empty list means downed never

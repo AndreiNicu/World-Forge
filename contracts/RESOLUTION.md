@@ -576,7 +576,7 @@ deterministically.
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
   | `move` | `to`, as written, left out when leaving with nowhere named; `known`, `new`, and `in` (below); `via`, the way taken when the words name one ("up the fire escape", "through a window"); `journey: true` when it sets out for a place it doesn't reach in the same beat, with `minutes` when the words give its length ("a two-hour drive"); `leaves`, as for `position`. |
-  | `wait` | `duration` as written ("for the night", "an hour"), and what it means as one of: `minutes`, for a stated length ("an hour" 60, "a few hours" 180, "two days" 2880), and for sleep with none (480, a nap 60); `until`, a time-of-day name (§5.3) or a 24-hour time ("until dawn", "until 4 PM"), with `tomorrow: true` when the words say the next day ("the next morning"); `night: true`, for bedding down or holing up for the night. None of them for a length the words leave open ("a while", "until she wakes"). |
+  | `wait` | `duration` as written ("for the night", "an hour"), and what it means as one of: `minutes`, for a stated length ("an hour" 60, "a few hours" 180, "two days" 2880), and for sleep with none (480, a nap 60); `until`, a time-of-day name (§5.3) or a 24-hour time ("until dawn", "until 4 PM"), with `tomorrow: true` when the words say the next day ("the next morning"; alone, for "until tomorrow"); `night: true`, for bedding down or holing up for the night. None of them for a length the words leave open ("a while", "until she wakes"). `skip: true` when the words say the time has already passed ("Three hours later", "The next morning") rather than that `{{user}}` waits (§5.5). |
   | `check` | `target` if there is one; `with` when the clause names the item or ability it uses; `count` when the clause repeats the action ("three shots" is three trigger pulls); `declaresResult: true` when the clause stated its own outcome (§2.4); `skill`, a proficiency key from the world's declared list, when the check isn't an attack or an ability and one fits (§4.2); `steady: true` when the clause steadies `{{user}}`'s own nerves (§4.4); `suppress: true` for fire meant to pin rather than hit ("I keep their heads down") (§3.4b); `called: legs` for a shot at the legs (§3.4c). |
   | `search` | `place`, as written; `known`, `new`, and `in` (below). |
   | `trade` | `vendor` if named; `gives` and `wants` as written (items, amounts); `quoted: true` for a quoted offer. |
@@ -619,7 +619,7 @@ player sees and what the model is sent are both derived from it:
 
 | | Applied | Not reached | Not confirmed |
 | --- | --- | --- | --- |
-| **What** | Beats the turn resolved, `scenery` claims, perceived presences the roll confirmed, and `opening` claims, which go with a fact marking them as a proposal (§2.4a) | Everything after a cut point (§2.6) | Other `claim` beats, declared results included (§2.4), and takes of something no roll placed (§2.4a), before the cut |
+| **What** | Beats the turn resolved, `scenery` claims, perceived presences the roll confirmed, and `opening` claims, which go with a fact marking them as a proposal (§2.4a) | Everything after a cut point (§2.6), and a skip that something stopped (§5.5) | Other `claim` beats, declared results included (§2.4), and takes of something no roll placed (§2.4a), before the cut |
 | **Chat display** | Normal text | Folded under one faint line: *✂ Not reached — the turn ended at "I entered Apartment 202."* Expanding shows the original, with **Use as my next message** | Faintly marked in place, with the matching action beside it where there is one ([Search Apartment]) |
 | **Sent to the model** | As written | Left out | Left out |
 
@@ -1694,7 +1694,11 @@ A world that rules a character's death out leaves the list empty, and
   someone at 0 HP with no enemy in sight. Bleed-out then counts the player's
   messages as exchanges, and so does the extra exchange when nobody is left
   standing. A `wait`, a journey, or a search takes longer than anyone lasts, and
-  runs it out.
+  runs it out. No encounter will end to bring them round, so outside a fight the
+  `encounterEnd` line of `recovery` reads differently: an item or ability that
+  treats what brought them down, or gives them any HP back, gets them up, at
+  `restoreTo` HP at least. Anyone can do it, the downed character included, and
+  it needs no ally standing.
 - **Carrying.** A standing party member can lift a downed one (`stance`,
   `carrying`, §2.7). Lifting costs the action, and so does every exchange of
   carrying after it. While anyone carries, the party can't dash. Putting them
@@ -1783,12 +1787,12 @@ do until something the state records ends it.
   rolls it when used in a fight: a medkit reads first aid, gives its full
   effect on a success and half on a partial, and on a fail does nothing and
   isn't used up. Outside a fight it just works; the time is the cost (§5.4).
-- **Rest.** A `wait` of at least `system.rest.minHours` that nothing stops
-  is a rest: every party member's stamina goes to full, and each regains
-  `hpPerHour` HP for every whole hour, up to `max` (`RPG_STATS.md` §3.2). A
-  `noRestHealing` status stops the HP half for the hours it is held. The hours
-  are the ones the `wait` ran (§5.5), and HP is added when it ends. A wait
-  something stops (§5.6) is not a rest. The rate is small: rest is for stamina and slow mending, and
+- **Rest.** A `wait` that has run `system.rest.minHours` is a rest: every party
+  member's stamina goes to full, and each regains `hpPerHour` HP for every whole
+  hour of it, up to `max` (`RPG_STATS.md` §3.2). A `noRestHealing` status stops
+  the HP half for the hours it is held. HP comes back hour by hour, so a wait
+  something stops (§5.6) keeps what it had given: a night cut short is worth the
+  hours slept, the same as if the player had waited them one at a time. The rate is small: rest is for stamina and slow mending, and
   medicine is what heals fast.
 - **Hours.** `heals` and `worsens` count time passed on the clock since the
   status began, however it passed: waits, journeys, or an afternoon of talk
@@ -2285,13 +2289,18 @@ kind of place can set how long searching it takes (`minutes`, `RPG_STATS.md`
   difference is charged at the end. A message that begins or ends in a fight has
   no minimum. So an hour of talk is about thirty messages,
   and "I walk over to the pharmacy" costs its 5 minutes and no more.
+- **What is done takes effect first,** then its time passes. An antiviral given
+  five minutes before the bite would turn is in time. A `move` is the exception:
+  its minutes pass before it arrives.
+- **A message that is only out-of-character** is a note to the narrator (§2.2)
+  and costs nothing.
 - **Attempts cost what they cost,** whether or not they work, like the exchange
   budget (§3.2a). A beat that is *Not reached* costs nothing.
 - **Companions work alongside.** What party members do on an instruction happens
   at the same time as what `{{user}}` does: the message costs whichever is
   longer.
 - **A move costs once,** however many places it passes through (`RPG_STATS.md`
-  §3.16). Its minutes pass before it arrives.
+  §3.16).
 - **The road is paid for in advance.** A journey's hours pass when it sets out:
   the length the player states, or `system.travel.defaultHours`, or an hour.
   Messages sent on the road have no minimum, and neither does the one that
@@ -2310,8 +2319,10 @@ arithmetic:
 - **Until a time** runs to the next time the clock reads it: "until dawn" at
   22:00 is seven hours, and "until midnight" at 23:10 is fifty minutes. If that
   moment has gone but it is still that time of day ("until evening" at 17:30), no
-  time passes beyond the message minimum, and a fact says so. `tomorrow` means the
-  next day's.
+  time passes beyond the message minimum, and a fact says so.
+- **Tomorrow** starts at dawn, not at midnight. "The next morning" at 20:00 is
+  eleven hours, and at 02:00 it is five: the morning after this night. With no
+  time named, it is tomorrow's `Morning`.
 - **For the night** runs till `Morning`, and never less than 8 hours. From
   14:00 that is 17 hours; from 02:00 it is 8, and the party sleeps till 10:00.
 - **Sleep** with no length ("I get some sleep") is 8 hours, whatever the time.
@@ -2320,7 +2331,11 @@ arithmetic:
   wakes"), is an hour. A fact says how long passed, and the player decides
   whether to go on waiting.
 - **Skipping ahead is a wait.** "Three hours later, I…" and "The next morning,
-  I…" are `wait` beats, with everything a wait brings. A clause that only says
+  I…" are `wait` beats with `skip: true`, and everything a wait brings. If
+  something stops one (§5.6), the time it claims never came: the skip itself is
+  *Not reached*, along with what follows it, and the model is told when it was
+  and what happened instead. If that leaves nothing of the message, the model gets
+  the facts alone. A clause that only says
   where the wait before it ended ("We hole up for the night. In the morning, I…")
   is part of that wait (§2.2).
 
@@ -2348,13 +2363,13 @@ fills it like staying put. What is left over carries on.
 
 **Everything else that falls due happens in order.** Over any stretch of time,
 the fork resolves in the order the clock reaches them: `perHour` HP loss, a
-status that heals, a status that worsens, the time roll. At the same minute,
-that is the order.
+status that heals, an hour of rest (§3.7g), a status that worsens, the time roll.
+At the same minute, that is the order.
 
 - **A wait or a journey stops** when a party member goes down, dies, or turns
   (§3.7e, §3.7g), or when a roll finds something. The clock stands at that
-  minute, nothing due later has happened, and the turn ends there (§2.6). A wait
-  that was stopped isn't a rest.
+  minute, nothing due later has happened, and the turn ends there (§2.6). The
+  hours a wait did run count as rest (§3.7g).
 - **Anything milder doesn't stop it.** A bite turning to fever or a cut closing
   is reported when the wait ends, with how long ago it happened, and the model
   narrates waking to it.
@@ -2374,7 +2389,11 @@ player sees *Scene says: Morning.*, with two choices:
 - **Move the clock** goes forward to the next such time, and the button says how
   far (*to Morning, Day 4: 17 hours*). It is a `wait` in full: rest, statuses,
   and danger. It resolves like any HUD action, with the next message ahead of its
-  beats, or as a turn of its own.
+  beats, or as a turn of its own. One thing differs. The reply has already told
+  the morning, so nothing stops this wait partway: the first thing that would
+  have (a roll that finds something, someone going down, dying, or turning)
+  happens at the end of it instead, and later time rolls are not made. What came
+  in the night is met in the morning, and the turn ends there (§2.6).
 - **Keep** leaves the clock alone.
 
 Left alone, nothing changes. Either way the same reading isn't shown again until
@@ -2384,9 +2403,14 @@ as a number. On the road, any time between setting out and arriving fits. During
 a fight nothing is shown. The days the tracker says have passed are never added
 to the clock; they only say which morning is meant.
 
+**Prose that lags isn't a skip.** A reply at 09:30 that mentions the dawn light is
+a little behind, not twenty hours ahead. A reading whose hours ended up to six
+hours ago is not shown, unless the tracker also says a day has passed. The state
+block goes on giving the right time.
+
 **The player's side.** "It was already midnight" is a claim about tracked state
-(§2.4a). The fork compares it with the clock by the same rule. One that fits
-passes through, and one that doesn't is marked *Not confirmed*. "Three hours
+(§2.4a). The fork checks whether it fits, as above. One that does passes
+through, and one that doesn't is marked *Not confirmed*. "Three hours
 later" isn't a claim but a `wait` (§5.5).
 
 ### 5.8 Worked example
@@ -2403,7 +2427,7 @@ A `wait` with `night: true`: 14:00 to 07:00, 17 hours.
 | --- | --- |
 | 15:00 | Time roll: nothing. So for every hour the night is quiet. |
 | 17:00 | Maya's bite has been held 24 hours and becomes `infected_fever`. The wait goes on. |
-| 07:00 | Day 4. The wait ends. Seventeen hours with nothing stopping it is a rest. |
+| 07:00 | Day 4. The wait ends, seventeen hours of rest. |
 
 `{{user}}` regains 34 HP and full stamina. Maya regains 6 HP, for the three hours
 before the fever (`noRestHealing`), and stamina up to the fever's lower ceiling.
@@ -2412,11 +2436,13 @@ that Maya's fever came on 14 hours ago. It narrates a morning with a sick
 companion in it.
 
 **Had the 01:00 roll hit,** the wait would stop there: Day 4, 01:00, 11 hours
-gone, Maya eight hours into the fever, no rest, and something at the door. The
-turn ends on it.
+gone, Maya eight hours into the fever, and something at the door. `{{user}}` has 22
+HP back and full stamina, Maya her 6. The turn ends on it.
 
 **Had the player written the skip** ("The next morning, I check on Maya"), it is
-the same wait, with the same rolls and the same fever.
+the same wait, with the same rolls and the same fever. On the 01:00 hit the whole
+sentence is *Not reached*: the model is never told that morning came. The fold
+offers it as the next message, for when the danger is dealt with.
 
 ### 5.9 Graceful degradation
 

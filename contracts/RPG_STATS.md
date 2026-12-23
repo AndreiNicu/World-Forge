@@ -380,9 +380,10 @@ cost only the action.
 }
 ```
 
-A `wait` of at least `minHours` that nothing stops is a rest. Every party
+A `wait` that has run `minHours` is a rest. Every party
 member's stamina (the `exertion` resource) goes back to full, and each regains
-`hpPerHour` HP for every whole hour of it, up to `max`. A status with
+`hpPerHour` HP for every whole hour of it, up to `max`. One that something stops
+keeps the hours it ran. A status with
 `noRestHealing` stops the HP half (§3.14). Absent ⇒ a wait of an hour or more
 restores stamina and no HP, and only items heal. The rate is small on purpose: rest is for
 stamina and for the slow mending between fights, and medicine is what heals
@@ -609,7 +610,7 @@ falls back to `default`, and a missing `default` falls back to `"none"`.
 | Field | Meaning |
 | --- | --- |
 | `allows` | Beat kinds (`RESOLUTION.md` §2.3), optionally narrowed to one operation (`"gear.consume"`), that stay open while downed. Every other kind is attempted and fails. Default: `speech`, `move`, `position`, `gear.consume`. |
-| `recovery` | The closed list of ways out. A revive restores to `restoreTo` HP (default `1`). Default: the encounter-end line alone. |
+| `recovery` | The closed list of ways out. A revive restores to `restoreTo` HP (default `1`). Default: the encounter-end line alone. Outside a fight that line means being treated or healed (`RESOLUTION.md` §3.7e). |
 | `diesWhen` | Any of `bleedOut`, `harmWhileDowned`, `fedOn` (`RESOLUTION.md` §3.7e). Default empty. |
 | `bleedOut` | Exchanges before a `bleedOut` death. Default `3`. |
 | `allDown` | What happens when nobody in the party is standing at the end of the extra exchange (`RESOLUTION.md` §3.7e). Authored from the world's permitted lost-scene shapes. `"dead"` only where death is ruled in. Default `"captured"`. |
@@ -1121,9 +1122,9 @@ turn that triggered them, so swipes replay them (`OUTCOME_AUTHORITY.md` §4.2):
    awareness, or its vendor's instance spawns (§3.10.2).
 
 - **Interrupted spans.** The first hour that hits is where a wait or a journey
-  stops. Only the time up to there has passed, and a wait stopped that way is
-  not a rest (`RESOLUTION.md` §3.7g, §5.6). A journey's encounter happens on the
-  road, partway.
+  stops. Only the time up to there has passed, and only those hours of a wait
+  count as rest (`RESOLUTION.md` §3.7g, §5.6). A journey's encounter happens on
+  the road, partway.
 - **What finds the party arrives alerted.** A group picked by a time, noise,
   or journey roll starts alerted whatever its `awareness`; `ambush` still
   applies. `awareness` matters only on arrival.
@@ -1459,7 +1460,7 @@ Campaign state changes only at **commits**:
 - time passes: the clock moves by what the player's message or HUD action cost,
   with everything that fell due on the way (`RESOLUTION.md` §5); or the player
   corrects it by hand;
-- a rest completes (`RESOLUTION.md` §3.7g);
+- rest gives back HP or stamina (`RESOLUTION.md` §3.7g);
 - party membership changes, a party member left behind included
   (`RESOLUTION.md` §3.7e);
 - a companion's standing order changes (`RESOLUTION.md` §3.5).
