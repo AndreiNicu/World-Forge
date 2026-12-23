@@ -1,6 +1,6 @@
 # Outcome Authority Contract — who decides what happened
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-05
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-23
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/OUTCOME_AUTHORITY.md`.
@@ -591,7 +591,9 @@ with a death path added; the field table and defaults live there:
   character's `move` or `position` is a crawl because they're prone, and "I get up" is a
   `stance` beat the status refuses.
 - **`recovery`** is closed: nothing outside the list ends the status. A revive
-  ability is itself an attempt the fork resolves.
+  ability is itself an attempt the fork resolves. For someone who went down
+  outside a fight, the `encounterEnd` line means being treated or healed, to
+  `restoreTo` HP at least (`RESOLUTION.md` §3.7e).
 - **`diesWhen`** is closed too: a downed character dies only by bleeding out,
   a hit while down, or being fed on, as listed (`RESOLUTION.md` §3.7e). The
   fork decides a death, never the narration. An empty list means downed never
@@ -605,7 +607,8 @@ with a death path added; the field table and defaults live there:
   `{{user}}`, the chat ends (`RESOLUTION.md` §3.7f).
 
 A plain string `"downed"` keeps working and means the object with every
-default: it never kills, and it recovers at encounter end if any ally stands.
+default: it never kills, and it recovers at encounter end if any ally stands, at
+1 HP (the default `restoreTo`).
 
 ---
 
@@ -857,6 +860,18 @@ Drafted in `RPG_STATS.md` §3.14 and `RESOLUTION.md` §3.4d–§3.4f, §3.5, §3
   down, and a social check that, on a success, sends them away. Neither
   applies to the dead.
 
+### 10.1l Decided (2026-12-23, time)
+
+Drafted in `RESOLUTION.md` §5:
+
+- **The fork keeps the clock.** It moves only when the player's turn spends
+  time, and it rewinds with the messages. Neither side can declare the time:
+  a player's "it was already midnight" is a claim about state, and a "next
+  morning" the model wrote is offered to the player as a wait, never committed.
+- **A skip passes over the narration, never the hours.** "The next morning, I…"
+  and an out-of-character skip are waits, with the rolls and the fever they would
+  have had. This is the rule for the road (§10.1d), applied to time.
+
 ### 10.2 Open
 
 - **Where premise refusal lives.** It applies to every world, with or without
@@ -887,8 +902,10 @@ Drafted in `RPG_STATS.md` §3.14 and `RESOLUTION.md` §3.4d–§3.4f, §3.5, §3
   (`RESOLUTION.md` §2.11 example B). Whether the fork should unmark a claim the
   state happens to confirm, and how it would tell reliably, is open. Leaving it
   marked is safe but reads oddly; unmarking it needs a comparison the beat pass
-  is not allowed to make. A perceived presence is already settled: the roll it
-  asks for confirms or denies it (§10.1d).
+  is not allowed to make. Settled for the time only: the pass labels the time
+  named, and the fork compares it with the clock (`RESOLUTION.md` §5.7). A
+  perceived presence is already settled: the roll it asks for confirms or denies
+  it (§10.1d).
 - **Improvised objects that share a catalog type** (§3.1, §3.2). A kitchen
   knife is `melee.blade`, like the catalog's combat knife. Matched by type, a
   take of one brings up a search prompt (`RESOLUTION.md` §2.4a); treated as
@@ -904,6 +921,6 @@ Drafted in `RPG_STATS.md` §3.14 and `RESOLUTION.md` §3.4d–§3.4f, §3.5, §3
 | Stat system, sheets, items, bestiary, campaign state | `RPG_STATS.md` |
 | Rolled facts injected as authoritative context | `DICE_ORACLE.md` |
 | Who decides outcomes, and what `{{user}}`'s message can and cannot change | this document |
-| How attempts, the core roll, and the enemy side of a fight resolve | `RESOLUTION.md` (§2–§4 Draft) |
+| How attempts, the core roll, and the enemy side of a fight resolve | `RESOLUTION.md` (§2–§5 Draft) |
 | The disposition (yield, auto-success, rescue) | producer `CLAUDE.md` principle #13, `protagonist_jeopardy` |
 | `{{user}}` as reference data, never impersonation | producer `CLAUDE.md` principle #14 |

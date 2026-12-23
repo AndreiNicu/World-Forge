@@ -1,6 +1,6 @@
 # Resolution Contract — how attempts become outcomes
 
-**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), and §4 (the core roll) in Draft · **Version:** 0 · **Last updated:** 2026-12-21
+**Status:** Placeholder, with §2 (attempt interpretation), §3 (combat: the exchange, its budget, the enemy side, escape, death, wounds, and recovery), §4 (the core roll), and §5 (time) in Draft · **Version:** 0 · **Last updated:** 2026-12-23
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RESOLUTION.md`.
@@ -14,7 +14,7 @@
 > describes. World Forge only produces the data the engine consumes
 > (`RPG_STATS.md`, `DICE_ORACLE.md`); how that data is handled at runtime is the
 > fork's to define. §2 (attempt interpretation), §3 (combat: how an exchange
-> is budgeted, how the enemy side resolves, how a party gets away, how characters are wounded, recover, and die), and §4 (the core roll) were drafted early so the rest of the engine has a
+> is budgeted, how the enemy side resolves, how a party gets away, how characters are wounded, recover, and die), §4 (the core roll), and §5 (time) were drafted early so the rest of the engine has a
 > shape to build against. They are Drafts: nothing reads them, and the fork may
 > revise them here as it builds. The other sections have no content yet. No
 > agent spec references this document and nothing in this repo depends on it.
@@ -35,9 +35,11 @@ something" and "the fork commits a result."
   aim, stance, cover, range, stress, encumbrance tier), so the HUD can show why
   the odds are what they are: **§4.2, Draft.** Statuses join it through their
   `mods` (§3.7g).
-- **Time** — what a beat or round is in chat play; initiative and turn order.
-  *Placeholder.* What fits in one exchange, reload and refill included, is the
-  budget (§3.2a); ambush and unaware enemies are awareness (§3.3a).
+- **Time** — the clock, what play costs on it, waits, and what happens while
+  time passes: **§5, Draft.** What fits in one exchange, reload and refill
+  included, is the budget (§3.2a). Turn order is the exchange's (§3.2): the
+  party acts first, with no initiative roll, and awareness makes the exceptions
+  (§3.3a).
 - **Combat** — the exchange and its budget, range bands, overwatch, and how
   enemies act and are narrated; awareness and ambush, suppression, standing
   orders, breaking contact, chases, terrain, stamina, and death; wounds and
@@ -169,7 +171,7 @@ Twelve kinds, grouped by the route each one takes.
 | `position` | Inside an encounter, changing distance to an enemy without leaving the place: closing in, backing off, falling back across the room. | "I back away from it", "I rush him", "I fall back to the stairs" | only to disengage | Checks it's possible, then moves one range band toward the target or away, two with `dash` (§3.3). Backing away from an enemy engaged with you is disengaging, which is a check. Outside an encounter there are no bands, and the beat is `flavor`. |
 | **The world's roll** | | | | |
 | `move` | Entering or leaving a distinct place: a room, a building, a street, an area; or setting out for one it doesn't reach in the same beat, which starts a journey (§2.5). | "I entered apartment 202", "We drive back to camp" | **yes** | Finds which place is meant, or creates it, and commits it as the current place (`RPG_STATS.md` §3.16); makes the **arrival roll** (§2.5); and offers the place's HUD actions (search, trade). A journey makes the **journey roll** instead; arriving is its own `move`. |
-| `wait` | Time passing: resting, sleeping, waiting, holing up. | "We hole up for the night", "I wait an hour" | **yes** | Makes the **time roll** for something finding the party (§2.5), and advances time once time exists (§1). A cut point when the roll interrupts (§2.6). |
+| `wait` | Time passing: resting, sleeping, waiting, holing up. | "We hole up for the night", "I wait an hour" | **yes** | Moves the clock (§5.5), making the **time roll** for something finding the party as each hour fills (§5.6). A cut point when something stops it (§2.6). |
 | **The player's roll** | | | | |
 | `check` | An action whose outcome is uncertain and matters: against resistance, risk, or opposition. Includes firing a weapon, using an ability, and talking someone into something. | "I force the door", "I sneak past", "I fire three shots", "I use Triage on Maya", "I talk the guard into letting me through" | **yes** | Runs the legality check (a loaded weapon, an ability's `cost`), then rolls. `with` names the item or ability the action uses; without one, the weapon in hand (§2.7). How the check is chosen and resolved is the core roll (§4). A repeated action carries a `count` (§2.9). |
 | **An explicit action** | | | | |
@@ -238,7 +240,7 @@ does, is a `claim` beat, tagged with what it's about:
 | `outcome` | How something already in motion turns out. With `own: true`, the result of `{{user}}`'s own `check` (§2.4) | "The Shambler collapsed", "…and he drops dead" | Ignored. State and rolls decide. |
 | `opening` | A detail no roll or state owns that would get `{{user}}` past something: an exit, a weapon to hand, a hiding place | "There's a back door" | Sent to the model as a proposal for it to judge; the turn ends there (below). |
 | `npc` | What a character outside the party decides, does, or feels (a party member's action is an instruction, §2.2) | "Sal agrees to the price", "The survivor believes me" | Ignored. The world answers. |
-| `state` | A number or possession the fork tracks for `{{user}}` or the party: rounds, HP, what's in the pack | "…and it clicked empty", "I'm barely scratched", "I still had two mags" | Ignored. The fork's numbers win (`OUTCOME_AUTHORITY.md` §3.1, §3.3). |
+| `state` | A number or possession the fork tracks for `{{user}}` or the party: rounds, HP, what's in the pack; and the time | "…and it clicked empty", "I'm barely scratched", "I still had two mags", "It was already midnight" | Ignored. The fork's numbers win (`OUTCOME_AUTHORITY.md` §3.1, §3.3). A time the clock agrees with passes through as `scenery` (§5.7). |
 | `scenery` | Detail nothing rides on | "There were 4 apartments", "Dust everywhere" | Passed through, like `flavor`. |
 
 Ignored claims are marked *Not confirmed* in the chat and left out of the copy
@@ -355,8 +357,9 @@ That leaves exactly two sources of rolls:
 2. **The world's response to `{{user}}` being somewhere.** Arriving raises the
    question of what's there: nothing, a Shambler behind the door, a frightened
    survivor. That is the **arrival roll** on a `move`. Staying raises the
-   question of what comes: the **time roll** on a `wait` ("we hole up for the
-   night"), its chance growing with the duration. Travelling raises it too: the
+   question of what comes: the **time roll**, made for every full hour the
+   party spends, whether in one `wait` ("we hole up for the night") or in the
+   small costs of ordinary play (§5.6). Travelling raises it too: the
    **journey roll** (below). The fork rolls all three automatically, along with
    the short **noise roll** that gunfire, a partial, and a perceived presence
    ask for (§2.4a, §3.3a, §4.3).
@@ -369,8 +372,8 @@ a turn of the wheel isn't a place. So a journey rolls once, as a whole:
 
 - A `move` toward a place it doesn't reach in the same beat ("we drive back to
   camp", "I head north to Northgate") starts a journey. The fork makes the
-  journey roll there, using the time roll's mechanism, and commits the
-  location as en route.
+  journey roll there, charges the journey's hours to the clock (§5.4), and
+  commits the location as en route.
 - Travel narrated along the way ("I took a turn on the road", "only 3 km more")
   is `flavor` or `scenery` and rolls nothing. The journey roll already covered
   the road.
@@ -385,7 +388,8 @@ a turn of the wheel isn't a place. So a journey rolls once, as a whole:
   behind on the road are gone, unless `unique`.
 - A skip the fork carries out ("(OOC: skip ahead to the settlement)") makes the
   journey roll first, then jumps to the arrival. A skip passes over the
-  narration, never the road (`OUTCOME_AUTHORITY.md` §1.2).
+  narration, never the road (`OUTCOME_AUTHORITY.md` §1.2). A skip over time
+  ("(OOC: skip to the next morning)") is a `wait` the same way (§5.5).
 - A journey already under way before any beat pass ran (a chat that opens on the
   road) has no journey roll. The next arrival rolls as usual.
 
@@ -404,7 +408,8 @@ isn't an arrival (`RPG_STATS.md` §3.16). Re-entering a place
 meets whatever the party left there, and otherwise rolls arrival again only
 after the place's `rearmHours`. Where a place has no encounter data, a `move`
 commits the location and offers the place's actions with no arrival roll and a
-`wait` passes without one; a world without `system.travel` has quiet journeys.
+`wait` passes without one; a world without `system.travel` has quiet journeys,
+an hour long unless the player states a length.
 
 ### 2.6 Order and cut points
 
@@ -418,7 +423,7 @@ generates.
   leaves the rest of the message's premise intact — a `check` that succeeds,
   an arrival that turns up nothing, a night or a journey that passes quietly —
   the fork carries on to the next beat. On anything else (a partial, a fail, an
-  encounter), **the turn ends at that beat.** The later beats are not carried
+  encounter, a wait something stopped, §5.6), **the turn ends at that beat.** The later beats are not carried
   out and are not queued; the player decides again once they see what
   happened.
 - **Inside an encounter, a failed `check` doesn't cut.** Missing a shot
@@ -438,6 +443,9 @@ generates.
   look. "I search the kitchen and head back out" searches nothing yet and
   doesn't leave; the search action is offered and the player picks up from
   there. A `gear` take of something no roll placed cuts the same way (§2.4a).
+- **A time roll from small costs never cuts.** It is made after the last beat
+  the turn reached, so what the message did stands, and what comes, comes then
+  (§5.6).
 - **A `trade` beat is always a cut point**, for the same reason. The trade
   commits only when the player confirms it (§2.8), so "I buy the knives and
   head out" buys nothing yet and doesn't leave.
@@ -567,12 +575,12 @@ deterministically.
   | `stance` | The axis it sets (`weapon`, `noise`, `cover`, `posture`, `carrying`) with its value, or `at_ease: true`; `object` if a weapon is named; `when` for a conditional (§2.7). |
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
-  | `move` | `to`, as written, left out when leaving with nowhere named; `known`, `new`, and `in` (below); `via`, the way taken when the words name one ("up the fire escape", "through a window"); `journey: true` when it sets out for a place it doesn't reach in the same beat; `leaves`, as for `position`. |
-  | `wait` | `duration` as written ("for the night", "an hour"). |
+  | `move` | `to`, as written, left out when leaving with nowhere named; `known`, `new`, and `in` (below); `via`, the way taken when the words name one ("up the fire escape", "through a window"); `journey: true` when it sets out for a place it doesn't reach in the same beat, with `minutes` when the words give its length ("a two-hour drive"); `leaves`, as for `position`. |
+  | `wait` | `duration` as written ("for the night", "an hour"), and what it means as one of: `minutes`, for a stated length ("an hour" 60, "a few hours" 180, "two days" 2880), and for sleep with none (480, a nap 60); `until`, a time-of-day name (§5.3) or a 24-hour time ("until dawn" `Dawn`, "until 4 PM" `16:00`), with `tomorrow: true` when the words say the next day ("the next morning"; alone, for "until tomorrow"); `night: true`, for bedding down or holing up for the night with no length or end stated. None of them for a length the words leave open ("a while", "until she wakes"). `skip: true` when the words say the time has already passed ("Three hours later", "The next morning") rather than that `{{user}}` waits (§5.5). |
   | `check` | `target` if there is one; `with` when the clause names the item or ability it uses; `count` when the clause repeats the action ("three shots" is three trigger pulls); `declaresResult: true` when the clause stated its own outcome (§2.4); `skill`, a proficiency key from the world's declared list, when the check isn't an attack or an ability and one fits (§4.2); `steady: true` when the clause steadies `{{user}}`'s own nerves (§4.4); `suppress: true` for fire meant to pin rather than hit ("I keep their heads down") (§3.4b); `called: legs` for a shot at the legs (§3.4c). |
   | `search` | `place`, as written; `known`, `new`, and `in` (below). |
   | `trade` | `vendor` if named; `gives` and `wants` as written (items, amounts); `quoted: true` for a quoted offer. |
-  | `claim` | `about` (§2.4a). For `outcome`, `own: true` when it's the result of `{{user}}`'s own `check`. For `state`, the quantity it contradicts where it can (`"rounds"`, `"hp"`). For `presence`, `perceived: true` when it's something `{{user}}` senses, `absent: true` when it says nothing is there, and `place` when it names somewhere other than here, with `known`, `new`, and `in` (below). |
+  | `claim` | `about` (§2.4a). For `outcome`, `own: true` when it's the result of `{{user}}`'s own `check`. For `state`, the quantity it's about where it can (`"rounds"`, `"hp"`, `"time"`); for `"time"`, also `time`, a time-of-day name or a 24-hour time. For `presence`, `perceived: true` when it's something `{{user}}` senses, `absent: true` when it says nothing is there, and `place` when it names somewhere other than here, with `known`, `new`, and `in` (below). |
 
   **`known`, `new`, and `in`** say which place the words mean. `known` is the
   `id` of the listed place they name. `new: true` says the words name a place
@@ -611,7 +619,7 @@ player sees and what the model is sent are both derived from it:
 
 | | Applied | Not reached | Not confirmed |
 | --- | --- | --- | --- |
-| **What** | Beats the turn resolved, `scenery` claims, perceived presences the roll confirmed, and `opening` claims, which go with a fact marking them as a proposal (§2.4a) | Everything after a cut point (§2.6) | Other `claim` beats, declared results included (§2.4), and takes of something no roll placed (§2.4a), before the cut |
+| **What** | Beats the turn resolved, `scenery` claims, perceived presences the roll confirmed, and `opening` claims, which go with a fact marking them as a proposal (§2.4a) | Everything after a cut point (§2.6), and a skip that something stopped (§5.5) | Other `claim` beats, declared results included (§2.4), and takes of something no roll placed (§2.4a), before the cut |
 | **Chat display** | Normal text | Folded under one faint line: *✂ Not reached — the turn ended at "I entered Apartment 202."* Expanding shows the original, with **Use as my next message** | Faintly marked in place, with the matching action beside it where there is one ([Search Apartment]) |
 | **Sent to the model** | As written | Left out | Left out |
 
@@ -637,6 +645,8 @@ in, I didn't enter"). That is a correction of parsing, not of outcome
   the corrected beat resolves fresh.
 - A correction that leaves the kind and target the same keeps the pinned roll.
   Relabeling a beat is not a way to re-roll it.
+- A correction also changes what the beat cost in time (§5.4): the clock is
+  moved to what the corrected message costs.
 - **The wrong place** is a correction too ("that's the pharmacy from
   yesterday"): it changes the `move`'s target, so its roll is void and entering
   the right place resolves by that place's record. That holds until the next
@@ -841,7 +851,7 @@ injector. Any cost comes from the state, never from the number of failures.
 
 | # | Beat | Kind | Fork action |
 | --- | --- | --- | --- |
-| 1 | "We hole up in the apartment for the night" | `wait`, `duration: for the night` | Time roll over 8 hours, from the apartment's `perHour` (`RPG_STATS.md` §3.15). If something finds them, the turn ends in the night. |
+| 1 | "We hole up in the apartment for the night" | `wait`, `night: true` | Runs till morning, 8 hours at least (§5.5), with a time roll each hour from the apartment's `perHour` (`RPG_STATS.md` §3.15). If something finds them, the turn ends in the night. "In the morning" only restates where the wait ends, so it isn't a second one (§2.2). |
 | 2 | "In the morning I pull out my lightsaber" | `gear`, `op: equip` | Premise claim: the §4.1b classifier marks an energy weapon absent from this world, so it is refused in-story. Producing an uncatalogued object from `{{user}}`'s own pack fails anyway (`OUTCOME_AUTHORITY.md` §3.1). |
 | 3 | "and cut through the barricade" | `check`, `with: lightsaber` | Depends on a tool that isn't there. The legality check fails it, nothing rolls, and the barricade stands. |
 
@@ -945,6 +955,9 @@ shows the offer $50 short, and nothing changes hands.
   commits the place and rolls its arrival like a `move`. Until something sets
   the current place it is unknown: no arrival roll and no place actions, but
   the manual "Search as…" choice still works (`RPG_STATS.md` §3.16).
+- **No beat pass, for time:** a message still costs its minimum and HUD actions
+  their own cost (§5.4), and the player can pass time from the HUD, which works
+  like a `wait`.
 - **No Scene Tracker location:** moves set the current place as usual. A scene
   that moves the party in prose goes unnoticed until the player moves in the
   HUD.
@@ -966,8 +979,9 @@ Each is recorded once, in the file that will settle it.
   Example C already rolls arrival twice in one turn.
 - **Intent with mechanics.** Whether a stated plan ("search all four") should
   queue HUD actions or stay narrative only.
-- **Time in free beats.** Whether "I paused a bit" should advance time once
-  time exists (§1). Longer spans ("I wait an hour") are a `wait` (§2.3).
+- ~~**Time in free beats.**~~ Resolved 2026-12-23: "I paused a bit" costs
+  nothing of its own, and every message outside a fight has a minimum cost that
+  covers it (§5.4).
 - ~~**Conditionals that fire.**~~ Resolved 2026-11-18 for fights: inside an
   encounter, a readiness conditional holds the action and fires on a
   mechanical trigger (overwatch, §3.4a). Outside one it stays a stance; one
@@ -1038,7 +1052,8 @@ exchange.** Before generation, the fork resolves it in this order:
   enemy actions: the turn ends at that beat (§2.6), and the first full exchange
   is the player's next message. Awareness makes the two exceptions (§3.3a):
   enemies that ambush the party act in that arriving exchange, and `unaware`
-  enemies don't act at all until something alerts them.
+  enemies don't act at all until something alerts them. This is the whole of
+  turn order: there is no initiative roll.
 - **How much fits in one exchange** — three shots, a reload, and a dive for
   cover in one message — is the exchange budget (§3.2a).
 
@@ -1502,9 +1517,9 @@ Instances the party got away from are discarded with no loot.
 
 **A `unique` enemy that gets away keeps its wounds.** One that flees, or that
 the party breaks contact with, commits its HP and statuses to campaign state
-(`RPG_STATS.md` §4.4) and comes back with them. With a clock, it regains the
-world's rest rate (`system.rest.hpPerHour`) per in-world hour, and its statuses
-run their own clocks (§3.7g). The villain who escaped with a bullet in him is
+(`RPG_STATS.md` §4.4) and comes back with them. It regains the world's rest
+rate (`system.rest.hpPerHour`) for every full hour that passes meanwhile
+(§5.2), and its statuses run on (§3.7g). The villain who escaped with a bullet in him is
 still carrying it.
 
 ### 3.7a Breaking contact
@@ -1675,6 +1690,21 @@ A world that rules a character's death out leaves the list empty, and
   crawl, use a consumable). At its end, if nobody stands, `allDown` applies
   (`OUTCOME_AUTHORITY.md` §6): captured, left for dead, wakes somewhere worse,
   or `dead` where the world rules death in. The death path can end it sooner.
+- **Going down outside a fight.** An infection or a bleeding wound can put
+  someone at 0 HP with no enemy in sight. Bleed-out then counts the player's
+  messages as exchanges, and so does the extra exchange when nobody is left
+  standing. A `wait`, a journey, or a search takes longer than anyone lasts, and
+  runs it out. No encounter will end to bring them round, so outside a fight the
+  `encounterEnd` line of `recovery` reads differently: an item or ability that
+  treats what brought them down, or gives them any HP back, gets them up, at
+  `restoreTo` HP at least. Anyone can do it, the downed character included, and
+  it needs no ally standing.
+- **What counts as a message** there: one that takes a turn, a HUD action sent on
+  its own included. A message that is only out-of-character doesn't count (§5.4),
+  nor does correcting how one was read (§2.10). When `{{user}}` is the one down
+  and tries something `downed` doesn't allow ("I search the room", "I wait for
+  morning"), the attempt fails, costs only the message minimum, and the message
+  counts as one.
 - **Carrying.** A standing party member can lift a downed one (`stance`,
   `carrying`, §2.7). Lifting costs the action, and so does every exchange of
   carrying after it. While anyone carries, the party can't dash. Putting them
@@ -1744,7 +1774,8 @@ do until something the state records ends it.
   (`OUTCOME_AUTHORITY.md` §6). An attempt a status rules out is made, fails,
   and spends its cost (§3.2a).
 - **HP loss** ticks at the end of each exchange in an encounter
-  (`perExchange`) and each in-world hour outside one (`perHour`). Reaching 0 is
+  (`perExchange`) and with each full hour the status has been held
+  (`perHour`, §5.6). Reaching 0 is
   `atZero` as usual: a party member left bleeding goes down, and what comes
   after is the death path's (§3.7e).
 - **It ends only three ways:** treatment, its `heals` time, or worsening into
@@ -1761,18 +1792,19 @@ do until something the state records ends it.
 - **Medicine under fire.** An item with `use.inCombat` (`RPG_STATS.md` §3.3)
   rolls it when used in a fight: a medkit reads first aid, gives its full
   effect on a success and half on a partial, and on a fail does nothing and
-  isn't used up. Outside a fight it just works; the time is the cost.
-- **Rest.** A `wait` of at least `system.rest.minHours` that nothing interrupts
-  is a rest: every party member's stamina goes to full, and each regains
-  `hpPerHour` HP for every whole hour, up to `max` (`RPG_STATS.md` §3.2). A
-  `noRestHealing` status stops the HP half. The hours come from the `wait`'s
-  `duration` (§2.9); a night is 8. A wait the time roll interrupts (§2.5) is
-  not a rest. The rate is small: rest is for stamina and slow mending, and
-  medicine is what heals fast.
-- **Clocks.** `heals` and `worsens` count in-world hours from when the status
-  began, through waits, journeys, and the Scene Tracker's time. Without a
-  clock they don't run (`RPG_STATS.md` §3.14), and only treatment ends a
-  status.
+  isn't used up. Outside a fight it just works; the time is the cost (§5.4).
+- **Rest.** A `wait` that has run `system.rest.minHours` is a rest: every party
+  member's stamina goes to full, and each regains `hpPerHour` HP for every whole
+  hour of it, up to `max` (`RPG_STATS.md` §3.2). A `noRestHealing` status stops
+  the HP half for the hours it is held. `minHours` gates both halves: a wait
+  that something stops (§5.6) before then gives nothing back. Once a wait reaches
+  it, the hours before it count too, and from there HP comes back hour by hour,
+  so a night cut short is worth the hours slept. The rate is small: rest is for
+  stamina and slow mending, and medicine is what heals fast.
+- **Hours.** `heals` and `worsens` count time passed on the clock since the
+  status began, however it passed: waits, journeys, or an afternoon of talk
+  (§5.2). A status that becomes another starts the new one's count. The HUD
+  shows how long each has been held, never how long is left.
 - **Death by a status.** A `worsens` to `"dead"` kills with its `cause`, and it
   is a death like any other (§3.7e, and §3.7f for `{{user}}`). With `rises`,
   the body comes back as that bestiary entry: if the party is with her, an
@@ -1809,8 +1841,6 @@ do until something the state records ends it.
 - **No `diesWhen`:** downed holds until recovery or `allDown`, as before.
 - **No `system.statuses`:** no wounds. Only `hobbled`, downed, dead, and stress
   exist, and `inflicts` lines are ignored.
-- **No clock:** statuses don't heal or worsen by themselves, and `perHour` HP
-  loss doesn't tick; treatment still ends them.
 - **No `morale` anywhere:** enemies break only at `fleeAtHpPct`, and nobody can
   be talked down.
 - **No `carry.lift`:** a sheet lifts its `carry.max` (`RPG_STATS.md` §5).
@@ -1820,10 +1850,10 @@ do until something the state records ends it.
 - ~~**Escape and avoidance.**~~ Resolved 2026-11-19: awareness (§3.3a),
   suppression (§3.4b), breaking contact and chases (§3.7a–§3.7b), terrain
   (§3.7c), stamina (§3.7d).
-- **Initiative and surprise.** Settled in part by awareness (§3.3a): unaware
-  enemies, ambush both ways, and a held conditional firing in an ambush step.
-  The encounter data that sets awareness, starting band, and ambush is
-  defined (`RPG_STATS.md` §3.15, 2026-12-12).
+- ~~**Initiative and surprise.**~~ Resolved 2026-12-23: no initiative roll.
+  The party acts first (§3.2), and surprise is awareness (§3.3a): unaware
+  enemies, ambush both ways, and a held conditional firing in an ambush step,
+  set by the encounter data (`RPG_STATS.md` §3.15).
 - ~~**Companions.**~~ Resolved 2026-12-05: standing orders and refusal
   (§3.5).
 - **Dragging.** Whether a character who can't lift someone can drag them:
@@ -2071,7 +2101,9 @@ has the last word.
 | Trail | −20 to the party's evasion |
 | Talking down | +20 after a broken morale roll; −20 / +10 by threat-weighted numbers; +20 the exchange after a partial |
 | Door hold | +1 per barricade action, up to 3; −1 per exchange pushed, −1 more per 4 instances; bracing −10 per 4 instances |
-| A night's rest | 8 hours |
+| Time costs, and the hours of the day | §5.4, §5.3 |
+| Night's rest, at least | 8 hours |
+| A wait of no stated length | 1 hour |
 
 **Target curves.** What a fight should feel like, with the measured result for
 the §8 world. `{{user}}` fights alone at 100 HP, shooting first unless noted.
@@ -2163,8 +2195,8 @@ who pursue then start a chase, priced in the last row.
 - **Play-testing the calibration** (§4.6), especially with cover, companions,
   and flanking in play, which the simulations modeled only in part.
 - **Vision.** Darkness and visibility should come from the world, not the
-  player: the Scene Tracker's time of day, or a place's lighting. No signal is
-  chosen.
+  player: the clock's time of day (§5.3), or a place's lighting. What either
+  does to a roll isn't decided.
 - **Social checks outside a fight.** Talking an enemy down is drafted
   (§3.4f). Persuading, lying, and intimidating everyone else need something on
   the NPC side to roll against, and the posture contract governs what a
@@ -2177,7 +2209,278 @@ who pursue then start a chase, priced in the last row.
 
 ---
 
-## 5. Boundary with the producer
+## 5. Time — Draft
+
+Decided 2026-12-23. How in-world time passes, what it costs, and what happens
+while it does.
+
+### 5.1 The problem
+
+Much of this contract counts hours: rest, an infection's stages, a broken leg,
+the danger of staying put, how long a cleared place stays cleared. Nothing
+supplied them. The Scene Tracker has a day counter, off by default, and a line
+of text for the time ("4PM", "evening"), both read out of prose by a small
+model. It can't say that three hours went by, it can count one "next morning"
+twice, and it doesn't rewind when messages are deleted. Left to the narration,
+the model would decide when the fever comes on, and it would decide kindly.
+
+### 5.2 The clock
+
+**The fork keeps the clock**, in campaign state (`RPG_STATS.md` §4.4). It holds
+the day (from 1), the time of day to the minute, and the total time passed since
+the campaign began. It is always on in a world with stats.
+
+- **It moves only by commits,** each tied to the player's message that spent the
+  time. A swipe doesn't move it, and deleting messages takes it back.
+- **Only the player's turns cost time.** Several replies to one message, or a
+  continued reply, cost nothing.
+- **Every count reads time passed, never the date:** `heals`, `worsens`,
+  `perHour`, `rearmHours`, an escaped villain's healing. Correcting the date
+  ages nobody.
+- **It drives the Scene Tracker.** The fork writes the tracker's day and time
+  from the clock, so the calendar and body cycles follow it
+  (`BODY_CYCLES.md` §3.7). The time is written as a 24-hour number alone
+  (`16:30`), never beside a name (`Afternoon (16:30)`), which a body cycle's
+  window can't read (`BODY_CYCLES.md` §3.5). The tracker's scan no longer
+  moves either one. What it reads in the prose is a second opinion (§5.7).
+- **The player can set it by hand** in the HUD. That is a correction, like
+  renaming a place: no time passes and nothing rolls.
+- **Where it starts.** On Day 1, or the tracker's day if one is already set, at
+  the world's `system.time.start` (`RPG_STATS.md` §3.2). Without one, at the
+  time a Scene Tracker scan reads in the opening scene, made when the campaign
+  state is created. If that finds none, it starts at 08:00, and the first time
+  the tracker does read is offered as a correction, *Set the clock*. Like one made
+  by hand, it passes no time and rolls nothing, unlike **Move the clock** (§5.7).
+
+### 5.3 The time of day
+
+Seven names, the ones the Scene Tracker already offers. This list is the
+vocabulary for every contract that reads the time of day (`BODY_CYCLES.md`
+§3.5). Names are compared ignoring case.
+
+| Name | Hours | "Until" it means |
+| --- | --- | --- |
+| `Dawn` | 05:00–07:00 | 05:00 |
+| `Morning` | 07:00–11:00 | 07:00 |
+| `Noon` | 11:00–13:00 | 12:00 |
+| `Afternoon` | 13:00–17:00 | 13:00 |
+| `Evening` | 17:00–21:00 | 17:00 |
+| `Night` | 21:00–23:00 and 01:00–05:00 | 21:00 |
+| `Midnight` | 23:00–01:00 | 00:00 |
+
+Each range includes its first minute and not its last. `Midnight` is not part of
+`Night`: a list that means the whole night names both. Other words are the beat
+pass's to map ("first light" is `Dawn`, "sundown" is `Evening`). The hours are
+the same all year in v0.
+
+### 5.4 What things cost
+
+Inside an encounter the clock stands still, and the exchange is the unit (§3.2).
+Outside one:
+
+| What | Minutes | `costs` key |
+| --- | --- | --- |
+| Any message, at least | 2 | `message` |
+| A `move` | 5 | `move` |
+| A search | 15 | `search` |
+| Treating someone, `{{user}}` included: an item or ability that heals or treats a status | 10 | `treat` |
+| A `refill` | 10 | `refill` |
+| Barricading a door | 10 | `barricade` |
+| A fight, charged when it ends | 5 | `fight` |
+| A `wait` | what it says (§5.5) | |
+| A journey | its length, charged when it sets out | |
+
+A world can change any of them (`system.time.costs`, `RPG_STATS.md` §3.2), and a
+kind of place can set how long searching it takes (`minutes`, `RPG_STATS.md`
+§3.12).
+
+- **The message minimum is a floor, not a fee.** Costs are charged beat by
+  beat, in order. If a message's beats add up to less than the minimum, the
+  difference is charged at the end. A message that begins or ends in a fight has
+  no minimum. So an hour of talk is about thirty messages,
+  and "I walk over to the pharmacy" costs its 5 minutes and no more.
+- **What is done takes effect first,** then its time passes. An antiviral given
+  five minutes before the bite would turn is in time. A `move` is the exception:
+  its minutes pass before it arrives.
+- **A message that is only out-of-character** is a note to the narrator (§2.2)
+  and costs nothing.
+- **Attempts cost what they cost,** whether or not they work, like the exchange
+  budget (§3.2a). A beat that is *Not reached* costs nothing.
+- **Companions work alongside.** What party members do on an instruction happens
+  at the same time as what `{{user}}` does: the message costs whichever is
+  longer.
+- **A move costs once,** however many places it passes through (`RPG_STATS.md`
+  §3.16).
+- **The road is paid for in advance.** A journey's hours pass when it sets out:
+  the length the player states, or `system.travel.defaultHours`, or an hour.
+  Messages sent on the road have no minimum, and neither does the one that
+  arrives; its `move` is free. The clock shows the arrival time from the start,
+  and the state block says so.
+- **A journey that something stops partway** (§5.6) has charged only the hours
+  up to there. The rest pass when the party arrives, with no further roll, or
+  never, if it sets out for somewhere else.
+
+### 5.5 Waits
+
+The beat pass says what the words mean (§2.9), and the fork does the
+arithmetic:
+
+- **A stated length** runs that long.
+- **Until a time** runs to the next time the clock reads it: "until dawn" at
+  22:00 is seven hours, and "until midnight" at 23:10 is fifty minutes. If that
+  moment has gone but it is still that time of day ("until evening" at 17:30), no
+  time passes beyond the message minimum, and a fact says so.
+- **Tomorrow** starts at dawn, not at midnight. "The next morning" at 20:00 is
+  eleven hours, and at 02:00 it is five: the morning after this night. With no
+  time named, it is tomorrow's `Morning`.
+- **For the night** runs till `Morning`, and never less than 8 hours. From
+  14:00 that is 17 hours; from 02:00 it is 8, and the party sleeps till 10:00.
+  A length or an end the player states wins over it: "I sleep through the night
+  until dawn" at 23:00 is `until` dawn, six hours.
+- **Sleep** with no length ("I get some sleep") is 8 hours, whatever the time.
+  A nap is one.
+- **No stated length,** or an event nothing can date ("a while", "until she
+  wakes"), is an hour. A fact says how long passed, and the player decides
+  whether to go on waiting.
+- **Skipping ahead is a wait.** "Three hours later, I…" and "The next morning,
+  I…" are `wait` beats with `skip: true`, and everything a wait brings. If
+  something stops one (§5.6), the time it claims never came: the skip itself is
+  *Not reached*, along with what follows it, and the model is told when it was
+  and what happened instead. If that leaves nothing of the message, the model gets
+  the facts alone. A clause that only says
+  where the wait before it ended ("We hole up for the night. In the morning, I…")
+  is part of that wait (§2.2).
+
+The HUD shows how long a wait will run on the parse, before the message is sent,
+and can start one without a message.
+
+### 5.6 What happens while time passes
+
+**An hour of staying is a roll.** The fork adds up the time the party spends
+anywhere but on a journey, waits and small costs together. Each time that fills
+an hour, it makes the **time roll** at the place where the party is: its
+`perHour`, with the encounter it brings (`RPG_STATS.md` §3.15). The count belongs
+to the party, not to the place, so going through a block one room at a time
+fills it like staying put. What is left over carries on.
+
+- **During a wait** the roll comes at the minute the hour fills, and a hit stops
+  the wait there. Eight hours at 5% an hour is a 34% chance that something
+  comes; seventeen is 58%.
+- **From small costs** it is made after the last beat the turn reached, at the
+  place the party is in by then. If the turn ended in an encounter, the hour is
+  owed, and the roll is made after the next turn that doesn't. At most one is
+  made per turn this way: when one turn fills two hours or more (three long
+  searches), the others stay owed and are made one a turn.
+- **A journey makes its own roll** (§2.5) and adds nothing to the count. Time
+  spent stopped on the road does count, and its roll reads `system.travel`.
+
+**Everything else that falls due happens in order.** Over any stretch of time,
+the fork resolves in the order the clock reaches them: `perHour` HP loss, a
+status that heals, an hour of rest (§3.7g), a status that worsens, the time roll.
+At the same minute, that is the order.
+
+- **A wait or a journey stops** when a party member goes down, dies, or turns
+  (§3.7e, §3.7g), or when a roll finds something. The clock stands at that
+  minute, nothing due later has happened, and the turn ends there (§2.6). The
+  hours a wait did run count as rest, if they reach `minHours` (§3.7g).
+- **Anything milder doesn't stop it.** A bite turning to fever or a cut closing
+  is reported when the wait ends, with how long ago it happened, and the model
+  narrates waking to it.
+- **A short cost is never stopped.** The search or the walk is finished, and what
+  fell due follows it.
+
+### 5.7 When the story and the clock disagree
+
+The state block gives the model the day, the time, and how much time has just
+passed (`RPG_STATS.md` §4.5). The model narrates that much and no more. It can't
+pass time by narrating it, for the reason it can't move the party (`RPG_STATS.md`
+§3.16): a "next morning" it wrote would be a night nobody rolled for.
+
+**The model's side.** When the Scene Tracker reads a time that doesn't fit, the
+player sees *Scene says: Morning.*, with two choices:
+
+- **Move the clock** goes forward to the next such time, and the button says how
+  far (*to Morning, Day 4: 17 hours*). It is a `wait` in full: rest, statuses,
+  and danger. It resolves like any HUD action, with the next message ahead of its
+  beats, or as a turn of its own. One thing differs. The reply has already told
+  the morning, so nothing stops this wait partway: the first thing that would
+  have (a roll that finds something, someone going down, dying, or turning)
+  happens at the end of it instead, and later time rolls are not made. What came
+  in the night is met in the morning, and the turn ends there (§2.6).
+- **Keep** leaves the clock alone.
+
+Left alone, nothing changes. Either way the same reading isn't shown again until
+the clock reaches another time of day. A reading **fits** when the clock is
+within that name's hours or an hour of them, or within an hour of a time given
+as a number. On the road, any time between setting out and arriving fits. During
+a fight nothing is shown. The days the tracker says have passed are never added
+to the clock; they only say which morning is meant.
+
+**Prose that lags isn't a skip.** A reply at 09:30 that mentions the dawn light is
+a little behind, not twenty hours ahead. A reading whose hours ended up to six
+hours ago is not shown, unless the tracker also says a day has passed. The state
+block goes on giving the right time.
+
+**The player's side.** "It was already midnight" is a claim about tracked state
+(§2.4a). The fork checks whether it fits, as above. One that does passes
+through, and one that doesn't is marked *Not confirmed*. "Three hours
+later" isn't a claim but a `wait` (§5.5).
+
+### 5.8 Worked example
+
+The §8 world of `RPG_STATS.md`, Day 3, 14:00. The party is in an apartment
+(`perHour` 0.05), nothing left over on the count. Maya was bitten 21 hours ago
+and is `infected`, which worsens to a fever at 24.
+
+> "We hole up here for the night."
+
+A `wait` with `night: true`: 14:00 to 07:00, 17 hours.
+
+| Clock | What falls due |
+| --- | --- |
+| 15:00 | Time roll: nothing. So for every hour the night is quiet. |
+| 17:00 | Maya's bite has been held 24 hours and becomes `infected_fever`. The wait goes on. |
+| 07:00 | Day 4. The wait ends, seventeen hours of rest. |
+
+`{{user}}` regains 34 HP and full stamina. Maya regains 6 HP, for the three hours
+before the fever (`noRestHealing`), and stamina up to the fever's lower ceiling.
+The model is told that 17 hours passed, that it is Day 4, 07:00, Morning, and
+that Maya's fever came on 14 hours ago. It narrates a morning with a sick
+companion in it.
+
+**Had the 01:00 roll hit,** the wait would stop there: Day 4, 01:00, 11 hours
+gone, Maya eight hours into the fever, and something at the door. `{{user}}` has 22
+HP back and full stamina, Maya her 6. The turn ends on it.
+
+**Had the player written the skip** ("The next morning, I check on Maya"), it is
+the same wait, with the same rolls and the same fever. On the 01:00 hit the whole
+sentence is *Not reached*: the model is never told that morning came. The fold
+offers it as the next message, for when the danger is dealt with.
+
+### 5.9 Graceful degradation
+
+- **No `system.time`:** the costs above, and the opening scene's time (§5.2).
+- **No beat pass:** messages cost their minimum, HUD actions their own cost, and
+  the HUD can pass time (§2.12).
+- **No Scene Tracker:** the clock runs the same. It starts at 08:00 without an
+  authored start, and nothing disagrees with it.
+- **No encounter data:** hours pass and nothing comes.
+- **No `[[RPG_STATS]]` carrier:** no clock. The Scene Tracker keeps its own day
+  and time, as before.
+
+### 5.10 Open questions
+
+- **Play-testing the costs** (§5.4). Two minutes a message puts a time roll about
+  every thirty messages of talk, and whether that is tension or a nuisance shows
+  only in play.
+- **What the time of day does.** Darkness on rolls (§4.8), and danger that
+  changes after dark (`RPG_STATS.md` §7).
+- **Hunger, thirst, and lost sleep.** The clock makes them possible. Nothing
+  tracks them.
+
+---
+
+## 6. Boundary with the producer
 
 World Forge authors **starting values and world data** (stats, items, sheets,
 bestiary, vendors, scavenge and encounter tables, named places). It never authors resolution rules, never
@@ -2187,11 +2490,11 @@ range, an encounter chance per kind of place), that field is added to
 `RPG_STATS.md` and produced there; this document defines only how the engine
 uses it.
 
-## 6. Relationship to the other contracts
+## 7. Relationship to the other contracts
 
 | Concern | Governed by |
 | --- | --- |
 | What exists: stats, items, sheets, bestiary (including attacks, speed, tactics, pursuit, feeding, and morale), stamina, rest, statuses, places and terrain, encounters, death paths, economy | `RPG_STATS.md` (Draft) |
 | Who decides: attempts vs. results, pinned rolls, legality | `OUTCOME_AUTHORITY.md` (Draft) |
-| How an attempt resolves: beats, the exchange budget and the enemy side of a fight, escape, chases, death, wounds and statuses, morale, rest and treatment, the core roll, modifiers, stress, parsing | this document (§2–§4 Draft, rest Placeholder) |
+| How an attempt resolves: beats, the exchange budget and the enemy side of a fight, escape, chases, death, wounds and statuses, morale, rest and treatment, the core roll, modifiers, stress, time, parsing | this document (§2–§5 Draft, rest Placeholder) |
 | Stateless narrative roll tables | `DICE_ORACLE.md` |

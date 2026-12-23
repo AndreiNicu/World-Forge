@@ -1,6 +1,6 @@
 # RPG Stats Contract — `[[RPG_STATS]]`
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-21
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-23
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RPG_STATS.md`.
@@ -97,7 +97,7 @@ campaign.
   enemy side of a fight runs on: a bestiary entry's attacks, speed, and tactics
   (§3.5), the weapon and armor numbers the core roll reads (`combat`, §3.3),
   and a world's stress settings (§3.2). How that data resolves lives in
-  `RESOLUTION.md` §3–§4. Initiative is still absent (§7).
+  `RESOLUTION.md` §3–§5.
 
 ### 1.4 Arc and sandbox
 
@@ -156,6 +156,7 @@ the worked example in §8):
                   "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
     "rest": { "minHours": 1, "hpPerHour": 2 },                // what a quiet wait gives back (RESOLUTION §3.7g)
     "travel": { "table": "roads", "perHour": 0.06, "defaultHours": 1 },  // what a journey meets (§3.15)
+    "time": { "start": "14:00", "costs": { "message": 2 } },  // opening time, what play costs (RESOLUTION §5)
     "statuses": [                                             // the world's conditions (§3.14)
       { "key": "bleeding", "label": "Bleeding", "note": "Blood soaking through; leaves a trail.",
         "imposes": { "hpLoss": { "perExchange": 2, "perHour": 5 }, "trail": true },
@@ -375,27 +376,49 @@ cost only the action.
 ```jsonc
 "rest": {
   "minHours": 1,     // the shortest wait that counts as rest
-  "hpPerHour": 2     // HP regained per whole hour rested; a night is 8 hours
+  "hpPerHour": 2     // HP regained per whole hour rested
 }
 ```
 
-A `wait` of at least `minHours` that nothing interrupts is a rest. Every party
+A `wait` that has run `minHours` is a rest. Every party
 member's stamina (the `exertion` resource) goes back to full, and each regains
-`hpPerHour` HP for every whole hour of it, up to `max`. A status with
-`noRestHealing` stops the HP half (§3.14). Absent ⇒ a wait of an hour or more
-restores stamina and no HP, and only items heal. The rate is small on purpose: rest is for
-stamina and for the slow mending between fights, and medicine is what heals
-fast.
+`hpPerHour` HP for every whole hour of it, up to `max`. One that something stops
+keeps the hours it ran, or gives nothing back if it hadn't reached `minHours`. A
+status with `noRestHealing` stops the HP half (§3.14). Absent ⇒ a wait of an hour
+or more restores stamina and no HP, and only items heal. The rate is small on
+purpose: rest is for stamina and for the slow mending between fights, and
+medicine is what heals fast.
 
 **`travel`** — optional. What a journey can meet (`RESOLUTION.md` §2.5):
 `{ "table": encounterTableId, "perHour": 0–1, "defaultHours"?: number }`. The
 journey roll reads `perHour` over the duration the player states, or over
 `defaultHours` (default `1`) when they state none; distance isn't tracked in
-v0. How the roll resolves is §3.15. Absent ⇒ journeys are quiet.
+v0. The same length is what the journey costs on the clock (`RESOLUTION.md`
+§5.4). How the roll resolves is §3.15. Absent ⇒ journeys are quiet, and an hour
+long unless the player states a length.
+
+**`time`** — optional. Where the clock starts and what play costs on it
+(`RESOLUTION.md` §5). The clock itself is always on:
+
+```jsonc
+"time": {
+  "start": "14:00",        // 24-hour time on Day 1; absent ⇒ read from the opening scene
+  "costs": {               // minutes; every key optional, defaults shown
+    "message": 2, "move": 5, "search": 15, "treat": 10,
+    "refill": 10, "barricade": 10, "fight": 5
+  }
+}
+```
+
+`start` has to agree with the greeting: a scene that opens at dusk doesn't start
+at 09:00. The day comes from the calendar's Day 1 (`WORLD_FORGE_SYNC.md` §5) and
+isn't authored here. Most worlds need only `start`. Change a cost when the
+world's scale differs: a megacity where the next place is never five minutes
+away.
 
 **`statuses`** — optional. The world's conditions: bleeding, a broken leg, an
 infection. Each one is built from a fixed set of effects the consumer knows how
-to apply, with its own treatment and clock. The catalog is §3.14. Absent ⇒ no
+to apply, with its own treatment and timing. The catalog is §3.14. Absent ⇒ no
 statuses except the engine's own (`downed`, `dead`, `hobbled`, and stress).
 
 ### 3.3 `items[]` — the catalog
@@ -587,7 +610,7 @@ falls back to `default`, and a missing `default` falls back to `"none"`.
 | Field | Meaning |
 | --- | --- |
 | `allows` | Beat kinds (`RESOLUTION.md` §2.3), optionally narrowed to one operation (`"gear.consume"`), that stay open while downed. Every other kind is attempted and fails. Default: `speech`, `move`, `position`, `gear.consume`. |
-| `recovery` | The closed list of ways out. A revive restores to `restoreTo` HP (default `1`). Default: the encounter-end line alone. |
+| `recovery` | The closed list of ways out. A revive restores to `restoreTo` HP (default `1`). Default: the encounter-end line alone. Outside a fight that line means being treated or healed (`RESOLUTION.md` §3.7e). |
 | `diesWhen` | Any of `bleedOut`, `harmWhileDowned`, `fedOn` (`RESOLUTION.md` §3.7e). Default empty. |
 | `bleedOut` | Exchanges before a `bleedOut` death. Default `3`. |
 | `allDown` | What happens when nobody in the party is standing at the end of the extra exchange (`RESOLUTION.md` §3.7e). Authored from the world's permitted lost-scene shapes. `"dead"` only where death is ruled in. Default `"captured"`. |
@@ -774,7 +797,7 @@ the trader's cash in hand has changed since the party last saw them.
   and ends when it leaves. Stepping into a place inside it (the back room, a
   stall) isn't leaving (§3.16). Each new visit re-rolls. Walking out and straight back in also re-rolls, so a player can fish
   for a rich day; the world accepts that.
-- `"day"` — at most once per in-world day (the Scene Tracker day counter), on
+- `"day"` — at most once per in-world day (the clock's, `RESOLUTION.md` §5.2), on
   the first visit that day. The choice for worlds that want the fishing closed.
 - `"never"` — rolled once at bootstrap; only trade moves it.
 
@@ -873,6 +896,7 @@ Everything that happens to it, being searched included, is kept on the record.
 | `loot` | array | no | Loot lines as in §3.5 (`item`, `chance`, `qty`, `loaded`, `durability`, ranges allowed), plus **vendor lines**: `{ "vendor": vendorId, "chance": 0–1 }`, naming a `wandering` vendor the search can turn up. Absent ⇒ nothing to search: a kind of place that carries only terrain or encounters (a road, a rooftop), for which no search action is offered. |
 | `depletes` | bool | no | Default `true`: a place searched once stays searched (below). |
 | `check` | check object | no | As in `system.refill` (§3.2): `full` rolls the table as authored, `half` halves every line's `chance`, `none` finds nothing and still spends the time. Absent ⇒ no check; the table rolls as authored. |
+| `minutes` | int | no | How long searching it takes (`RESOLUTION.md` §5.4). Absent ⇒ `system.time.costs.search`. A cruiser is 5; a warehouse is 60. |
 | `fallback` | bool | no | At most one table. Backs the "Other" entry of the search action's manual choice (below). |
 | `note` | string | no | One line, observable register (already picked over; the back room is locked). |
 | `terrain` | object | no | What the place is like to fight in or run from (below). |
@@ -963,7 +987,7 @@ every party sheet has a `carry.max`.
   `burdened` and the model writes them slower and tiring faster. A tier's
   `mod` is added to their rolls (§3.2), and a tier with `dash: false` stops
   them dashing, which holds the whole party to a walk (`RESOLUTION.md`
-  §3.7d). What else a tier does mechanically (initiative, stamina drain) is
+  §3.7d). What else a tier does mechanically (stamina drain) is
   deferred (§7).
 - **The limit is part of the build.** `carry.max` is authored with the rest of
   the sheet and explained in `buildNote` when it's unusual. A trained operator
@@ -1034,9 +1058,10 @@ each worsening into the next, the last into death. Each stage has its own
 encounter, except on a `unique` instance that gets away (`RESOLUTION.md` §3.7).
 A bestiary entry lists in `immune` what it never takes.
 
-**Timed fields need a clock.** `heals`, `worsens`, and `hpLoss.perHour` count
-in-world hours: the Scene Tracker's time, and the durations of `wait`s and
-journeys. Without one, they don't run, and a status holds until it is treated.
+**Timed fields count time passed on the clock** (`RESOLUTION.md` §5.2), from
+when the character got the status: `heals`, `worsens`, and `hpLoss.perHour`,
+which takes its HP at each full hour. Waits, journeys, and ordinary play all
+count.
 
 ### 3.15 Encounters — what's there, and what comes
 
@@ -1076,7 +1101,7 @@ set on each kind of place, because danger is what differs.
 | --- | --- | --- | --- |
 | `table` | string | yes | The encounter table this kind of place draws from. |
 | `arrival` | 0–1 | no | Chance something is here when the party enters. Default `0`. |
-| `perHour` | 0–1 | no | Chance per hour that something finds the party while it stays (a `wait`). Default `0`. |
+| `perHour` | 0–1 | no | Chance per hour that something finds the party while it stays, waiting or not (`RESOLUTION.md` §5.6). Default `0`. |
 | `noise` | 0–1 | no | Chance a noise draws something: gunfire, a check's partial, or a presence the player perceives (`RESOLUTION.md` §2.4a, §3.3a, §4.3). Default `0`. |
 | `rearmHours` | number | no | Hours after the party last left before re-entering rolls arrival again (below). Default `24`; `0` rolls on every entry. |
 
@@ -1087,17 +1112,19 @@ journey's hours.
 turn that triggered them, so swipes replay them (`OUTCOME_AUTHORITY.md` §4.2):
 
 1. **Whether.** The chance for the roll: `arrival` on entering; `noise` for a
-   noise; for a span of `h` hours (a wait, or a journey), `1 − (1 − perHour)^h`.
-   One roll per trigger. On a miss nothing comes, and for an arrival the fork
+   noise; `perHour` for each full hour the party stays (`RESOLUTION.md` §5.6)
+   and for each hour of a journey. Over `h` hours that comes to
+   `1 − (1 − perHour)^h`; a journey's last part of an hour counts in proportion,
+   by the same formula. On a miss nothing comes, and for an arrival the fork
    says so: the place is empty, and the model is told it is.
 2. **What.** Among the table's groups whose `on` includes this roll, one is
    picked by `weight`. Its instances spawn (§4.3) at its `band` with its
    awareness, or its vendor's instance spawns (§3.10.2).
 
-- **Interrupted spans.** A hit during a wait or a journey lands at a random
-  hour inside it. The wait is cut short there, so only the hours before it
-  count toward rest and clocks, and it is not a rest (`RESOLUTION.md` §3.7g).
-  A journey's encounter happens on the road, partway.
+- **Interrupted spans.** The first hour that hits is where a wait or a journey
+  stops. Only the time up to there has passed, and only those hours of a wait
+  can count as rest (`RESOLUTION.md` §3.7g, §5.6). A journey's encounter happens on
+  the road, partway.
 - **What finds the party arrives alerted.** A group picked by a time, noise,
   or journey roll starts alerted whatever its `awareness`; `ambush` still
   applies. `awareness` matters only on arrival.
@@ -1142,7 +1169,7 @@ data, if any.
    rolling, at `near`, with awareness by the `"stealth"` rule.
 2. **Nothing rolls inside `rearmHours`.** Otherwise, within the place's
    `rearmHours` of when the party last left it, the place is as the party
-   left it. The clock starts at leaving, not at the arrival roll, so a long
+   left it. The count starts at leaving, not at the arrival roll, so a long
    stay doesn't use it up; the time roll covered the stay. Going into a place
    inside it isn't leaving (§3.16).
 3. **Then the world moves on.** Once `rearmHours` have passed since the party
@@ -1155,10 +1182,8 @@ uses its result and rolls nothing more. The result is kept on the place's
 record, created for it if need be (§3.16), and stands until the party enters.
 
 The time roll still runs while the party stays, so a cleared place is never
-permanently safe. Hours count the way status clocks do, through waits,
-journeys, and the Scene Tracker's time (`RESOLUTION.md` §3.7g). Without a
-clock `rearmHours` never runs out: a visited place doesn't roll arrival again,
-and whatever was left there waits.
+permanently safe. `rearmHours` counts time passed on the clock, however it
+passed (`RESOLUTION.md` §5.2).
 
 ### 3.16 Places — which place is which
 
@@ -1303,7 +1328,7 @@ move is made there.
   roll, and there is one of each `kind` per place: a second cruiser on the
   same street is the same record. Entering it is a `move` like any other.
 
-**On the road** there is no place. Leaving on a journey starts the clocks of
+**On the road** there is no place. Leaving on a journey starts `rearmHours` for
 the places left. A new destination gets its record on arrival. Enemies left
 behind on the road are gone, unless `unique`.
 
@@ -1341,7 +1366,8 @@ campaign's rules, and `sheets`, fixed-vendor `stock`, and `places` as its
 starting state. A fixed vendor's `location` that isn't a place `id` is matched
 to a place by name, or becomes a new place record with that name (§3.16). Stateful inventory lines are
 expanded into individual copies with consumer-assigned ids (§3.11). Fixed vendors'
-`funds` roll on their first refresh (§3.10.2). It records a content hash of the
+`funds` roll on their first refresh (§3.10.2). The clock starts
+(`RESOLUTION.md` §5.2). It records a content hash of the
 carrier alongside the snapshot.
 
 Snapshotting the rules, not just the sheets, means a world revised mid-campaign
@@ -1431,7 +1457,10 @@ Campaign state changes only at **commits**:
   and statuses (`RESOLUTION.md` §3.7);
 - a status is gained, treated, worsens, or heals outside an encounter
   (`RESOLUTION.md` §3.7g);
-- a rest completes (`RESOLUTION.md` §3.7g);
+- time passes: the clock moves by what the player's message or HUD action cost,
+  with everything that fell due on the way (`RESOLUTION.md` §5); or the player
+  corrects it by hand;
+- rest gives back HP or stamina (`RESOLUTION.md` §3.7g);
 - party membership changes, a party member left behind included
   (`RESOLUTION.md` §3.7e);
 - a companion's standing order changes (`RESOLUTION.md` §3.5).
@@ -1445,8 +1474,10 @@ trail.
 ### 4.5 What the model sees
 
 The model never sees the raw carrier (§2). The consumer injects a compact
-**state block** each turn. It covers the party's current resources, equipment,
-and `buildNote`. For weapons: which one is in hand (§3.11), the equipped weapon's mode, rounds in the inserted
+**state block** each turn. It opens with the clock: the day, the time, the time of day,
+and how much time has just passed (`Day 3, 14:20, Afternoon — 15 minutes since
+the last message`), or, on a journey, when the party arrives. It covers the
+party's current resources, equipment, and `buildNote`. For weapons: which one is in hand (§3.11), the equipped weapon's mode, rounds in the inserted
 magazine (or loaded, for `internal` feed), how many loaded magazines remain, and
 any copy that is `broken`. "Last magazine" and "no loaded magazines, 45 loose
 rounds" are exactly the facts the model must not drift from. Money is shown with
@@ -1581,6 +1612,10 @@ Absence never errors, matching every other seam:
 - `system.carry` declared but a party sheet has no `carry.lift` ⇒ it lifts its
   `carry.max`; no `bodyWeight` ⇒ anyone who can lift can carry them; warning.
 - No `system.rest` ⇒ a rest restores stamina only.
+- No `system.time` ⇒ the default costs, and an opening time read from the first
+  scene (`RESOLUTION.md` §5.2). A `start` that isn't a 24-hour time is ignored;
+  warning. A cost or `minutes` below `0` is `0`; an unknown `costs` key is
+  ignored.
 - `morale` on a `fearless` entry is ignored; warning. An unknown `refuses`
   value is ignored.
 - Unknown fields are ignored.
@@ -1599,8 +1634,8 @@ Absence never errors, matching every other seam:
 1. **World Seed** — a new §2i *RPG System* (resources, proficiencies, slots,
    item catalog with weapons, ammunition, and weights, bestiary, currency,
    settlement vendors and wandering vendor types, scavenge tables with their
-   terrain and encounter chances, encounter tables, named places, travel, carry
-   tiers),
+   terrain and encounter chances, encounter tables, named places, travel, the
+   opening time of day, carry tiers),
    plus a *Starting Build* field in §3 (protagonist) and in §4 (each statted NPC),
    including carry limit.
 2. **Interviewer** — elicits the stat system for the world's genre (proposing
@@ -1697,6 +1732,8 @@ Absence never errors, matching every other seam:
       exists in the world is a catalog item with the treating tag, findable
       through a scavenge table, a vendor, or loot.
 - [ ] With `system.rest`: `minHours` ≥ 1 and `hpPerHour` ≥ 0.
+- [ ] `system.time.start` is authored, a 24-hour time that agrees with the
+      greeting. Every cost and every table's `minutes` is ≥ 0.
 - [ ] With `system.carry`: every party sheet has a `carry.lift` and a
       `bodyWeight`, set from the character's build: a slight build lifts about
       its `max`, too little to carry an adult. A lift that lets someone carry a
@@ -1777,15 +1814,16 @@ the fork side. Any new authored data they need is added here.
 - **Ammunition realism** — a chambered round (+1), dropping magazines on a speed
   reload, mixed round types in one magazine, ammunition variants with different
   effects.
-- **Encumbrance mechanics** — what a carry tier does to initiative or
-  stamina. A tier's `mod` on rolls and `dash: false` are defined (§3.2).
+- **Encumbrance mechanics** — what a carry tier does to stamina. A tier's `mod` on rolls and `dash: false` are defined (§3.2).
 - **Carry bonuses** — a bigger backpack or a cart raising `carry.max` (an item
   field plus a slot for it).
 - **Two-handed and dual-wield rules.**
 - **Economy depth** — fixed-vendor restocking (the reserved `stockTable`),
   haggling and reputation pricing, more than one currency, exchange rates.
 - **Scavenge respawn** — depleted places refilling over time.
-- **Encounter depth** — danger that changes with the time of day, kinds of
+- **Hunger, thirst, and lost sleep** — needs that build up with the clock.
+- **Encounter depth** — danger that changes with the time of day (the clock
+  that needs exists, `RESOLUTION.md` §5.3), kinds of
   route and modes of travel (a road versus open country, on foot versus by
   car), non-hostile encounters other than vendors (a survivor, fresh signs
   that something passed through), gunfire drawing more than a quiet noise,
@@ -1864,6 +1902,9 @@ gives 40 HP and full stamina, and under fire it takes a first-aid roll.
 won't fire on a party member or walk away from one. Rogue Operators break
 when half of them are down, and they can be talked down; the dead can't.
 
+Play opens at 14:00 on Day 1, with seven hours of daylight. The world keeps the
+default time costs, and only the police cruiser, a quick search, sets its own.
+
 ```json
 {
   "schema": 0,
@@ -1929,6 +1970,7 @@ when half of them are down, and they can be talked down; the dead can't.
     "exertion": { "resource": "stamina", "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
     "rest": { "minHours": 1, "hpPerHour": 2 },
     "travel": { "table": "roads", "perHour": 0.06, "defaultHours": 1 },
+    "time": { "start": "14:00" },
     "statuses": [
       { "key": "bleeding", "label": "Bleeding", "note": "Blood soaking through the clothes; drips where they walk.",
         "imposes": { "hpLoss": { "perExchange": 2, "perHour": 5 }, "trail": true },
@@ -2208,7 +2250,7 @@ when half of them are down, and they can be talked down; the dead can't.
       "terrain": { "exits": [ { "label": "shopfront", "door": true }, { "label": "back door to the alley", "door": true } ] },
       "note": "Usually hit early. Look behind the counter and in the back room.",
       "encounters": { "table": "urban_dead", "arrival": 0.4, "perHour": 0.06, "noise": 0.35 } },
-    { "id": "police_cruiser", "name": "Police cruiser", "aliases": ["cop car", "patrol car"],
+    { "id": "police_cruiser", "name": "Police cruiser", "aliases": ["cop car", "patrol car"], "minutes": 5,
       "loot": [ { "item": "glock_17", "chance": 0.3 },
                 { "item": "glock_mag_17", "chance": 0.5, "qty": { "base": 1, "spread": 1 },
                   "loaded": { "base": 8, "spread": 8 } },
@@ -2265,7 +2307,7 @@ when half of them are down, and they can be talked down; the dead can't.
 | `[[BODY_CYCLES]]` carrier, cycle seed payload | `BODY_CYCLES.md` |
 | `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, encounters, and places | this document |
 | Item `type` / `nature` vocabulary, possession and legality checks on weapons and money | `OUTCOME_AUTHORITY.md` (Draft) |
-| Dice, math, modifiers, time, combat, attempt parsing — how the engine uses this payload | `RESOLUTION.md` (§2–§4 Draft, rest Placeholder; fork-owned) |
+| Dice, math, modifiers, time, combat, attempt parsing — how the engine uses this payload | `RESOLUTION.md` (§2–§5 Draft, rest Placeholder; fork-owned) |
 | Who decides outcomes; what `{{user}}`'s message can change | `OUTCOME_AUTHORITY.md` (Draft) |
 
 All are independently versioned. `[[RPG_STATS]]` reuses existing conventions on

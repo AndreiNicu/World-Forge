@@ -13,6 +13,45 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-23 — RPG contracts: how time passes (Draft)
+
+The RPG contracts count hours for rest, infections, broken bones, and how long a
+cleared place stays cleared, and said the Scene Tracker supplied them. It has only
+a day counter, off by default, and a line of text for the time. As written, a bite
+would never have become a fever. The fork now keeps its own clock.
+
+All of it is Draft: neither side is built, and producers still emit nothing.
+
+### Added
+- `contracts/RESOLUTION.md` §5 Time — the fork's clock (moved only by the player's
+  turns, rewinds with deleted messages, drives the Scene Tracker's day and time);
+  seven time-of-day names with their hours; what each action costs; how long
+  "for the night" is; what falls due while time passes and what stops a wait; and
+  *Scene says* / *Not confirmed* when the story and the clock disagree. §5 and §6
+  became §6 and §7.
+- `contracts/RPG_STATS.md` — `system.time` (opening time, costs), `minutes` on
+  scavenge tables, the clock in the state block.
+- `contracts/OUTCOME_AUTHORITY.md` §10.1l — neither the player nor the model can
+  declare the time; skipping ahead is a wait.
+
+### Changed
+- The time roll is made for every full hour the party spends, not only for declared
+  waits, so searching a building room by room carries risk.
+- Turn order is settled: no initiative roll. The party acts first; ambush and
+  awareness are the exceptions.
+- Someone who goes down outside a fight bleeds out over the player's messages, and
+  being treated or healed gets them up.
+- A wait that something interrupts still counts as rest for the hours it ran, once
+  it has reached the world's `minHours`. Before, it gave nothing.
+- `contracts/BODY_CYCLES.md` schema 2 (Draft) — the time-of-day vocabulary for
+  `window.times` is settled. Schema 1 is unchanged.
+- `contracts/README.md`, `CLAUDE.md` — status lines.
+
+### Removed
+- The "without a clock" fallbacks in both contracts.
+
+---
+
 ## 2026-12-23 — Shared aliases no longer reach the NPC manifest
 
 In worlds with families, the Compiler listed the bare surname (`"Wilson"`) and shared
