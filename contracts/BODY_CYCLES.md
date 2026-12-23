@@ -1,6 +1,6 @@
 # Body Cycles Contract — `[[BODY_CYCLES]]`
 
-**Status:** v1 **Established** (both sides) · v2 **Draft** (neither side built) · **Version:** 2 (draft) · **Last updated:** 2026-12-22
+**Status:** v1 **Established** (both sides) · v2 **Draft** (neither side built) · **Version:** 2 (draft) · **Last updated:** 2026-12-23
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/BODY_CYCLES.md`.
@@ -323,7 +323,7 @@ who has both:
         { "name": "restless", "during": ["waxing gibbous"],
           "note": "Short-fused, eats too much, sleeps badly." },
         { "name": "turned",   "during": ["full"], "tags": ["transformed"],
-          "window": { "times": ["night"],
+          "window": { "times": ["Night", "Midnight"],
                       "outside": "Counts the hours to moonrise; flinches when touched." },
           "lead": { "days": 2, "note": "Senses sharpen; checks the sky more than she means to." },
           "note": "Wolf from moonrise to dawn; knows faces, not names." },
@@ -424,12 +424,13 @@ Each phase is `{ "name": string, "days": int ≥ 1, "note": string? }` in schema
 | `lead` | `{ "days": int ≥ 1, "note": string }` | no | A **lead-in**: for the last `days` story days before this phase begins, `note` is appended to the line of whatever phase (or dormant state) precedes it (§3.7.4). For anticipation — premenstrual signs, a lycan feeling the moon fill. Tags never apply during a lead-in; the phase has not started. |
 | `window` | `{ "times": string[], "outside": string? }` | no | A **time-of-day window**: the phase is fully in force only while the Scene Tracker's time of day is one of `times` (§3.7.5). Outside the window, the phase's tags are inactive and `outside` replaces `note` in the line (omitted ⇒ the phase name and countdown only). For a turn that happens at moonrise, not all day. |
 
-> **OPEN before ratification — the time-of-day vocabulary.** `window.times` must
-> use the exact values the Scene Tracker's time-of-day field produces. This draft
-> does not pin them, because the canonical list lives in the consumer's code and
-> has not been mirrored into any contract. Ratifying v2 means copying that list
-> here verbatim (and into `RESOLUTION.md`, which also reads time of day), so a
-> producer cannot emit a value the consumer never matches.
+> **The time-of-day vocabulary** (settled 2026-12-23). `window.times` uses the
+> Scene Tracker's seven names: `Dawn`, `Morning`, `Noon`, `Afternoon`,
+> `Evening`, `Night`, `Midnight`, compared ignoring case. The hours each one
+> covers are `RESOLUTION.md` §5.3. `Midnight` is not part of `Night`, so a phase
+> that holds all night names both. The tracker's time field is free text: a time
+> given as a number ("4PM") counts as the name whose hours it falls in, and any
+> other text is an unknown time (§3.7.5).
 
 ### 3.6 (v2) Tags
 
@@ -538,6 +539,9 @@ A phase with a `window` is fully in force only when the Scene Tracker's current
 time of day is in `window.times`. Outside the window: the phase is still the
 current phase (the countdown, display, and UI are unchanged), its tags are
 inactive, and `window.outside` replaces `note`.
+
+In a world with the RPG layer, the fork's clock writes the tracker's day and
+time (`RESOLUTION.md` §5.2), and windows follow it.
 
 When time-of-day tracking is off or unknown, the window is **ignored** — the
 phase is treated as in force all day, which is exactly schema-1 behavior. A
@@ -670,7 +674,7 @@ active lead-in note; the concealment framing when concealed. Illustrative:
 
 On the moon's crescent and quarter days Mira's turn is dormant and gets no line
 at all (§3.7.3). The last line is the afternoon of a full-moon day: the phase is current but its
-`night` window is not, so the outside note shows and `transformed` is not in
+night window is not, so the outside note shows and `transformed` is not in
 force. At nightfall the same line carries the phase note and the tag applies.
 
 Injection placement is already solved for the block as a whole: the Scene Tracker
@@ -807,6 +811,7 @@ The producer checklist (unmarked items are in force for schema 1; **(v2)** items
       protagonist's name.
 - [ ] **(v2)** Phase names unique per list; on a follower, `during` names
       existing clock phases with no clock phase claimed twice.
+- [ ] **(v2)** `window.times` uses only the seven time-of-day names (§3.5).
 - [ ] **(v2)** `lead.note` and `window.outside` follow the note rules; on a
       concealed cycle every line is observable **without the cause**; on a
       `{{user}}` cycle, what others perceive and never what `{{user}}` does or
