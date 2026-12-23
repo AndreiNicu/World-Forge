@@ -41,8 +41,8 @@ All of it is Draft: neither side is built, and producers still emit nothing.
   awareness are the exceptions.
 - Someone who goes down outside a fight bleeds out over the player's messages, and
   being treated or healed gets them up.
-- A wait that something interrupts still counts as rest for the hours it ran.
-  Before, it gave nothing.
+- A wait that something interrupts still counts as rest for the hours it ran, once
+  it has reached the world's `minHours`. Before, it gave nothing.
 - `contracts/BODY_CYCLES.md` schema 2 (Draft) — the time-of-day vocabulary for
   `window.times` is settled. Schema 1 is unchanged.
 - `contracts/README.md`, `CLAUDE.md` — status lines.

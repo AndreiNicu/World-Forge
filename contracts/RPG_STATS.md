@@ -383,11 +383,11 @@ cost only the action.
 A `wait` that has run `minHours` is a rest. Every party
 member's stamina (the `exertion` resource) goes back to full, and each regains
 `hpPerHour` HP for every whole hour of it, up to `max`. One that something stops
-keeps the hours it ran. A status with
-`noRestHealing` stops the HP half (§3.14). Absent ⇒ a wait of an hour or more
-restores stamina and no HP, and only items heal. The rate is small on purpose: rest is for
-stamina and for the slow mending between fights, and medicine is what heals
-fast.
+keeps the hours it ran, or gives nothing back if it hadn't reached `minHours`. A
+status with `noRestHealing` stops the HP half (§3.14). Absent ⇒ a wait of an hour
+or more restores stamina and no HP, and only items heal. The rate is small on
+purpose: rest is for stamina and for the slow mending between fights, and
+medicine is what heals fast.
 
 **`travel`** — optional. What a journey can meet (`RESOLUTION.md` §2.5):
 `{ "table": encounterTableId, "perHour": 0–1, "defaultHours"?: number }`. The
@@ -1123,7 +1123,7 @@ turn that triggered them, so swipes replay them (`OUTCOME_AUTHORITY.md` §4.2):
 
 - **Interrupted spans.** The first hour that hits is where a wait or a journey
   stops. Only the time up to there has passed, and only those hours of a wait
-  count as rest (`RESOLUTION.md` §3.7g, §5.6). A journey's encounter happens on
+  can count as rest (`RESOLUTION.md` §3.7g, §5.6). A journey's encounter happens on
   the road, partway.
 - **What finds the party arrives alerted.** A group picked by a time, noise,
   or journey roll starts alerted whatever its `awareness`; `ambush` still

@@ -576,7 +576,7 @@ deterministically.
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
   | `move` | `to`, as written, left out when leaving with nowhere named; `known`, `new`, and `in` (below); `via`, the way taken when the words name one ("up the fire escape", "through a window"); `journey: true` when it sets out for a place it doesn't reach in the same beat, with `minutes` when the words give its length ("a two-hour drive"); `leaves`, as for `position`. |
-  | `wait` | `duration` as written ("for the night", "an hour"), and what it means as one of: `minutes`, for a stated length ("an hour" 60, "a few hours" 180, "two days" 2880), and for sleep with none (480, a nap 60); `until`, a time-of-day name (§5.3) or a 24-hour time ("until dawn", "until 4 PM"), with `tomorrow: true` when the words say the next day ("the next morning"; alone, for "until tomorrow"); `night: true`, for bedding down or holing up for the night. None of them for a length the words leave open ("a while", "until she wakes"). `skip: true` when the words say the time has already passed ("Three hours later", "The next morning") rather than that `{{user}}` waits (§5.5). |
+  | `wait` | `duration` as written ("for the night", "an hour"), and what it means as one of: `minutes`, for a stated length ("an hour" 60, "a few hours" 180, "two days" 2880), and for sleep with none (480, a nap 60); `until`, a time-of-day name (§5.3) or a 24-hour time ("until dawn" `Dawn`, "until 4 PM" `16:00`), with `tomorrow: true` when the words say the next day ("the next morning"; alone, for "until tomorrow"); `night: true`, for bedding down or holing up for the night with no length or end stated. None of them for a length the words leave open ("a while", "until she wakes"). `skip: true` when the words say the time has already passed ("Three hours later", "The next morning") rather than that `{{user}}` waits (§5.5). |
   | `check` | `target` if there is one; `with` when the clause names the item or ability it uses; `count` when the clause repeats the action ("three shots" is three trigger pulls); `declaresResult: true` when the clause stated its own outcome (§2.4); `skill`, a proficiency key from the world's declared list, when the check isn't an attack or an ability and one fits (§4.2); `steady: true` when the clause steadies `{{user}}`'s own nerves (§4.4); `suppress: true` for fire meant to pin rather than hit ("I keep their heads down") (§3.4b); `called: legs` for a shot at the legs (§3.4c). |
   | `search` | `place`, as written; `known`, `new`, and `in` (below). |
   | `trade` | `vendor` if named; `gives` and `wants` as written (items, amounts); `quoted: true` for a quoted offer. |
@@ -1699,6 +1699,12 @@ A world that rules a character's death out leaves the list empty, and
   treats what brought them down, or gives them any HP back, gets them up, at
   `restoreTo` HP at least. Anyone can do it, the downed character included, and
   it needs no ally standing.
+- **What counts as a message** there: one that takes a turn, a HUD action sent on
+  its own included. A message that is only out-of-character doesn't count (§5.4),
+  nor does correcting how one was read (§2.10). When `{{user}}` is the one down
+  and tries something `downed` doesn't allow ("I search the room", "I wait for
+  morning"), the attempt fails, costs only the message minimum, and the message
+  counts as one.
 - **Carrying.** A standing party member can lift a downed one (`stance`,
   `carrying`, §2.7). Lifting costs the action, and so does every exchange of
   carrying after it. While anyone carries, the party can't dash. Putting them
@@ -1790,10 +1796,11 @@ do until something the state records ends it.
 - **Rest.** A `wait` that has run `system.rest.minHours` is a rest: every party
   member's stamina goes to full, and each regains `hpPerHour` HP for every whole
   hour of it, up to `max` (`RPG_STATS.md` §3.2). A `noRestHealing` status stops
-  the HP half for the hours it is held. HP comes back hour by hour, so a wait
-  something stops (§5.6) keeps what it had given: a night cut short is worth the
-  hours slept, the same as if the player had waited them one at a time. The rate is small: rest is for stamina and slow mending, and
-  medicine is what heals fast.
+  the HP half for the hours it is held. `minHours` gates both halves: a wait
+  that something stops (§5.6) before then gives nothing back. Once a wait reaches
+  it, the hours before it count too, and from there HP comes back hour by hour,
+  so a night cut short is worth the hours slept. The rate is small: rest is for
+  stamina and slow mending, and medicine is what heals fast.
 - **Hours.** `heals` and `worsens` count time passed on the clock since the
   status began, however it passed: waits, journeys, or an afternoon of talk
   (§5.2). A status that becomes another starts the new one's count. The HUD
@@ -2232,15 +2239,18 @@ the campaign began. It is always on in a world with stats.
   ages nobody.
 - **It drives the Scene Tracker.** The fork writes the tracker's day and time
   from the clock, so the calendar and body cycles follow it
-  (`BODY_CYCLES.md` §3.7). The tracker's scan no longer moves either one. What it
-  reads in the prose is a second opinion (§5.7).
+  (`BODY_CYCLES.md` §3.7). The time is written as a 24-hour number alone
+  (`16:30`), never beside a name (`Afternoon (16:30)`), which a body cycle's
+  window can't read (`BODY_CYCLES.md` §3.5). The tracker's scan no longer
+  moves either one. What it reads in the prose is a second opinion (§5.7).
 - **The player can set it by hand** in the HUD. That is a correction, like
   renaming a place: no time passes and nothing rolls.
 - **Where it starts.** On Day 1, or the tracker's day if one is already set, at
   the world's `system.time.start` (`RPG_STATS.md` §3.2). Without one, at the
   time a Scene Tracker scan reads in the opening scene, made when the campaign
   state is created. If that finds none, it starts at 08:00, and the first time
-  the tracker does read is offered as a correction.
+  the tracker does read is offered as a correction, *Set the clock*. Like one made
+  by hand, it passes no time and rolls nothing, unlike **Move the clock** (§5.7).
 
 ### 5.3 The time of day
 
@@ -2325,6 +2335,8 @@ arithmetic:
   time named, it is tomorrow's `Morning`.
 - **For the night** runs till `Morning`, and never less than 8 hours. From
   14:00 that is 17 hours; from 02:00 it is 8, and the party sleeps till 10:00.
+  A length or an end the player states wins over it: "I sleep through the night
+  until dawn" at 23:00 is `until` dawn, six hours.
 - **Sleep** with no length ("I get some sleep") is 8 hours, whatever the time.
   A nap is one.
 - **No stated length,** or an event nothing can date ("a while", "until she
@@ -2357,7 +2369,8 @@ fills it like staying put. What is left over carries on.
 - **From small costs** it is made after the last beat the turn reached, at the
   place the party is in by then. If the turn ended in an encounter, the hour is
   owed, and the roll is made after the next turn that doesn't. At most one is
-  made per turn this way.
+  made per turn this way: when one turn fills two hours or more (three long
+  searches), the others stay owed and are made one a turn.
 - **A journey makes its own roll** (§2.5) and adds nothing to the count. Time
   spent stopped on the road does count, and its roll reads `system.travel`.
 
@@ -2369,7 +2382,7 @@ At the same minute, that is the order.
 - **A wait or a journey stops** when a party member goes down, dies, or turns
   (§3.7e, §3.7g), or when a roll finds something. The clock stands at that
   minute, nothing due later has happened, and the turn ends there (§2.6). The
-  hours a wait did run count as rest (§3.7g).
+  hours a wait did run count as rest, if they reach `minHours` (§3.7g).
 - **Anything milder doesn't stop it.** A bite turning to fever or a cut closing
   is reported when the wait ends, with how long ago it happened, and the model
   narrates waking to it.

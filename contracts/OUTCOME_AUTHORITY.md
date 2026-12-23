@@ -592,8 +592,8 @@ with a death path added; the field table and defaults live there:
   `stance` beat the status refuses.
 - **`recovery`** is closed: nothing outside the list ends the status. A revive
   ability is itself an attempt the fork resolves. For someone who went down
-  outside a fight, the `encounterEnd` line means being treated or healed
-  (`RESOLUTION.md` §3.7e).
+  outside a fight, the `encounterEnd` line means being treated or healed, to
+  `restoreTo` HP at least (`RESOLUTION.md` §3.7e).
 - **`diesWhen`** is closed too: a downed character dies only by bleeding out,
   a hit while down, or being fed on, as listed (`RESOLUTION.md` §3.7e). The
   fork decides a death, never the narration. An empty list means downed never
@@ -607,7 +607,8 @@ with a death path added; the field table and defaults live there:
   `{{user}}`, the chat ends (`RESOLUTION.md` §3.7f).
 
 A plain string `"downed"` keeps working and means the object with every
-default: it never kills, and it recovers at encounter end if any ally stands.
+default: it never kills, and it recovers at encounter end if any ally stands, at
+1 HP (the default `restoreTo`).
 
 ---
 
@@ -902,8 +903,9 @@ Drafted in `RESOLUTION.md` §5:
   state happens to confirm, and how it would tell reliably, is open. Leaving it
   marked is safe but reads oddly; unmarking it needs a comparison the beat pass
   is not allowed to make. Settled for the time only: the pass labels the time
-  named, and the fork compares it with the clock (`RESOLUTION.md` §5.7). A perceived presence is already settled: the roll it
-  asks for confirms or denies it (§10.1d).
+  named, and the fork compares it with the clock (`RESOLUTION.md` §5.7). A
+  perceived presence is already settled: the roll it asks for confirms or denies
+  it (§10.1d).
 - **Improvised objects that share a catalog type** (§3.1, §3.2). A kitchen
   knife is `melee.blade`, like the catalog's combat knife. Matched by type, a
   take of one brings up a search prompt (`RESOLUTION.md` §2.4a); treated as
