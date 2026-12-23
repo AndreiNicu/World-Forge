@@ -59,6 +59,8 @@ Checks the failure modes that slip past "the JSON parses":
               - BODY_CYCLES §3.2 (WARN): every [[BODY_CYCLES]] cycle id matches an npc id
                 in some [[NPC_MANIFEST]] in the set, or the Scene Tracker cannot join it
                 to its roster (directory runs only)
+              - WORLD_FORGE_SYNC §3.4 (WARN): no manifest alias is shared by two
+                characters, {{user}} included, across every manifest checked
 
 Warnings (lines prefixed [WARN]) never change exit status; only failures do.
 
@@ -143,6 +145,54 @@ def bare_first_name(display_name):
     """The first non-honorific token of a multi-word display name, else None."""
     tokens = [t for t in str(display_name or "").split() if alias_token(t) not in HONORIFICS]
     return tokens[0] if len(tokens) > 1 else None
+
+
+def collect_names(payload, characters):
+    """Add a manifest's characters to {id: {"names": set, "required": set}}.
+
+    Names are compared the way the consumer does (trimmed, lowercased). "required"
+    holds the ones a character must keep even when shared: its displayName and bare
+    first name (WORLD_FORGE_SYNC §3.3). {{user}} is collected as one more character.
+    """
+    def key(value):
+        return value.strip().lower() if isinstance(value, str) else ""
+
+    def add(cid, display_name, aliases):
+        entry = characters.setdefault(cid, {"names": set(), "required": set()})
+        first = bare_first_name(display_name)
+        entry["required"] |= {key(display_name), alias_token(first)} - {""}
+        aliases = aliases if isinstance(aliases, list) else []
+        entry["names"] |= {key(n) for n in [display_name, *aliases]} - {""}
+
+    npcs = payload.get("npcs")
+    for npc in npcs if isinstance(npcs, list) else []:
+        if isinstance(npc, dict) and isinstance(npc.get("id"), str):
+            add(npc["id"], npc.get("displayName"), npc.get("aliases"))
+    personas = payload.get("personas")
+    user = personas.get("user") if isinstance(personas, dict) else None
+    if isinstance(user, dict):
+        add("{{user}}", user.get("name"), user.get("aliases"))
+
+
+def shared_alias_warnings(characters):
+    """One message per name that several characters carry (WORLD_FORGE_SYNC §3.4)."""
+    owners = {}
+    for cid, entry in characters.items():
+        for name in entry["names"]:
+            owners.setdefault(name, []).append(cid)
+    messages = []
+    for name, ids in sorted(owners.items()):
+        if len(ids) < 2:
+            continue
+        removable = sorted(i for i in ids if name not in characters[i]["required"])
+        if removable:
+            messages.append(f"[[NPC_MANIFEST]] alias {name!r} is shared by {sorted(ids)}; it identifies "
+                            f"nobody, so remove it from the aliases of {removable} "
+                            "(WORLD_FORGE_SYNC §3.4)")
+        else:
+            messages.append(f"[[NPC_MANIFEST]] {sorted(ids)} share the name {name!r}; memory cannot tell "
+                            "them apart by it, so consider renaming one (WORLD_FORGE_SYNC §3.4)")
+    return messages
 
 
 def begins_with_original(text):
@@ -587,6 +637,7 @@ def check_lorebook(data, fail, info=None, warn=None):
             except (json.JSONDecodeError, TypeError):
                 payload = None
             if isinstance(payload, dict):
+                collect_names(payload, info.setdefault("characters", {}))
                 for npc in payload.get("npcs") or []:
                     if isinstance(npc, dict) and isinstance(npc.get("id"), str):
                         info.setdefault("npc_ids", set()).add(npc["id"])
@@ -728,6 +779,15 @@ def main(argv):
                "(WORLD_FORGE_SYNC §2)")
         print(f"[FAIL] (export set)\n       - {msg}")
         total_failures += 1
+
+    # WORLD_FORGE_SYNC §3.4: a name several characters share identifies nobody. Checked
+    # over every manifest seen, since family members often live in separate lorebooks.
+    shared = shared_alias_warnings(info.get("characters", {}))
+    if shared:
+        print("[WARN] (export set)")
+        for message in shared:
+            print(f"       [WARN] {message}")
+        total_warnings += len(shared)
 
     # BODY_CYCLES §3.2: the Scene Tracker resolves a cycle's slug id to its roster
     # through the NPC manifest, so a cycle id no manifest declares reaches nobody.

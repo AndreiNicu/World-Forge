@@ -1,6 +1,6 @@
 # NPC Memory Contract
 
-**Status:** Draft · **Schema version:** 1 · **Last updated:** 2026-06-18
+**Status:** Draft · **Schema version:** 1 · **Last updated:** 2026-12-23
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/MEMORY_CONTRACT.md`.
@@ -128,7 +128,7 @@ The entry's `content` is a single JSON object (UTF-8, no surrounding prose):
 | `personas.user.aliases` | string[] | rec. | All ways the player is named in narration. |
 | `npcs[].id` | string | yes | Stable NPC id (§4). Primary memory key. |
 | `npcs[].displayName` | string | yes | Name shown to the model in memory lines. |
-| `npcs[].aliases` | string[] | rec. | Union of all names/nicknames; matcher for narration. |
+| `npcs[].aliases` | string[] | rec. | Union of all names/nicknames that identify this NPC; matcher for narration. Leave out names several characters share, such as a family surname (`WORLD_FORGE_SYNC.md` §3.4). |
 | `npcs[].facets` | object | no | Map of facet type → source entry `uid` (§5). |
 | `npcs[].relationships` | array | no | Seed relationship graph (§8). |
 | `npcs[].tags` | string[] | no | Optional labels (role, faction, …). |

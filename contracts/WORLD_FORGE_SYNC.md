@@ -1,6 +1,6 @@
 # World-Forge ⇄ Extension Sync Contract
 
-**Status:** Draft · **Version:** 2 · **Last updated:** 2026-06-30
+**Status:** Draft · **Version:** 3 · **Last updated:** 2026-12-23
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/WORLD_FORGE_SYNC.md`.
@@ -124,6 +124,33 @@ in practice, but it is not a stated invariant, so it can regress.
 > Consumer behavior without it: the NPC still works, but its scene-gated "now"
 > memory may key to a slug that doesn't match its manifest id, so the durable
 > record and the live record diverge.
+
+### 3.4 Shared aliases
+
+An alias is only useful if it says *which* NPC is meant. A family surname
+(`"Wilson"`) or a title held by several people (`"the CEO"`) does not, and a
+consumer that trusts it gives memories to characters who were never in the scene.
+
+- An alias **SHOULD** belong to one NPC across the **whole world**: every manifest
+  in the export, plus the names of `personas.user`. When two or more characters
+  share a surname, title, epithet or nickname, leave it out of `aliases[]` for all
+  of them. It may stay in the lorebook entry's `key[]`, where it only activates text.
+- **Exception:** the bare first name stays required (§3.3) even when two characters
+  share it. Better still, give them different first names while the world is drafted.
+- A form that adds a distinguishing word (`"Mrs. Wilson"`, `"old Wilson"`) is fine
+  as long as only one character carries it.
+
+Consumer rule, for exports that still carry shared aliases:
+
+- An exact `displayName` outranks an alias.
+- A name that several NPCs share resolves to **nobody**, not to the first one
+  listed. Where a scene roster is known and only one of them is in the scene,
+  prose matching may take it to mean that one.
+- Prose matching consumes the longest name first, so the `"Wilson"` inside
+  `"Jerry Wilson"` never counts as another character's alias.
+
+*(Added in version 3. The manifest payload did not change, so its `schema` did not
+either.)*
 
 ---
 
@@ -255,6 +282,7 @@ that manifest data becomes the Scene Tracker's source of truth once adopted.
 - [ ] Director / NPC-host cards carry a recognized tag from §2.1, surviving export.
 - [ ] Director card tag agrees with manifest `lorebook.kind: "director"`.
 - [ ] Every `npcs[].aliases` includes the bare first name + nicknames used in prose (§3).
+- [ ] No alias is shared by two characters, except a bare first name both need (§3.4).
 - [ ] Preset Main Prompt emits `</style_contract>` verbatim, no attributes (§4).
 - [ ] (If the world fixes a start date) one `[[WORLD_CALENDAR]]` entry in the World
       lorebook, **enabled** (`disable: false`) + inert (`key: []`, `constant: false`),
