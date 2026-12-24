@@ -13,6 +13,22 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-24 — Shared lorebook groups fail validation (#118)
+
+SillyTavern keeps one entry per `group` each turn. An export that used `group` as a
+tier label passed validation with only a warning, and in play its `SANDBOX_STATE`
+was missing on 58 of 100 turns.
+
+### Changed
+- `tools/validate_export.py` — a group shared by several enabled entries is now a
+  failure when any of them is `constant: true`. Groups of keyed entries only still
+  warn, since one-of-many can be intended there.
+- `agent_roles/04_The_Compiler.md` and its mini — `group` is always `""` on constant
+  entries, and an unexplained shared-group warning blocks sign-off.
+
+Exports made before 2026-12-22 can fail this check. Set `group` to `""` on every
+entry, or recompile the lorebooks.
+
 ## 2026-12-23 — RPG contracts: how time passes (Draft)
 
 The RPG contracts count hours for rest, infections, broken bones, and how long a
