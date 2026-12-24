@@ -141,7 +141,7 @@ For each tier, identify what is missing:
 
 **Tier 3 gaps (arc mode):** Is every arc's hidden information explicitly stated? ("What does `{{char}}` NOT know this arc? What are the NPCs concealing, and from whom?") Note: hidden information rules govern `{{char}}` and NPC behavior — `{{user}}` is the player directing the story, not a character whose knowledge the LLM manages (unless the world seed explicitly defines a mystery mechanic where discovery is the player's experience). Is the arc entry trigger and exit trigger clear? Are the dramatic beats sufficient to give the LLM narrative direction? For arcs with active principal NPCs, is there material for the ARC_STATE **activity cadence** directive — i.e., does each active NPC have a pursuable Standing Goal so the model can have them act in a lull? A principal NPC with no goal the arc can point at is a Tier 3 gap.
 
-**Tier 3 gaps (sandbox mode):** Is the Standing Situation concrete (premise, {{user}}'s standing/power, the experience contract)? Does the Tonal Mandate have enough directive material for 4–8 imperative bullets, including an **aliveness contract** (NPCs pursue their own agendas, initiate, carry off-screen continuity; the world reacts and remembers; never freezes)? Are the live scene types named? Is there enough for a `WORLD_PULSE` entry (what is always in motion at the edges)? Is the NPC cast split into principals (full) and roster (compact), and does every roster NPC have a distinct voice fingerprint + sample line? Does every principal NPC have a pursuable **Standing Goal** for the aliveness/cadence directive to act on? A sandbox with inert NPCs, interchangeable voices, or principals with no standing goal is a Tier 3 gap — flag it.
+**Tier 3 gaps (sandbox mode):** Is the Standing Situation concrete (premise, {{user}}'s standing/power, the experience contract)? Does every secret, hidden identity, foreknown event or concealed power say who knows it, what everyone else believes, and what any exception covers? A secret with no such answer is a gap: log it, don't assume. Does the Tonal Mandate have enough directive material for 4–8 imperative bullets, including an **aliveness contract** (NPCs pursue their own agendas, initiate, carry off-screen continuity; the world reacts and remembers; never freezes)? Are the live scene types named? Is there enough for a `WORLD_PULSE` entry (what is always in motion at the edges)? Is the NPC cast split into principals (full) and roster (compact), and does every roster NPC have a distinct voice fingerprint + sample line? Does every principal NPC have a pursuable **Standing Goal** for the aliveness/cadence directive to act on? A sandbox with inert NPCs, interchangeable voices, or principals with no standing goal is a Tier 3 gap — flag it.
 
 **Intimacy gaps (when Section 8 is in scope):** three checks, in this order.
 - **Adults only (halt).** Every character, NPC, and `{{user}}` with intimate presence must have a stated age of 18 or older, and must be adult in body and manner as well as in years. A missing age, an age under 18, or an adult-in-years character written with a child's body or behavior is logged to `UNRESOLVED_QUESTIONS.md` and **halts** — it is never resolved by assumption, and no fictional framing (long-lived species, magical age, "only looks young") satisfies it. This applies at every Erotic Register.
@@ -269,6 +269,7 @@ For each major character:
 
 **Principal NPCs** — for each:
 - Role and narrative function.
+- **Age**, as the seed states it. A missing age goes to `UNRESOLVED_QUESTIONS.md`; never supply one. The Architect puts it in the NPC's own entry (§7.D / §7.E).
 - Full physical and sensory description.
 - Psychological profile: motivation, fear, behavior pattern.
 - **Standing Goal:** the active objective the NPC pursues in the world + the concrete moves that advance it (on-screen and off-screen). This is the arc-agnostic baseline drive the Architect records in the §7.D profile and the ARC_STATE / SANDBOX_STATE activity-cadence directive acts on. If the World Seed gives only a passive want, flag it — the Architect needs an active, pursuable objective.
@@ -279,7 +280,7 @@ For each major character:
 - Arc presence map (which arcs, what changes) — *arc mode only*.
 
 **Roster NPCs** — for each, the compact set the Architect needs for the §7.E stat block:
-- Essence (who + the one thing they want), presence cue, **a distinct voice fingerprint** (three concrete, unique speech markers), one signature sample line, stance toward {{user}}, and a hook.
+- Age (same rule as principals), essence (who + the one thing they want), presence cue, **a distinct voice fingerprint** (three concrete, unique speech markers), one signature sample line, stance toward {{user}}, and a hook.
 - Trigger keyword candidates (2–4 words).
 - **Distinctiveness gate:** confirm no two roster NPCs share a voice fingerprint. If the World Seed gives two NPCs interchangeable voices, log it to `UNRESOLVED_QUESTIONS.md` (the Voice Auditor will hard-flag it downstream; catching it here saves a round-trip).
 
@@ -307,6 +308,7 @@ For each arc:
 
 The single source for the always-active Sandbox Lorebook. Provide:
 - **Standing Situation** (descriptive — feeds `SANDBOX_STATE` `**Standing Situation:**`): the persistent premise/status quo; {{user}}'s standing and power; the power-fantasy / experience contract (how the world treats {{user}} by default and what it is built to make the player feel).
+- **Who knows what** (feeds the same subsection): one line per secret — the fact, who knows it, what everyone else believes, how they react if told, and the scope of any exception. Write `none` if the world has no secrets.
 - **Tonal Mandate material** (directive — feeds `SANDBOX_STATE` `**Tonal Mandate:**`, 4–8 bullets): default/active register, prose dwells-on / elides, **live scene types** (the model's bias menu), the **aliveness contract** (NPCs pursue agendas, initiate, carry off-screen continuity; world reacts to and remembers {{user}}; never freezes waiting; rotate the cast), and hard prohibitions.
 - **World Pulse** (feeds the `WORLD_PULSE` entry): what is always in motion at the edges — ambient pressures/opportunities, who wants what from {{user}}, what the world does in the background — framed as a standing condition sustained every turn, never resolved.
 - **Standing locations** specific to the sandbox (only those not already Tier 1 standing locations).
@@ -472,7 +474,7 @@ Append to end of `Master_Design.md`:
 ### Tier 3 — Arc Lorebook Material (arc mode) / Sandbox Charter (sandbox mode)
 - [ ] **World Mode recorded at top of Master Design (arc | sandbox); Section 9 titled to match**
 - [ ] *Arc mode:* all arcs defined with genre tags; hidden information rules explicitly stated; dramatic beats listed; NPC behavioral shifts named and causally explained; entry and exit triggers defined
-- [ ] *Sandbox mode:* Sandbox Charter (9B) complete — Standing Situation (premise, {{user}} standing/power, experience contract); Tonal Mandate material (register, dwells/elides, live scene types, aliveness contract, prohibitions); World Pulse; NPC presence map (principals vs. roster). No arcs/triggers/beats invented.
+- [ ] *Sandbox mode:* Sandbox Charter (9B) complete — Standing Situation (premise, {{user}} standing/power, experience contract, who knows each secret or `none`); Tonal Mandate material (register, dwells/elides, live scene types, aliveness contract, prohibitions); World Pulse; NPC presence map (principals vs. roster). No arcs/triggers/beats invented.
 
 ### LLM Instruction Material
 - [ ] All character cards: LLM behavioral requirements (failure modes, mandates, prohibitions, trigger-response pairs)

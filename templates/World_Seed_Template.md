@@ -541,7 +541,8 @@ Trigger keywords: [sex, intimacy, touch, desire, arousal, etc.]
 ##### Principal NPC — full profile
 
 **NPC: [Name]** — *Principal*
-Trigger keywords: [name variants, role descriptors, ways they'd be referenced in chat]
+Trigger keywords: [name variants, role descriptors, ways they'd be referenced in chat — not a surname or title another character shares]
+**Age:** [REQUIRED — a number; 18 or older if this NPC has any intimate presence]
 
 [Physical description: height, build, appearance, what makes them physically distinctive. Sensory signature.]
 
@@ -570,7 +571,8 @@ Trigger keywords: [name variants, role descriptors, ways they'd be referenced in
 *Use for the rest of a large cast. Each becomes a lean Tier 2 lorebook entry. Fill every field in one line — the format is engineered so brevity does not cost distinctiveness.*
 
 **NPC: [Name]** — *Roster*
-Trigger keywords: [name variants, role descriptors]
+Trigger keywords: [name variants, role descriptors — not a surname or title another character shares]
+- **Age:** [REQUIRED — a number; 18 or older if this NPC has any intimate presence]
 - **Essence:** [who they are + the one thing they want — one line]
 - **Presence:** [body/sensory cue, how they enter a room — one line]
 - **Voice fingerprint:** [three concrete, UNIQUE speech markers — cadence, diction, a verbal tic — that no other roster NPC shares]
@@ -660,6 +662,8 @@ Trigger keywords: [name variants, role descriptors]
 **{{user}}'s standing & power:** [Who is {{user}} in this world and what is their position/power? In a power-fantasy sandbox this is central — the world is postured toward them in a specific way. Be concrete about what {{user}} can do and how the world treats them by default.]
 
 **The power-fantasy / experience contract:** [How does the world treat {{user}} by default — deference, fear, desire, opportunity, danger? What is the *feeling* the sandbox is built to deliver? This sets how NPCs and the world react before any specific scene. **This must agree with §3's `Default posture` declaration** — if you wrote `deferential` there, this is where you describe what that deference feels like; if you wrote `mixed`, say which domains bow and which don't. A sandbox is the mode where an unexamined "everyone loves {{user}}" default does the most damage, because there is no arc pressure to carry a scene that has gone inert.]
+
+**Who knows what:** [Anything true in this world that most people in it do not know: a hidden identity, a power, a coming event. For each: who knows it, what everyone else believes instead, and how they react if told. If someone is an exception to a rule, say what the exception covers. Example: "Lucifer's true identity: only Anna knows. Everyone else takes him for a ruthless human boss and treats talk of angels as a joke." Write "none" if there are no secrets. Without this, every NPC knows everything.]
 
 ### 5B.2 — Tonal Mandate (how the world must be played)
 
@@ -977,6 +981,7 @@ Trigger keywords: [name variants, role descriptors]
 **Section 4 — Characters:**
 - [ ] Every AI-played character has: psychological core, shield, crack, voice pattern, opening scenario, first message, example exchanges
 - [ ] Every character has a physical baseline description
+- [ ] Every NPC, principal or roster, has a stated age
 - [ ] Every character has a state entry per arc
 - [ ] Load-bearing relationships note how they drift across arcs (with the causing beat) and any operative belief; arc blocks carry a "Relationship shifts this arc" line where a bond moves (or "stable" / sandbox standing stance)
 - [ ] Every NPC has a profile — principals as full profiles, roster NPCs as compact stat blocks (large casts); roster voice fingerprints are unique; principal NPCs have a Standing Goal (active objective + how they pursue it)
@@ -990,7 +995,7 @@ Trigger keywords: [name variants, role descriptors]
 **Section 5 — Arcs (arc mode) / Sandbox Charter (sandbox mode):**
 - [ ] `World Mode` declared in Section 1 (`arc` or `sandbox`)
 - [ ] *Arc mode:* every arc has genre tag, thematic description, dramatic beats, hidden information rules, NPC shifts, entry and exit triggers; triggers are specific events, not states
-- [ ] *Sandbox mode:* Sandbox Charter (5B) filled — Standing Situation, Tonal Mandate (4–8 directives incl. aliveness), World Pulse; arc blocks (5A) left empty
+- [ ] *Sandbox mode:* Sandbox Charter (5B) filled — Standing Situation, Who knows what (or "none"), Tonal Mandate (4–8 directives incl. aliveness), World Pulse; arc blocks (5A) left empty
 
 **Section 6 — Technical:**
 - [ ] Lorebook structure matches actual content (including intimacy profile and register files where applicable)
