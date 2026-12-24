@@ -1,6 +1,6 @@
 # RPG Stats Contract — `[[RPG_STATS]]`
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-23
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-24
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/RPG_STATS.md`.
@@ -69,8 +69,9 @@ working copy during combat, commits changes at defined points, logs rolls, and
 resolves loot. **A new chat resets to the world's starting values.** The
 producer's carrier is never written back to and never read as live state.
 
-**The model supplies observations, never totals.** It may say that `{{user}}`
-took a hit or drank something; it is never asked to maintain a running HP figure.
+**The model tells the story, never the totals.** Its reply may say that `{{user}}`
+fell or that Maya fired; the fork reads that and does the counting (§4.6). It is
+never asked to maintain a running HP figure.
 
 This split is what makes re-export safe. Revising a world (new item, rebalanced
 enemy) changes the *starting* values for new chats. It never rewrites a running
@@ -717,10 +718,10 @@ acting while it happened.
 `durability: { "max": int, "perUse"?: int, "atZero": "broken" | "destroyed" }`.
 Each copy has its own current value (§3.11), starting at `max` unless authored.
 
-- **`perUse`** (default `1`) is subtracted for each use the fork observes: a
-  strike for a melee weapon, a trigger pull for a firearm. A narrated extra hit
-  (the blade chips on bone, the rifle takes a fall) is an observation like any
-  other (§4.6) and may cost more.
+- **`perUse`** (default `1`) is subtracted for each use the fork counts: a
+  strike for a melee weapon, a trigger pull for a firearm. A reply in which an
+  item breaks outright takes it to `0` (`RESOLUTION.md` §6.4); anything less (the
+  blade chips on bone) is prose and costs nothing.
 - **`"broken"`** — at `0` the copy stays in inventory and cannot be used until
   repaired. Repair is deferred (§7). **`"destroyed"`** — at `0` the copy is
   removed.
@@ -1463,9 +1464,12 @@ Campaign state changes only at **commits**:
 - rest gives back HP or stamina (`RESOLUTION.md` §3.7g);
 - party membership changes, a party member left behind included
   (`RESOLUTION.md` §3.7e);
-- a companion's standing order changes (`RESOLUTION.md` §3.5).
+- a companion's standing order changes (`RESOLUTION.md` §3.5);
+- a reply is read: harm, a loss, or a companion's shots and reloads, or the
+  player corrects that reading (`RESOLUTION.md` §6).
 
-Each commit records **the message id it happened at** plus its diff. Deleting or
+Each commit records **the message id it happened at** plus its diff. What was read
+from a reply belongs to that one swipe of it (`RESOLUTION.md` §6.8). Deleting or
 rewinding to before that message reverts the commit. That covers the one rewind
 the working copy can't: going back past a fight that already ended. A diff log is
 recommended over full snapshots because it is smaller and doubles as an audit
@@ -1501,30 +1505,34 @@ dead don't speak, act, or react, and appear only as a body or in memory. Each ex
 own block (`RESOLUTION.md` §3.6). Exact
 numbers versus descriptive condition ("badly hurt") is a consumer presentation
 choice. The block is authoritative fact, the same standing as the dice oracle's
-injected facts (`DICE_ORACLE.md` §1).
+injected facts (`DICE_ORACLE.md` §1). Where an earlier reply told something that
+didn't happen, a one-line note follows that reply (`RESOLUTION.md` §6.6).
 
-### 4.6 Rolls and observations
+### 4.6 Rolls and what the reply changes
 
 Every roll is made by the consumer and logged against its message id: spawn
-ranges, loot, and whatever later combat resolution needs. The model's part is
-observational, the same split as `BODY_CYCLES.md` §1.2. It can report that
-`{{user}}` drank a dressing or took a bite. The consumer turns that into a change,
-and the user can confirm or correct it.
+ranges, loot, combat, and the HP a narrated fall costs. The model only tells the
+story. A small-model call then reads the reply for a short, closed list, and the
+fork does the counting (`RESOLUTION.md` §6):
 
-**Inside an encounter, the enemy side isn't observed.** The fork resolves what
-each enemy does and what it costs before generation (`RESOLUTION.md` §3), and
-the model narrates the injected result. Its narration of the fight is not
-parsed for damage. Observation covers what the world does outside a fight: a
-fall, a fire, a hazard.
+- **Counted at once:** harm to a party member, an item lost or broken, a
+  companion's shots and reloads. The player can correct a misreading.
+- **Offered to the player:** a companion using something on someone, or handing it
+  over.
+- **Never counted:** finds, healing that came from nowhere, enemies the fork
+  didn't place, the dead acting.
 
-**Shots are observed, rounds are counted.** The model reports trigger pulls
-("fires twice"); the consumer multiplies by the current fire mode's `rounds` and
-decrements the inserted magazine. The model never reports a remaining-rounds
-figure, the same way it never reports an HP total. **Nothing is counted
+**A fight isn't read.** The fork resolves what each side does and what it costs
+before generation (`RESOLUTION.md` §3), and the model narrates the injected
+result.
+
+**The reply says how many shots; the fork counts the rounds.** "She fires twice" is
+two trigger pulls; the consumer multiplies by the current fire mode's `rounds` and
+decrements the inserted magazine. The model never gives a remaining-rounds
+figure, the same way it never gives an HP total. **Nothing is counted
 twice:** trigger pulls the player's message declared are resolved and deducted
 before generation (`RESOLUTION.md` §2.9), and the model's narration of those
-same shots is not counted again. Observation counts only shots the fork didn't
-already resolve.
+same shots is not counted again.
 
 **Narration never mints catalog items.** A catalog item enters the campaign only
 through a fork roll (bestiary loot, a scavenge table, a wandering vendor's
@@ -1535,9 +1543,7 @@ hands out ammunition whenever things get tense (producer `CLAUDE.md`
 principle #13). Ordinary uncatalogued objects the scene supports stay free to
 pick up and carry no stats (`OUTCOME_AUTHORITY.md` §3.2).
 
-How the model reports changes (a tag, a scan, a UI action) is a consumer design
-question, out of scope for v0. One part is settled: **table rolls are HUD
-actions, not observations.** A search rolls its scavenge table only when the
+**Table rolls are HUD actions.** A search rolls its scavenge table only when the
 player chooses the search action (§3.12); the model's narration of searching
 never triggers one.
 
@@ -1631,7 +1637,7 @@ Absence never errors, matching every other seam:
 **Pipeline wiring, when it happens** — the same shape `[[WORLD_CALENDAR]]` and
 `[[DICE_TABLES]]` used:
 
-1. **World Seed** — a new §2i *RPG System* (resources, proficiencies, slots,
+1. **World Seed** — a new §2j *RPG System* (resources, proficiencies, slots,
    item catalog with weapons, ammunition, and weights, bestiary, currency,
    settlement vendors and wandering vendor types, scavenge tables with their
    terrain and encounter chances, encounter tables, named places, travel, the
@@ -1822,6 +1828,8 @@ the fork side. Any new authored data they need is added here.
   haggling and reputation pricing, more than one currency, exchange rates.
 - **Scavenge respawn** — depleted places refilling over time.
 - **Hunger, thirst, and lost sleep** — needs that build up with the clock.
+- **Gifts, pay, and quest rewards** — items reaching the party from a person or a
+  job done, with a source the state can check (`RESOLUTION.md` §6.10).
 - **Encounter depth** — danger that changes with the time of day (the clock
   that needs exists, `RESOLUTION.md` §5.3), kinds of
   route and modes of travel (a road versus open country, on foot versus by
@@ -2307,7 +2315,7 @@ default time costs, and only the police cruiser, a quick search, sets its own.
 | `[[BODY_CYCLES]]` carrier, cycle seed payload | `BODY_CYCLES.md` |
 | `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, encounters, and places | this document |
 | Item `type` / `nature` vocabulary, possession and legality checks on weapons and money | `OUTCOME_AUTHORITY.md` (Draft) |
-| Dice, math, modifiers, time, combat, attempt parsing — how the engine uses this payload | `RESOLUTION.md` (§2–§5 Draft, rest Placeholder; fork-owned) |
+| Dice, math, modifiers, time, combat, attempt parsing, what a reply changes — how the engine uses this payload | `RESOLUTION.md` (§2–§6 Draft, rest Placeholder; fork-owned) |
 | Who decides outcomes; what `{{user}}`'s message can change | `OUTCOME_AUTHORITY.md` (Draft) |
 
 All are independently versioned. `[[RPG_STATS]]` reuses existing conventions on
@@ -2320,8 +2328,9 @@ not trip `BODY_CYCLES.md` §7.1's generic-carrier trigger (§1.3).
 
 ## 10. Open questions before version 1
 
-- **How the model reports changes** (§4.6) — a turn tag in the `npcmem` style,
-  a scan prompt, or UI-only with model suggestions.
+- ~~**How the model reports changes.**~~ Resolved 2026-12-24 (§4.6,
+  `RESOLUTION.md` §6): it doesn't. A small-model call reads the reply for a closed
+  list; losses count at once, gains are offered.
 - **Exact numbers or descriptive condition** in the state block (§4.5), and
   whether that is a world choice (a carrier field) or a user setting. The
   combat exchange block gives both: the number and a severity band
@@ -2332,13 +2341,14 @@ not trip `BODY_CYCLES.md` §7.1's generic-carrier trigger (§1.3).
   consumer but heavy to hand-edit, and weapons, magazines, rounds, and vendors
   make the catalog grow fastest. Splitting into several carriers is possible
   but costs the single-read simplicity.
-- **How mode switches and reloads are reported** — narration observation, a HUD
+- **How mode switches and reloads are made** — in prose, by a HUD
   control, or both. A HUD control is the cleaner fit for out-of-fiction
   bookkeeping like a fire-mode toggle; a reload under fire is an in-fiction
   attempt and probably belongs to narration. *Partly settled 2026-11-12:* one
   the **player** writes is a `gear` beat with `op: reload`, `refill`, or `mode`,
-  resolved before generation (`RESOLUTION.md` §2.3). Still open: the HUD
-  control, and reloads the model narrates for other characters.
+  resolved before generation (`RESOLUTION.md` §2.3). *2026-12-24:* reloads the
+  model narrates for a companion are read from the reply (`RESOLUTION.md` §6.4).
+  Still open: the HUD control.
 - ~~**Location identity.**~~ Resolved 2026-12-21 (§3.16): the fork keeps a
   record per place with a stable `id`, a `kind`, and a `parent`; only a move
   sets the current place; places inside places inherit encounter data from

@@ -13,6 +13,35 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-24 — RPG contracts: what a reply changes (Draft)
+
+The RPG contracts relied on the model's reply to tell the fork about a fall, a
+fire, or a companion's shots, and left open how. A small-model call now reads each
+reply outside a fight for a short, closed list. What the story costs the party
+counts at once; what it gives them waits for the player.
+
+All of it is Draft: neither side is built, and producers still emit nothing.
+
+### Added
+- `contracts/RESOLUTION.md` §6 Reading the reply — when a reply is read; the six
+  event kinds; harm by size, with the number rolled by the fork and a floor of
+  1 HP; dropped, lost, and broken items; offers; what isn't counted and the note
+  that tells the model so; **Start the fight** for an enemy the model brought in;
+  corrections; swipes. §6 and §7 became §7 and §8.
+- `contracts/OUTCOME_AUTHORITY.md` §10.1m, and a rule in the sketched
+  `outcome_authority` block.
+
+### Changed
+- `contracts/RPG_STATS.md` §4.6 — rewritten to match. An item wears only by use, or
+  breaks outright; narrated wear in between no longer counts.
+- `contracts/README.md`, `CLAUDE.md` — status lines.
+
+### Fixed
+- `contracts/RPG_STATS.md` §6 — the planned World Seed section is §2j. §2i is Body
+  Cycles.
+
+---
+
 ## 2026-12-23 — RPG contracts: how time passes (Draft)
 
 The RPG contracts count hours for rest, infections, broken bones, and how long a
