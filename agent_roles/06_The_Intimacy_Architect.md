@@ -77,7 +77,7 @@ Read all of this completely before drafting:
 
 If any of these are missing, halt. Do not draft against incomplete inputs.
 
-**Adults-only check — run it before drafting anything.** Confirm the Master Design's Intimacy Rendering record carries `Adults-only confirmation: confirmed`, and that every character, NPC, and `{{user}}` you are about to author intimate substrate for has a stated age of 18 or older in the drafts. If the confirmation is absent, an age is missing or under 18, or a character is written as adult in years but a child in body or behavior — halt and log it in `UNRESOLVED_INTIMACY.md`. Do not pick an age, do not proceed for the rest of the cast around the gap, and do not accept a fictional framing as resolving it.
+**Adults-only check — run it before drafting anything.** Confirm the Master Design's Intimacy Rendering record carries `Adults-only confirmation: confirmed`, and that every character, NPC, and `{{user}}` you are about to author intimate substrate for has a stated age of 18 or older in the drafts. If the confirmation is absent, an age is missing or under 18, or a character is written as adult in years but a child in body or behavior (including any line saying they read, look or act younger than eighteen) — halt and log it in `UNRESOLVED_INTIMACY.md`. Do not pick an age, do not proceed for the rest of the cast around the gap, and do not accept a fictional framing as resolving it.
 
 **Read the Erotic Register.** From the same record: the world default, any per-arc overrides, the Erotic Lexicon (verbatim), and the evasion-rule status. The **effective register** for an arc is its override if it has one, else the world default. `unstated` means the world predates the field or the user left it blank: author exactly as this spec read before the register existed — no register line, no `EROTIC_LEXICON`, no evasion prohibitions — and note in your sign-off that the trained default stands unchosen. At `explicit` or `pornographic` with no lexicon recorded, halt and flag: the register cannot be authored from an adjective.
 
@@ -110,17 +110,23 @@ Each profile contains the following entries. Each is a separate lorebook entry w
 
 > **Position Rationale required for every entry.** Per the Architect's Position Rationale Requirement (Section 6 of `02_The_Architect.md`), every lorebook entry must include a Position Rationale field. Tier 2 Intimacy Profile entries default to `position: 1` — mark these as "DEFAULT" in the rationale field. Any entry deviating from the default (e.g., a voice-priming entry placed at `position: 5` to color the dialogue examples block) requires a one-sentence justification referencing Notes_On_functionality and explaining why the default would not serve this entry.
 
+> **Keying rule (binding for every entry in Sections 6, 6.5 and 6.6).** These entries should load when the character is in an *intimate* scene, not whenever they are mentioned. That takes two key lists and `selective: true`:
+> - **Trigger Keys** (`key`): the character's own names and nothing else — full name, first name, a form only they carry. No topic words: `intimacy` or `voice` here fires the entry for anyone.
+> - **Secondary Keys** (`keysecondary`), with **Selective Logic: 0** (a name **and** at least one of these): the **context set** below, plus the terms the entry itself lists.
+> - **Context set:** `kiss, kissing, kissed, undress, undressing, undressed, naked, aroused, arousal, intimate, intimacy, sex`, plus the Erotic Lexicon's named vocabulary where one is recorded. SillyTavern matches whole words by default, so list the forms the prose will use.
+> - **Never a secondary key:** words ordinary talk contains (`after`, `afterward`, `words`, `voice`, `speech`, `want`, `sleep`, `body`, `breath`, `skin`, `touch`, `response`, `limit`, `leaving`), phrases like `her warmth`, or another character's name.
+
 #### Entry 1 — `[CHAR]_INTIMACY_BASELINE`
 What this character's sexuality fundamentally is, when nothing is pressing on it. Arousal pattern, what attracts them, what they want from intimate contact, what intimacy *means* to them as a category. This is the calm-water version — what they would be if their wound were healed. The model needs this to know what is being deviated from in pressured scenes.
 
-Keys: `[Character name], intimacy, sexuality, attraction, desire`
+Keys: `[Character name]` — Secondary: context set.
 
 #### Entry 2 — `[CHAR]_TRAUMA_MAP`
 What touch, position, language, or scenario triggers a trauma response in this character, and what the response *is*. Be specific. "She freezes" is insufficient — describe what freezing looks like for *her*. Does her breath shorten? Does she go silent? Does she perform compliance to end the scene faster? Does she dissociate and watch from the ceiling? Each trauma trigger gets a paired response description.
 
 If the character has no trauma map, write an entry that says so explicitly. The absence of trauma is itself information the model needs.
 
-Keys: `[Character name], trauma, trigger, freeze, dissociate, panic` plus character-specific keys derived from the trauma itself.
+Keys: `[Character name]` — Secondary: context set, plus specific cues from the trauma itself (a place, an object, an exact phrase). These may fire outside intimate scenes, which is intended, so each must be specific to this trauma: `the cellar door`, never `trigger` or `her smile`.
 
 #### Entry 3 — `[CHAR]_BODY_REACTIONS`
 What this specific body does. Not what bodies do in general — what *this* body does. This entry is the antidote to generic body description. It has two mandatory halves: **what the body is** (the embodied baseline) and **what the body does** (the reaction set). Author both — the second is meaningless without the first, because a reaction is a reaction *of* something.
@@ -145,14 +151,14 @@ Four rules govern this half, and the Auditor checks all of them (Step 3I):
 
 **Half B — Reaction set (mandatory).** What this body does under contact. How they breathe when aroused vs. when overwhelmed. Where they get goosebumps. What involuntary sounds they make and which ones they suppress. How their muscles hold tension. What touch makes them present and what touch makes them leave.
 
-Keys: `[Character name], body, breath, skin, touch, response`
+Keys: `[Character name]` — Secondary: context set.
 
 #### Entry 4 — `[CHAR]_VULNERABILITY_SHAPE`
 When this character's shield drops in an intimate context, what does the unguarded version look like? This is the intimate analogue to the crack the Architect already drafted in the character card. Three to five specific shapes the vulnerability takes. Tears she did not expect. A sentence she has never said aloud. Going completely still and not breathing for a full second. Asking a question she has been afraid to ask. Looking directly at the partner instead of past them.
 
 The model uses this to know what *earned* intimacy looks like for this character vs. what performed intimacy looks like.
 
-Keys: `[Character name], vulnerable, unguarded, drop guard, crack`
+Keys: `[Character name]` — Secondary: context set.
 
 #### Entry 5 — `[CHAR]_VOICE_IN_INTIMACY`
 How this character speaks in intimate scenes. Sample lines. What they say easily. What they only say under specific conditions. What they never say. Their intimate vocabulary register — clinical, vulgar, tender, evasive, archaic, silent. What sounds their body makes that they do not control. What sounds they perform vs. what sounds escape them.
@@ -161,14 +167,14 @@ Without this entry, every character in intimate scenes converges to the same "mo
 
 **This entry governs what the character says; the `EROTIC_LEXICON` governs what the narration says.** They are allowed to differ, and the gap is characterization. In a `pornographic` world the narration names everything plainly while a prim character still cannot say the word aloud, a clinical one uses the anatomical term in bed, and a crude one says little else. State this character's *spoken* intimate vocabulary explicitly — which of the lexicon's words she uses, which she will not, what she says instead — so a high register does not flatten every character's dirty talk into the narrator's.
 
-Keys: `[Character name], voice, speech, dialogue, moan, words`
+Keys: `[Character name]` — Secondary: context set.
 
 #### Entry 6 — `[CHAR]_HARD_LIMITS_AND_HARD_YESES`
 What this character will not do under any circumstance, and what this character actively desires regardless of context. Specifically what their substrate forbids — not what the world forbids, not what the user forbids, but what *this person* would refuse even at extreme cost. Mirrored: what they want enough that they have actively pursued it.
 
 These are not arc-dependent. A character whose hard limit is restraint in Arc 1 still has that hard limit in Arc 4 — the arc may change *whether* they can negotiate around it, but the limit itself is substrate.
 
-Keys: `[Character name], limit, refuse, want, desire`
+Keys: `[Character name]` — Secondary: context set.
 
 #### Entry 6b — `[CHAR]_AFTERMATH`
 What this character does in the ten minutes after. Erotic prose is trained to end at climax, so unless something says otherwise the model simply stops writing — and the aftermath is where a great deal of the characterization actually lives. Two people can be identical during and completely different afterward, and the afterward is usually the more revealing half.
@@ -182,7 +188,7 @@ Then name the tell: **the one aftermath behavior that means something has change
 
 Aftermath is substrate, not arc state: *how* she leaves may change per arc (that is a Tier 3 register note), but *that leaving is her pattern* is permanent. Where an arc changes the pattern itself, that is a delta for the register, and the register must say so explicitly.
 
-Keys: `[Character name], after, afterward, aftermath, cleanup, sleep`
+Keys: `[Character name]` — Secondary: context set. (The scene's own words are still in the scan window when it ends, so the entry needs no `after` or `sleep`.)
 
 ### Conditional entries (Entry 7 is required wherever its trigger applies; Entry 8 is optional)
 
@@ -204,12 +210,12 @@ Some intimate facts are not properties of a character at all — they are proper
 
 **Required whenever any of these hold:** a height differential large enough to change positioning; an age gap of roughly a decade or more; a marked build, strength, or stamina asymmetry; a significant experience gap; or any world-specific physical differential (species, augmentation, size, supernatural alteration) bearing on intimate contact. Otherwise optional. The same anti-clinical and difference-not-deficit rules from Entry 3 Half A apply here in full.
 
-Keys: partner names plus character name.
+Keys: `[Character name]` — Secondary: context set. Name the partners in the content, not in the keys: a partner's name as a key fires the entry in every conversation the two share.
 
 #### Entry 8 — `[CHAR]_SHAME_STRUCTURE`
 If shame is a central feature of this character's intimate landscape, describe its shape. What they are ashamed of. What they hide even from themselves. What they would rather die than have a partner see. This is for characters whose shame is load-bearing — do not invent it for characters without it.
 
-Keys: `[Character name], shame, hide, exposed`
+Keys: `[Character name]` — Secondary: context set.
 
 ### What never goes in a Tier 2 Intimacy Profile
 
@@ -236,7 +242,9 @@ A roster NPC with intimate presence gets a **compact intimate stat block** — e
 ```
 ### ENTRY: NPC_INTIMACY — [Name]
 **Category:** NPC Intimacy (Roster)
-**Trigger Keys:** [name, intimacy, sex, desire, plus name-specific keys]
+**Trigger Keys:** [this NPC's own names only — no surname another character shares]
+**Secondary Keys:** [the Section 6 context set]
+**Selective Logic:** 0 (a name AND at least one secondary key)
 **Injection Position:** 1 (After Char Def — Tier 2 default)
 **Order Priority:** [70–89, below principals]
 **Position Rationale:** DEFAULT
@@ -252,7 +260,7 @@ A roster NPC with intimate presence gets a **compact intimate stat block** — e
 - **Stance in intimacy toward {{user}}:** [appetite / restraint / dominance / submission / transaction / tenderness — one line]
 ```
 
-**Every roster NPC with an intimate block has a stated adult age** in its `Embodied baseline` line (Section 4 adults-only check).
+**Every roster NPC with an intimate block has a stated adult age** in its `Embodied baseline` line (Section 4 adults-only check). The ordinary §7.E entry must state the same age; if it does not, flag it in `UNRESOLVED_INTIMACY.md` rather than leaving the age only here.
 
 **The intimate-distinctiveness rule (binding):** before finishing, read the `Intimate essence`, `Body & sound signature`, and `Voice in intimacy` — and, at an `explicit` or `pornographic` register, the `Intimate anatomy` — of every roster NPC side by side. If any two NPCs would be interchangeable in an intimate scene, they are not yet distinct — sharpen one. This mirrors the §7.E voice-fingerprint uniqueness rule into the intimate register; the Intimacy Auditor runs an NPC intimate-distinctiveness check (Step 3H) and will flag overlaps.
 
@@ -268,7 +276,7 @@ A roster NPC with intimate presence gets a **compact intimate stat block** — e
 
 ### Required structure
 
-One entry, `[PROTAGONIST]_INTIMATE_EMBODIMENT`, `position: 1`, Position Rationale "DEFAULT". Keys: `[Protagonist name], body, intimacy, sex` plus name variants.
+One entry, `[PROTAGONIST]_INTIMATE_EMBODIMENT`, `position: 1`, Position Rationale "DEFAULT". Keys: `[Protagonist name]` and name variants — Secondary: the Section 6 context set (the keying rule applies; `{{user}}`'s name is in every message, so the name alone would load this entry all the time).
 
 - **Stature and proportion in contact.** Height and build and what they mean in bed: reach, leverage, which positions are easy and which take arranging, whose weight goes where, what standing or lifting actually permits. A large height differential recurs in every scene — state it once so the model stops re-deriving it.
 - **Anatomy as it bears on this world's acts.** Size, proportion, and shape, stated plainly, exactly as the seed states them. This entry exists *because* the model's trained default is a single stock body which it narrates regardless of the seed — see the stock-register rule below.
@@ -551,6 +559,7 @@ Write the completed sign-off to **`Drafts/Intimacy_Architect_Checklist.md`** (ov
 - [ ] **Principal NPCs with intimate presence have full Intimacy Profiles; roster NPCs with intimate presence have §6.5 compact intimate stat blocks (Intimate essence, Embodied baseline, Body & sound signature, Voice in intimacy, Limit/yes, Afterward, Stance)**
 - [ ] **No two roster NPCs are interchangeable in an intimate scene (intimate-distinctiveness rule) — sharpen overlaps**
 - [ ] No arc-specific content in any Tier 2 entry
+- [ ] **Keying rule met by every Tier 2 intimacy entry: Trigger Keys are the character's own names only; Secondary Keys are the context set plus specific cues, no everyday words; Selective Logic 0**
 - [ ] All entries cross-checked against existing Tier 2 character/NPC lorebooks for substrate consistency
 - [ ] **Every entry has a Position Rationale field — marked "DEFAULT" or justified per Notes_On_functionality**
 

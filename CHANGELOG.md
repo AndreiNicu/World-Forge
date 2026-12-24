@@ -13,6 +13,44 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-24 — Who knows what, ages, and entry keys (#119, #120, #121, #122)
+
+A 100-turn sandbox playtest showed the cast knowing things only the narrator should, guessing at
+ages, and loading entries for people who were not in the scene. The world secret was stated in
+always-on text with no word on who knew it. Hidden-information rules existed only for arc worlds.
+Several NPC entries gave no age, and some described characters with intimate content as looking or
+thinking younger than eighteen. Family members shared their surname as a trigger key, and every
+intimacy entry fired on topic words such as `after` or `voice`.
+
+### Added
+- **Who knows what (sandbox).** `SANDBOX_STATE` states, for each secret, who knows it, what everyone
+  else believes, and what any exception covers. Any other always-on text that states the secret
+  carries the same clause. The Interviewer asks, the World Seed and Refiner record it, the Editor
+  rejects a world without it (#119).
+- **Age in every NPC entry**, in the opening sentence or the roster `Age` field (#120).
+- **Knowledge boundary** in the `perception_boundary` preset block: characters know only what they
+  witnessed, were told, or carry in their own profile. Included by default in sandbox and Director
+  worlds, and picked up by a preset resync (#122).
+- **`tools/validate_export.py` checks characters.** FAIL: a character with intimate content who has a
+  stated age under 18 or is described as younger than eighteen. WARN: such a description on someone
+  named in another character's intimate content, NPC entries with no age, keys shared by several
+  characters, and intimacy entries that can fire in ordinary scenes.
+
+### Changed
+- **Adults-only checks cover wording and partners.** "Reads younger than eighteen" and "twelve in
+  mind" fail whatever the stated age. The rule also covers `{{user}}` and anyone who appears only in
+  another character's intimate content.
+- **Keys name one person.** A surname, title or role that fits several characters no longer goes on
+  their own entries (#121).
+- **Intimacy entries need a name and intimate context.** `key` holds the character's names,
+  `keysecondary` holds context words, `selectiveLogic` is 0 (#121).
+
+Existing exports keep working, but older ones, `Samples/Export` included, will show the new
+warnings until they are revised. Hatred and grudge pacing from #122 is not changed here; it waits for
+a replay with the fixes in.
+
+---
+
 ## 2026-12-24 — Shared lorebook groups fail validation (#118)
 
 SillyTavern keeps one entry per `group` each turn. An export that used `group` as a

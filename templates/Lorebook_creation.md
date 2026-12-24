@@ -36,7 +36,8 @@ KEY FIELD RULES:
 - ENTRY OBJECT KEYS MUST EQUAL UIDs: each entry's string key in "entries" must equal String(uid) — entry with "uid": 5 is keyed "5". SillyTavern stores and looks up entries as entries[uid]; a file whose keys don't match its UIDs imports without error but its entries never render in the World Info editor.
 - "scanDepth" / "caseSensitive" / "matchWholeWords" / "useGroupScoring": per-entry overrides, camelCase exactly as written, set to null to inherit the lorebook/global defaults. Do NOT use the snake_case variants ("case_sensitive", "match_whole_words", "use_regex") or "characterFilterNames"/"characterFilterExclude" — those belong to the embedded character_book card format and are ignored in a standalone lorebook file.
 - "displayIndex": integer editor sort position; set it equal to the entry's uid.
-- "key": primary activation keywords. Empty array [] for CONSTANT entries only.
+- "key": primary activation keywords. Empty array [] for CONSTANT entries only. On a character's own entry, never a surname, title or role another character shares.
+- "keysecondary": only checked when "selective" is true. Tier 2 intimacy entries need it: "key" = the character's names, "keysecondary" = intimate-context words, "selectiveLogic": 0.
 - "constant": true = fires every context window regardless of keywords. Must also have selective: true and ignoreBudget: true. Use for ARC_STATE and CHARACTER_STATE entries (arc mode), or SANDBOX_STATE and the standing INTIMACY_FUNCTION (sandbox mode).
 - "selective": true on ALL entries including CONSTANT ones.
 - "selectiveLogic": 0 = AND ANY (fires if any secondary key present), 1 = NOT ALL, 2 = NOT ANY (fires only if no secondary keys match), 3 = AND ALL.

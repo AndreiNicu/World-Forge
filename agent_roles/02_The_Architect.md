@@ -441,6 +441,7 @@ Every Tier 2 character/NPC entry (and every entry in an aggregated NPC lorebook)
    | `Relationship to <Other Canonical Name>` | a relationship edge |
 
    Idiosyncratic content entries may use a free-form label (`Casual Racism`, `Mean Girl Squad`, addiction/religion backstory) — these stay ordinary world-info entries and are simply not memory-mapped. A `Relationship to X` entry MUST name the other party by **their** canonical name so the edge resolves.
+   **Keys that name one person.** Every trigger key on a character's own entries must point to that character alone. A bare surname (`Adams`), title (`the CEO`) or role (`the bartender`) that fits two or more of the cast loads every one of them whenever one is mentioned, including people who are not in the scene. Use the full name, the bare first name, and forms only one character carries (`Mrs. Adams`, `old Wilson`). A phrase that means several characters *at once* (`the twins`) may stay on each of them. A shared surname may key a separate family or household entry instead. `Relationship to X` entries are exempt: they name the other party on purpose.
 5. **One character per entry.** Each entry describes exactly one character. The sole exception is a set of genuinely **interchangeable** background extras (identical function, no individual standing goal, relationship, or arc): they may share one entry, which must be marked `**Shared roster entry**` and given a single shared canonical name (e.g. `The Willson Twins`) — it becomes one shared memory id by design. The moment a member needs to be addressed, tracked, or remembered individually, they get their own entry. The Editor hard-fails an unmarked combined entry, and a "shared" entry whose members are not actually interchangeable.
 
 > The `{{user}}` protagonist is a **persona**, never an NPC — never give `{{user}}` an `NPC —` entry.
@@ -519,6 +520,7 @@ Since NPCs live in the lorebook rather than on a card, a **principal** NPC's ent
 
 **Content:**
 [Full NPC profile in prose:
+- **Age, in the opening sentence** — a number (`Mara Voss is thirty-four`), or what stands in for one if the being has no human age. Facet-split NPCs carry it in the Physical Description entry. See the age rule under §7.E.
 - Physical appearance (face, body, how they dress, sensory signature)
 - How they enter a room / how they present
 - What they want and what they fear
@@ -551,6 +553,7 @@ For large casts (especially **sandbox** World-Director worlds with 15–30 NPCs)
 [Mark DEFAULT when using the position-0 NPC convention with constant:false. Justify only if you deviate.]
 
 **Content:**
+- **Age:** [a number — see the age rule below]
 - **Essence:** [who they are + the one thing they want — one line]
 - **Presence:** [body/sensory cue, how they enter a room — one line]
 - **Voice fingerprint:** [three concrete, UNIQUE speech markers — cadence, diction, a verbal tic — that no other roster NPC shares]
@@ -558,6 +561,8 @@ For large casts (especially **sandbox** World-Director worlds with 15–30 NPCs)
 - **Stance toward {{user}}:** [deference / rivalry / desire / fear / transaction / curiosity — one line]
 - **Hook:** [what pulls them into a scene, or what they offer the sandbox — one line]
 ```
+
+**The age rule (binding, §7.D and §7.E):** every NPC entry states the character's age, because the NPC entry is often the only one loaded: an age that lives only in the intimacy profile, a world entry or the Master Design is not in front of the model in an ordinary scene, and the model fills the gap with a guess. Take the age from the Master Design. If it is missing, log it and ask; never pick one. In a world with intimacy in scope, a character with intimate presence is 18 or older and is written as an adult throughout: no "reads younger than eighteen", no comparison to a younger age or a child ("twelve in mind"), and no school-year reference that could mean a minor. If the concept depends on such a cue, the character has no intimate presence. Being the partner or object in another character's intimate content counts as intimate presence. The same applies to `{{user}}` in `User.md` and the Protagonist Lorebook. Describe a small or slight build by its measurements, not by the age it suggests.
 
 **The distinctiveness rule (binding):** before finishing the roster, read the `Voice fingerprint` and `Signature line` of every roster NPC side by side. If any two could be swapped without notice, they are not yet distinct — sharpen one until a single line of dialogue would identify the speaker. The Voice Auditor runs a blind-line test across the roster (Step 3I) and will flag overlaps; produce a roster that passes it.
 
@@ -899,7 +904,10 @@ Content:
 - The world's premise and genre tag, in the present-continuous (what the world *is*, not a story moving through it)
 - {{user}}'s standing and power — who they are here and what the world lets them do
 - The power-fantasy / experience contract — how the world treats {{user}} by default (deference, fear, desire, opportunity, danger) and the standing feeling the sandbox delivers
+- **Who knows what** (mandatory whenever the world has a secret, a hidden identity, a coming event only some know about, or a power others don't know of). For each one: the fact, **who knows it**, **what everyone else believes instead**, and how they react if told. Include exceptions and their scope ("Billy is immune" says nothing until it says *to what*). State what is true *now*: "only Mara remembers afterwards" does not tell the model who knows beforehand.
 - This is the scene-setting paragraph the model uses to understand the world's resting state. It is description, not instruction.
+
+> **A secret travels with its knowledge rule.** The model gives a fact to every NPC unless the same text says who lacks it. If an always-on surface states a secret (card `scenario` or `first_mes`, `User.md`, `SANDBOX_STATE`, a preset block), that surface must also say who knows it, in a clause. A rule that lives only in a keyed entry is absent on most turns. Either add the clause or take the secret out of that surface. In `User.md` keep it descriptive ("nobody else knows the power ends in August").
 
 **Subsection 2: Tonal Mandate** (directive — how the model must write, every response)
 
@@ -916,7 +924,7 @@ Content: 4–8 imperative bullets (same imperative-language standard as ARC_STAT
 - **Aliveness directives (mandatory — this is what keeps a sandbox from feeling like a vending machine):** NPCs pursue their own agendas and may initiate; the world reacts to and remembers {{user}}'s actions and reputation; off-screen life continues and time passes; never freeze the world waiting for {{user}}; rotate NPCs in and out so the cast feels populated, not summoned. Make this concrete: **principal NPCs advance their Standing Goals (§7.D) on their own initiative — when a scene lulls or {{user}} is passive, a present or off-screen NPC acts toward its goal** rather than the world idling. **When a principal has an Escalation Ladder (§7.D), name its currently active stage here and carry the progression discipline**: advance to the next stage ONLY when its stated condition occurs in-fiction (on-screen or via surfaced evidence); never skip a stage; never resolve the ladder's endpoint without {{user}} having had the chance to interfere. (Sandbox has no swappable arc state, so the named stage here and in WORLD_PULSE is the stage's anchor; for long-running sandboxes where play has moved past the named stage, the revise pipeline's `sandbox_state_recalibration` scope is the ratchet that updates it.)
 - **Hard prohibitions:** what the model must never do — e.g., never strip {{user}}'s agency or power without an in-world cause the player set in motion; never reset NPC attitudes to neutral between scenes; never flatten the cast to a single voice.
 
-> The Editor (Step 4a, sandbox variant) hard-fails a `SANDBOX_STATE` entry missing either subsection, missing the aliveness directives, missing the stance-toward-{{user}} directive, or whose Tonal Mandate has fewer than 4 imperative bullets.
+> The Editor (Step 4a, sandbox variant) hard-fails a `SANDBOX_STATE` entry missing either subsection, missing the aliveness directives, missing the stance-toward-{{user}} directive, missing the knowledge rule for a secret the world has, or whose Tonal Mandate has fewer than 4 imperative bullets.
 
 > **Relationship & belief memory in sandbox.** Sandbox has no arcs, so there is no per-arc CHARACTER_STATE/NPC_SHIFT relational drift (the arc-mode mechanism). Its equivalent is *standing accumulation*: the aliveness directives above already require the world to react to and **remember** {{user}}'s actions and reputation and to **never reset NPC attitudes to neutral between scenes**. That is the sandbox relationship-state contract — attitudes and beliefs persist and compound across play rather than resetting. Keep any standing stances among principals (and toward {{user}}) in the principal §7.D profiles; do not invent per-arc state.
 
@@ -1161,7 +1169,9 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] **Escalation Ladders (where authored): 2–4 ordered stages, each with on-screen moves + surfaceable off-screen evidence + an in-fiction observable advance condition; endpoint stated; collision line present; >3 laddered NPCs soft-flagged**
 - [ ] **Roster NPC voice fingerprints are unique — no two roster NPCs swappable from a single line (distinctiveness rule)**
 - [ ] **NPC/Character Identity Convention upheld (NPC Memory Contract): one canonical name per character used verbatim in every comment; canonical names unique across the cast (no slug collision); em-dash comment form; recognized facets use the controlled vocabulary; one character per entry (interchangeable extras marked `Shared roster entry`); `{{user}}` never authored as an NPC**
+- [ ] **Every NPC entry states an age (principals in the opening sentence, roster in the `Age` field), taken from the Master Design; characters with intimate presence are 18+ with no younger-than-adult cue anywhere**
 - [ ] All entries have trigger keys
+- [ ] **No key on a character's own entries is a bare surname, title or role that fits another character**
 - [ ] **Tier 2 Protagonist Lorebook: every passage is descriptive-for-reaction, not directive-for-behavior — no behavioral mandates, trigger-response pairs, or voice prescriptions with `{{user}}` as the acting subject; no second-person framing; no engine instructions; no Section 6 posture directives (those are Tier 3)**
 - [ ] **Every entry has a Position Rationale field — marked "DEFAULT" or justified per Notes_On_functionality**
 
@@ -1170,6 +1180,7 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] **SANDBOX_STATE entry (CONSTANT, no key) uses the two-subsection structure: `**Standing Situation:**` followed by `**Tonal Mandate (binding behavioral directive — applies to every response):**`**
 - [ ] **SANDBOX_STATE Tonal Mandate has 4–8 imperative bullets and includes the aliveness directives (NPCs act on their own, world reacts/remembers, never freezes, rotate the cast), made concrete by referencing principal Standing Goals + the lull-trigger (when a scene lulls, an NPC advances its goal)**
 - [ ] **SANDBOX_STATE Tonal Mandate carries the stance-toward-{{user}} directive (the experience contract in directive form) meeting the §8.A bar: named non-deferring force + its own want, what is live to lose, all three reflexes (yield / auto-success / rescue) prohibited in this world's concrete vocabulary, off-the-table boundary where declared. Required in `deferential` sandboxes too, inverted. Agrees with the Standing Situation's experience contract and Master Design Section 6.**
+- [ ] **Every secret has its knowledge rule in SANDBOX_STATE (who knows, what the others believe, scope of any exception), and every other always-on surface that states the secret carries the clause too — or the sign-off notes that the world has no secrets**
 - [ ] **Laddered principals (sandbox): SANDBOX_STATE aliveness bullet names each active ladder stage + carries the progression discipline (advance only on stated condition, never skip, never self-resolve the endpoint); WORLD_PULSE names the in-motion stages**
 - [ ] At least one WORLD_PULSE entry (position 4, sustained, never resolved)
 - [ ] No CHARACTER_STATE / NPC_SHIFT / DRAMATIC_BEAT / arc-trigger entries present

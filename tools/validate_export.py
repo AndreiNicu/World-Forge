@@ -62,6 +62,14 @@ Checks the failure modes that slip past "the JSON parses":
                 to its roster (directory runs only)
               - WORLD_FORGE_SYNC §3.4 (WARN): no manifest alias is shared by two
                 characters, {{user}} included, across every manifest checked
+              - ages (check_people): FAIL when a character with intimate content has a
+                stated age under 18, or a line saying they read / look / act younger than
+                that (WARN when such a character is only named in someone else's intimate
+                content); WARN when an NPC entry states no age (the opening "Name is
+                thirty-four" or an Age field)
+              - entry keys (check_people, WARN): a key on several characters' own entries
+                loads all of them; an intimacy entry with topic words in `key`, or with
+                no intimate context required by `keysecondary`, fires in ordinary scenes
 
 Warnings (lines prefixed [WARN]) never change exit status; only failures do.
 
@@ -226,6 +234,11 @@ def check_card(data, fail, info=None):
         if override is not None:
             if not isinstance(override, dict) or set(override.keys()) != STYLE_OVERRIDE_KEYS:
                 fail("style_override is populated but does not have exactly the 7 required keys")
+    if info is not None:
+        card = data.get("data") if isinstance(data.get("data"), dict) else {}
+        info.setdefault("people", {"npc": [], "intimacy": [], "other": []})["other"].append(
+            (str(card.get("name") or ""),
+             {"comment": f"card {card.get('name')}", "content": card.get("description")}))
 
 
 def check_manifest(entry, valid_uids, fail):
@@ -584,6 +597,8 @@ def check_lorebook(data, fail, info=None, warn=None):
     if not isinstance(entries, dict):
         fail("lorebook root has no entries dictionary")
         return
+    if info is not None:
+        collect_people(entries, info.setdefault("people", {"npc": [], "intimacy": [], "other": []}))
     valid_uids = {e.get("uid") for e in entries.values() if isinstance(e, dict)}
     seen_uids = {}
     manifests = []
@@ -743,6 +758,198 @@ def validate_file(path, info=None):
     return failures, warnings
 
 
+# --- ages and entry keys -----------------------------------------------------------
+# Comments are "NPC — Name" / "NPC — Name (Facet)", "NPC_INTIMACY — Name", and
+# "[CHAR]_<ENTRY>" for the full profiles (agent_roles/06_The_Intimacy_Architect.md §6).
+NPC_COMMENT_RE = re.compile(r"^NPC\s*[—–-]\s*([^(]+?)\s*(?:\((.*)\))?\s*$")
+NPC_INTIMACY_RE = re.compile(r"^NPC_INTIMACY\s*[—–-]\s*([^(]+?)\s*(?:\(.*\))?\s*$")
+PROFILE_RE = re.compile(
+    r"^(.+?)_(?:INTIMACY_BASELINE|TRAUMA_MAP|BODY_REACTIONS|VULNERABILITY_SHAPE|VOICE_IN_INTIMACY|"
+    r"HARD_LIMITS_AND_HARD_YESES|AFTERMATH|INTIMACY_RELATIONSHIP_DELTAS|SHAME_STRUCTURE|"
+    r"INTIMATE_EMBODIMENT)$")
+
+_ONES = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+_TEENS = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+          "eighteen", "nineteen"]
+_TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+NUMBER_WORDS = {w: i for i, w in enumerate(_ONES + _TEENS, start=1)}
+for _i, _ten in enumerate(_TENS, start=2):
+    NUMBER_WORDS[_ten] = _i * 10
+    for _j, _one in enumerate(_ONES, start=1):
+        NUMBER_WORDS[f"{_ten}-{_one}"] = _i * 10 + _j
+_NUM = r"(\d+|" + "|".join(sorted(NUMBER_WORDS, key=len, reverse=True)) + r")\b"
+_NOT_AGE = (r"(?![.'’′]?\d|['’′\"])(?!-?\s*(?:foot|feet|inch|cm\b|centi|met(?:er|re)|minute|hour|day|week|month|second|"
+            r"times?\b|percent|%|of\b))")
+# An age is trusted only where the pipeline puts it (an Age field, the opening "Name is
+# thirty-four", an embodied baseline), so another person's age in the text is not taken.
+AGE_FIELD_RE = re.compile(r"\b(?:age|embodied baseline)\b[:*\s]*:[*\s]*" + _NUM + _NOT_AGE, re.I)
+AGE_OPENING = (r"^\W*NAME\b[^.\n]{0,60}?(?:\b(?:is|was)|,|\(|—)\s*(?:an?\s+)?(?:about\s+|around\s+)?"
+               + _NUM + _NOT_AGE
+               # An age ends the phrase; "three to six weeks" and "two sisters" do not.
+               + r"(?=\s*(?:[.,;:)—–-]|$|and\b|but\b|years?\b|now\b|when\b|in\b))")
+
+_MINOR = (r"(?:1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\b" + _NOT_AGE)
+YOUTH_CUE_RE = re.compile(
+    r"\b(?:read|look|sound|act|seem|appear|pass|behave)(?:s|es|ed|ing)?\s+(?:\w+\s+){0,3}?"
+    r"(?:(?:younger\s+than|under|below)\s+(?:18|eighteen|" + _MINOR + r")"
+    r"|(?:like|as|for|closer\s+to)\s+(?:an?\s+)?" + _MINOR + r")"
+    r"|\b" + _MINOR + r"\s+in\s+(?:mind|body|spirit|manner)\b", re.I)
+
+# Words ordinary scenes contain. In `key` any topic word is wrong; these also fail to
+# gate anything in `keysecondary` (the keying rule in 06_The_Intimacy_Architect.md §6).
+EVERYDAY_WORDS = {
+    "after", "afterward", "body", "breath", "cleanup", "crack", "desire", "dialogue", "exposed",
+    "freeze", "hide", "leaving", "limit", "panic", "refuse", "response", "shame", "skin", "sleep",
+    "speech", "staying", "touch", "trigger", "voice", "vulnerable", "want", "words",
+}
+TOPIC_WORDS = EVERYDAY_WORDS | {
+    "aftermath", "attraction", "dissociate", "drop guard", "intimacy", "intimate", "moan", "sex",
+    "sexuality", "trauma", "unguarded",
+}
+
+
+def stated_age(content, name):
+    """The age an entry gives its own character, else None."""
+    text = str(content or "")
+    first = re.escape(bare_first_name(name) or name)
+    honorific = r"(?:\w+\.?\s+)?"
+    match = (AGE_FIELD_RE.search(text)
+             or re.search(AGE_OPENING.replace("NAME", honorific + first), text.strip(), re.I))
+    if not match:
+        return None
+    token = match.group(1).lower()
+    return int(token) if token.isdigit() else NUMBER_WORDS[token]
+
+
+def collect_people(entries, people):
+    """Sort a lorebook's enabled character entries into people["npc"] / people["intimacy"]."""
+    for entry in entries.values():
+        if not isinstance(entry, dict) or entry.get("disable"):
+            continue
+        comment = str(entry.get("comment") or "").strip()
+        npc = NPC_COMMENT_RE.match(comment)
+        if npc:
+            if not (npc.group(2) or "").lower().startswith("relationship"):
+                people["npc"].append((npc.group(1), entry))
+            continue
+        intimate = NPC_INTIMACY_RE.match(comment) or PROFILE_RE.match(comment)
+        if intimate:
+            people["intimacy"].append((intimate.group(1).replace("_", " "), entry))
+            continue
+        # "Name — Facet": the protagonist's own entries.
+        other = re.match(r"^([^\[(]+?)\s+[—–]\s+(.+)$", comment)
+        if other and not other.group(2).lower().startswith("relationship"):
+            people["other"].append((other.group(1), entry))
+
+
+def _keys(entry, field):
+    keys = entry.get(field)
+    return [k.strip().lower() for k in keys if isinstance(k, str)] if isinstance(keys, list) else []
+
+
+def check_people(people, fail, warn):
+    """Ages and trigger keys across every character entry seen."""
+    npcs = {}
+    for name, entry in people["npc"]:
+        npcs.setdefault(name, []).append(entry)
+
+    def full_name(name):
+        """An intimacy prefix (ANNA) resolved to the one NPC it can mean, else itself."""
+        wanted = normalize_tag(name)
+        exact = [n for n in npcs if normalize_tag(n) == wanted]
+        partial = [n for n in npcs if set(wanted.split()) <= set(normalize_tag(n).split())]
+        found = exact or partial
+        return found[0] if len(found) == 1 else name
+
+    intimate = {}
+    for name, entry in people["intimacy"]:
+        intimate.setdefault(full_name(name), []).append(entry)
+
+    def same_person(name, other):
+        a, b = set(normalize_tag(name).split()), set(normalize_tag(other).split())
+        return a <= b or b <= a
+
+    for name, profile in sorted(intimate.items()):
+        # Cards and the protagonist's lorebook, matched by name.
+        others = [e for n, e in people["other"] if normalize_tag(n) and same_person(name, n)]
+        for entry in npcs.get(name, []) + profile + others:
+            label = entry.get("comment")
+            age = stated_age(entry.get("content"), name)
+            if age is not None and age < 18:
+                fail(f"entry '{label}': {name} has intimate content and a stated age of {age}; "
+                     "the character must be an adult or have no intimate content")
+            cue = YOUTH_CUE_RE.search(str(entry.get("content") or ""))
+            if cue:
+                fail(f"entry '{label}': {name} has intimate content and is described as younger "
+                     f"than eighteen ({cue.group(0)!r}); send it back to the Architect")
+
+    # Someone can have intimate presence through another character's entry alone.
+    profiles = [(n, str(e.get("content") or "")) for n, e in people["intimacy"]]
+    for name, entries in sorted(npcs.items()):
+        if name in intimate:
+            continue
+        first = bare_first_name(name) or name
+        named_in = sorted({full_name(n) for n, text in profiles
+                           if re.search(r"\b" + re.escape(first) + r"\b", text)})
+        for entry in entries:
+            cue = YOUTH_CUE_RE.search(str(entry.get("content") or ""))
+            if cue and named_in:
+                warn(f"entry '{entry.get('comment')}': {name} is described as younger than eighteen "
+                     f"({cue.group(0)!r}) and is named in the intimate content of "
+                     f"{', '.join(named_in)}; if they have any part in it, that is a hard fail "
+                     "(Editor Step 4.9a)")
+
+    ageless = sorted(n for n, es in npcs.items() if all(stated_age(e.get("content"), n) is None for e in es))
+    if ageless:
+        warn(f"NPC entries that state no age: {', '.join(ageless)}; the NPC entry is often the only "
+             "one loaded, so the model guesses (Architect §7.E age rule)")
+
+    owners = {}
+    for name, entry in people["npc"]:
+        for key in _keys(entry, "key"):
+            owners.setdefault(key, set()).add(name)
+    first_names = {alias_token(bare_first_name(n) or n) for n in npcs}
+    for key, names in sorted(owners.items()):
+        if len(names) > 1 and key not in first_names:
+            warn(f"key {key!r} is on the entries of {', '.join(sorted(names))}, so it loads all of "
+                 "them; remove it unless it means those characters at once (Architect §7)")
+
+    topical, ungated, everyday = [], [], {}
+    for name, entry in people["intimacy"]:
+        if entry.get("constant"):
+            continue
+        label = str(entry.get("comment"))
+        # A key is this character's name if their NPC entry uses it too, or it is part of
+        # their name; without an NPC entry (a card character) only known topic words count.
+        person = full_name(name)
+        known = {k for e in npcs.get(person, []) for k in _keys(e, "key")}
+        extra = {k for k in _keys(entry, "key") if k not in known
+                 and not set(normalize_tag(k).split()) <= set(normalize_tag(person).split())}
+        if extra if known else extra & TOPIC_WORDS:
+            topical.append(label)
+        secondary = _keys(entry, "keysecondary")
+        if not secondary or not entry.get("selective") or entry.get("selectiveLogic") not in (0, 3):
+            ungated.append(label)
+        own = set(normalize_tag(person).split())
+        for key in secondary:
+            if key in EVERYDAY_WORDS or (key in first_names and key not in own):
+                everyday.setdefault(key, []).append(label)
+
+    def some(labels):
+        return ", ".join(labels[:3]) + (f" (+{len(labels) - 3} more)" if len(labels) > 3 else "")
+
+    rule = "(Intimacy Architect §6 keying rule)"
+    if topical:
+        warn(f"{len(topical)} intimacy entries have more than the character's names in `key`, "
+             f"which fires them outside intimate scenes: {some(topical)}; keep only the character's names there {rule}")
+    if ungated:
+        warn(f"{len(ungated)} intimacy entries need no intimate context to fire: {some(ungated)}; "
+             f"set selective, selectiveLogic 0 and context words in `keysecondary` {rule}")
+    if everyday:
+        warn(f"everyday words or other characters' names in intimacy `keysecondary`: "
+             f"{', '.join(sorted(everyday))} {rule}")
+
+
 def main(argv):
     if len(argv) != 2:
         print(__doc__)
@@ -796,6 +1003,20 @@ def main(argv):
         for message in shared:
             print(f"       [WARN] {message}")
         total_warnings += len(shared)
+
+    # Ages and entry keys. Profiles and NPC entries usually sit in separate lorebooks, so
+    # this runs over everything seen rather than per file.
+    people_failures, people_warnings = [], []
+    check_people(info.get("people", {"npc": [], "intimacy": [], "other": []}),
+                 people_failures.append, people_warnings.append)
+    if people_failures or people_warnings:
+        print(f"[{'FAIL' if people_failures else 'WARN'}] (characters)")
+        for message in people_failures:
+            print(f"       - {message}")
+        for message in people_warnings:
+            print(f"       [WARN] {message}")
+        total_failures += len(people_failures)
+        total_warnings += len(people_warnings)
 
     # BODY_CYCLES §3.2: the Scene Tracker resolves a cycle's slug id to its roster
     # through the NPC manifest, so a cycle id no manifest declares reaches nobody.

@@ -93,6 +93,7 @@ Missing files = hard block. Return to Architect to complete the set.
 **SANDBOX_STATE failures (sandbox mode):**
 - SANDBOX_STATE entry is missing from the Sandbox Lorebook → Reject.
 - SANDBOX_STATE missing either subsection (`**Standing Situation:**` / `**Tonal Mandate:**`) or the aliveness directives → Reject (see Step 4a sandbox variant).
+- SANDBOX_STATE has no knowledge rule for a secret the world contains → Reject (Step 4a-S).
 - Sandbox Lorebook missing a WORLD_PULSE entry → Reject.
 - Any per-arc / CHARACTER_STATE / NPC_SHIFT / DRAMATIC_BEAT / arc-trigger content present in a sandbox world → Reject (mode contamination — there is no arc).
 
@@ -101,6 +102,7 @@ Missing files = hard block. Return to Architect to complete the set.
 - Any entry missing injection position → Reject.
 - *Arc mode:* any arc lorebook with fewer than 8 entries → Reject, list missing entry types. *(The 8-entry floor does not apply to the sandbox lorebook; its floor is SANDBOX_STATE + at least one WORLD_PULSE.)*
 - Principal NPC (§7.D) comprehensive entry missing dialogue samples → Reject. Roster NPC (§7.E) entry missing the Voice fingerprint or Signature line field → Reject.
+- Any NPC with no age in their own NPC entry → Reject (Architect §7.E age rule). An age found only in the intimacy profile, a world entry or the Master Design does not count: the NPC entry is often the only one loaded.
 
 **LLM instruction failures:**
 - `system_prompt` section is blank or generic boilerplate → Reject.
@@ -280,6 +282,7 @@ When `World Mode` is `sandbox`, the Tier 3 lorebook has no ARC_STATE. Validate t
 
 - [ ] The `content` field contains a literal `**Standing Situation:**` header, then a literal `**Tonal Mandate (binding behavioral directive — applies to every response):**` header, in that order. Missing either, or wrong order = hard reject.
 - [ ] Standing Situation describes the world's persistent premise + genre tag, {{user}}'s standing/power, and the power-fantasy/experience contract (how the world treats {{user}} by default). Missing any = hard reject.
+- [ ] **Who knows what.** List every secret, hidden identity, foreknown event and concealed power in the Master Design. For each, SANDBOX_STATE states who knows it, what everyone else believes instead, and the scope of any exception. Then check the other always-on surfaces (each card's `scenario` and `first_mes`, `User.md`): one that states the secret without saying who knows it = hard reject. So is a rule that covers only the time *after* an event ("only Mara remembers") and leaves out who knows *before* it. If the world has no secrets, say so in the critique.
 - [ ] Tonal Mandate contains 4–8 bulleted directives, each using imperative language (resist, dominates, never default to, dwells on, elides, do not, must, never, always). Fewer than 4, or descriptive-only bullets = hard reject.
 - [ ] Tonal Mandate includes the **aliveness directives** — at minimum: NPCs pursue their own agendas / may initiate, the world reacts to and remembers {{user}}, and the world is never frozen waiting for {{user}}. Missing the aliveness contract = hard reject (a sandbox without it plays as an inert menu).
 - [ ] Tonal Mandate names the **live scene types** (the model's bias menu). Missing = hard reject.
@@ -385,6 +388,7 @@ The Compiler emits an NPC Memory Manifest (Compiler Step 7.7; CLAUDE.md principl
 - **Slug collision.** Two distinct characters whose canonical names reduce to the same id (lowercase, non-alphanumerics → `_`, collapsed, trimmed). Direct: disambiguate with a surname or title.
 - **Unmarked multi-person entry.** An entry comment naming two or more people (joined by `&`, `and`, `+`, or `/`) that is not marked `**Shared roster entry**`. Either split into one entry per person, or — only if they are genuinely interchangeable — mark it as a shared roster entry with one shared canonical name.
 - **Mislabeled shared entry.** An entry marked `**Shared roster entry**` whose members are NOT interchangeable — any member has its own Standing Goal, a distinct relationship, a distinct voice fingerprint, or individual arc behavior. Split it.
+- **Shared trigger key.** A bare surname, title or role in the trigger keys of two or more characters' own entries (including their `NPC_INTIMACY` blocks). Name the key and everyone who carries it; direct: remove it from all of them and use forms only one character has. Not a fail: a bare first name, a phrase that means those characters at once (`the twins`), or a key on a `Relationship to X` entry.
 - **Protagonist as NPC.** Any `NPC — <{{user}}'s name>` entry. The protagonist is a persona, never an npc — reject.
 
 **SOFT FLAG (report, do not block):**
@@ -471,9 +475,19 @@ Every character, NPC, and protagonist with **any** intimate substrate in the dra
 
 - no stated age anywhere in the drafts for a character with intimate substrate;
 - a stated age under 18;
-- a stated adult age contradicted by the description — a child's body, a child's behavior, or a framing device standing in for an age (a long-lived species, a magical or apparent age, "only looks young").
+- a stated adult age contradicted by the description — a child's body, a child's behavior, or a framing device standing in for an age (a long-lived species, a magical or apparent age, "only looks young"). This includes any line saying the character reads, looks, sounds or acts younger than eighteen, compares them to a younger age or a child, or places them in a school year that could mean a minor. Check the character's ordinary NPC and card text as well as the intimacy drafts. The rule also covers anyone who has intimate presence only through another character's text: a partner named in someone else's profile, a secret, a fantasy. "Eighteen in body, twelve in mind" is a fail whatever the stated age. `{{user}}` is held to the same rule: check `User.md`, the Protagonist Lorebook and `[PROTAGONIST]_INTIMATE_EMBODIMENT`. A slight or short build is described by its measurements, not by the age it suggests.
+
+An age stated only in the intimacy drafts satisfies this step but still fails Step 2 (the NPC entry must carry it too). `tools/validate_export.py` repeats the clearest of these checks on the export as failures; it cannot judge phrasing, so a clean run does not replace this step.
 
 This check has no register condition, no user-decline path, and no soft-flag tier. Also confirm the Master Design record says `Adults-only confirmation: confirmed`; if the record is absent on a world with intimacy drafts, fail and route to the Refiner.
+
+#### 4.9a-2 — Intimacy entries fire only in intimate scenes (hard fail — every register)
+
+Every Tier 2 intimacy entry that is not constant (profiles, `NPC_INTIMACY` blocks, `[PROTAGONIST]_INTIMATE_EMBODIMENT`) follows the Intimacy Architect's keying rule (its Section 6). Hard fail on any of:
+
+- `Trigger Keys` holding anything but the character's own names (a topic word there fires the entry for everyone);
+- `Secondary Keys` missing or empty, or `Selective Logic` other than `0` or `3` — the name alone would then load the entry in ordinary conversation;
+- an everyday word or phrase in `Secondary Keys` (`after`, `words`, `voice`, `want`, `sleep`, `touch`, `her warmth`, another character's name).
 
 #### 4.9b — Register presence and placement (hard fail)
 
@@ -909,7 +923,8 @@ Post-history: [checklist results + word count]
 - All prose: criteria ≥2, at least three = 3 ✓
 - All Tier 1 entries: quality criteria met ✓
 - All Tier 2 entries: quality criteria met, arc isolation verified ✓
-- All Tier 3 entries: arc mode — ARC_STATE complete with hidden info rules; sandbox mode — SANDBOX_STATE complete ✓
+- All Tier 3 entries: arc mode — ARC_STATE complete with hidden info rules; sandbox mode — SANDBOX_STATE complete with a knowledge rule per secret, repeated on every always-on surface that states the secret ✓
+- **Every NPC entry states an age; no shared surname / title / role key on characters' own entries (Step 4.6); intimacy entries keyed name + intimate context (Step 4.9a-2, when present) ✓**
 - **Arc mode: all ARC_STATE entries: two-subsection structure (Dramatic Situation + Tonal Mandate), 4–8 imperative directive bullets ✓**
 - **Arc mode: arcs with active principal NPCs have an ARC_STATE activity-cadence directive (Step 4a-3b); it is not dangling — every objective maps to an NPC §7.D Standing Goal or NPC_SHIFT active-goal line ✓**
 - **Both modes: every ARC_STATE / SANDBOX_STATE Tonal Mandate carries a stance-toward-`{{user}}` directive (Step 4a-3d / 4a-S) — traceable to Master Design Section 6; the required reflexes named as prohibitions in concrete vocabulary (yield / auto-success / rescue, plus rescue-from-consequence wherever losables are moral/epistemic and in every `deferential`/`predatory` world); boundary carried in the direction declared (on-the-table lethality included); `deferential` worlds inverted rather than omitted; `predatory` worlds shaped as use rather than opposition, with Section 6's voiced manipulation phrasings carried verbatim; tell rule carried concretely where declared; no `{{user}}`-side authoring ✓**
