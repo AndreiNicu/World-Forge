@@ -779,9 +779,10 @@ for _i, _ten in enumerate(_TENS, start=2):
         NUMBER_WORDS[f"{_ten}-{_one}"] = _i * 10 + _j
 _NUM = r"(\d+|" + "|".join(sorted(NUMBER_WORDS, key=len, reverse=True)) + r")\b"
 _NOT_AGE = (r"(?![.'’′]?\d|['’′\"])(?!-?\s*(?:foot|feet|inch|cm\b|centi|met(?:er|re)|minute|hour|day|week|month|second|"
-            r"times?\b|percent|%|of\b))")
+            r"times?\b|percent|%|of\b|years?\b(?![\s-]+(?:old|of\s+age)\b)))")
 # An age is trusted only where the pipeline puts it (an Age field, the opening "Name is
 # thirty-four", an embodied baseline), so another person's age in the text is not taken.
+POSITION_RATIONALE_RE = re.compile(r"^\W*Position Rationale\b[^\n]*\n+", re.I)
 AGE_FIELD_RE = re.compile(r"\b(?:age|embodied baseline)\b[:*\s]*:[*\s]*" + _NUM + _NOT_AGE, re.I)
 AGE_OPENING = (r"^\W*NAME\b[^.\n]{0,60}?(?:\b(?:is|was)|,|\(|—)\s*(?:an?\s+)?(?:about\s+|around\s+)?"
                + _NUM + _NOT_AGE
@@ -793,6 +794,9 @@ YOUTH_CUE_RE = re.compile(
     r"\b(?:read|look|sound|act|seem|appear|pass|behave)(?:s|es|ed|ing)?\s+(?:\w+\s+){0,3}?"
     r"(?:(?:younger\s+than|under|below)\s+(?:18|eighteen|" + _MINOR + r")"
     r"|(?:like|as|for|closer\s+to)\s+(?:an?\s+)?" + _MINOR + r")"
+    r"|\b(?:read|look|sound|pass)(?:s|es|ed|ing)?\s+(?:like|as|for)\s+an?\s+"
+    r"(?:teen\w*|child|kid|school-?(?:girl|boy)|little\s+(?:girl|boy)|"
+    r"(?:\d|" + "|".join(_ONES) + r")-year-old)\b"
     r"|\b" + _MINOR + r"\s+in\s+(?:mind|body|spirit|manner)\b", re.I)
 
 # Words ordinary scenes contain. In `key` any topic word is wrong; these also fail to
@@ -810,7 +814,8 @@ TOPIC_WORDS = EVERYDAY_WORDS | {
 
 def stated_age(content, name):
     """The age an entry gives its own character, else None."""
-    text = str(content or "")
+    # Compiled entries may open with their Position Rationale line.
+    text = POSITION_RATIONALE_RE.sub("", str(content or ""))
     first = re.escape(bare_first_name(name) or name)
     honorific = r"(?:\w+\.?\s+)?"
     match = (AGE_FIELD_RE.search(text)
@@ -853,21 +858,33 @@ def check_people(people, fail, warn):
     for name, entry in people["npc"]:
         npcs.setdefault(name, []).append(entry)
 
+    def same_person(name, other):
+        a, b = set(normalize_tag(name).split()), set(normalize_tag(other).split())
+        return a <= b or b <= a
+
     def full_name(name):
         """An intimacy prefix (ANNA) resolved to the one NPC it can mean, else itself."""
         wanted = normalize_tag(name)
         exact = [n for n in npcs if normalize_tag(n) == wanted]
         partial = [n for n in npcs if set(wanted.split()) <= set(normalize_tag(n).split())]
         found = exact or partial
-        return found[0] if len(found) == 1 else name
+        if len(found) != 1:
+            return name
+        # A card character with the same first name could own the profile instead.
+        rivals = [n for n, _ in people["other"] if set(wanted.split()) <= set(normalize_tag(n).split())
+                  and not same_person(n, found[0])]
+        return name if rivals and not exact else found[0]
 
     intimate = {}
     for name, entry in people["intimacy"]:
         intimate.setdefault(full_name(name), []).append(entry)
 
-    def same_person(name, other):
-        a, b = set(normalize_tag(name).split()), set(normalize_tag(other).split())
-        return a <= b or b <= a
+    for name in sorted(set(intimate) - set(npcs)):
+        maybe = [n for n in npcs if normalize_tag(name) and same_person(name, n)]
+        if maybe:
+            warn(f"intimacy entries for {name} could belong to {', '.join(maybe)} or to someone else of "
+                 "that name, so ages were not checked against the NPC entry; use the full name in "
+                 "the entry comments")
 
     for name, profile in sorted(intimate.items()):
         # Cards and the protagonist's lorebook, matched by name.

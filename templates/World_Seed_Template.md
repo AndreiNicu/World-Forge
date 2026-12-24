@@ -981,6 +981,7 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 **Section 4 — Characters:**
 - [ ] Every AI-played character has: psychological core, shield, crack, voice pattern, opening scenario, first message, example exchanges
 - [ ] Every character has a physical baseline description
+- [ ] Every NPC, principal or roster, has a stated age
 - [ ] Every character has a state entry per arc
 - [ ] Load-bearing relationships note how they drift across arcs (with the causing beat) and any operative belief; arc blocks carry a "Relationship shifts this arc" line where a bond moves (or "stable" / sandbox standing stance)
 - [ ] Every NPC has a profile — principals as full profiles, roster NPCs as compact stat blocks (large casts); roster voice fingerprints are unique; principal NPCs have a Standing Goal (active objective + how they pursue it)

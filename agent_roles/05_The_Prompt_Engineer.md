@@ -412,6 +412,10 @@ A sandbox world is an open-ended, NPC-populated experience with no arc carrying 
 
 These are defaults, not mandates — the analysis still drives selection. But a sandbox preset that omits `npc_ensemble` or `perception_boundary`, or disables Multi-Character Dynamics should carry an explicit justification in Step 4 (Block Omissions).
 
+#### Director-card block hint (any mode, when the world ships a World Director / Narrator card)
+
+**Default-include `perception_boundary`** in arc mode too: whenever one card voices several NPCs, their private facts leak between them, whatever the World Mode. Omitting it needs an explicit justification in Step 4 (Block Omissions).
+
 #### Ladder-aware block hint (arc mode, when any NPC carries a §7.D Escalation Ladder)
 
 Sandbox worlds include `npc_ensemble` by default (above); arc worlds normally reach it only through the failure-mode analysis. When the Master Design shows one or more **Escalation Ladders** (§7.D), weight `npc_ensemble` for inclusion in arc mode too: a laddered subplot renders through exactly what the block licenses — NPC-to-NPC scheming dialogue, and off-screen evidence surfacing as enrichment texture — and without it the model routes every line hub-and-spoke through {{user}}, starving the subplot of screen time. Predict **"subplot starves because all dialogue routes through {{user}}"** as the matching failure mode and map it to this block. This is a hint feeding the analysis, not a mandate — a near-solo arc world whose only ladder advances off-screen may legitimately omit the block with a Step 4 justification.
