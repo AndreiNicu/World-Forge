@@ -23,13 +23,17 @@ counts at once; what it gives them waits for the player.
 All of it is Draft: neither side is built, and producers still emit nothing.
 
 ### Added
-- `contracts/RESOLUTION.md` §6 Reading the reply — when a reply is read; the six
+- `contracts/RESOLUTION.md` §6 Reading the reply — when a reply is read; the eight
   event kinds; harm by size, with the number rolled by the fork and a floor of
   1 HP; dropped, lost, and broken items; offers; what isn't counted and the note
   that tells the model so; **Start the fight** for an attack the model invented;
   corrections; swipes. §6 and §7 became §7 and §8.
+- `contracts/RESOLUTION.md` §6.5a and `contracts/RPG_STATS.md` §3.17 — gifts, pay,
+  and help from people outside the party. They give what they have, a job's pay, or
+  small things within a daily limit (`system.gifts`). `jobs[]` for work the world
+  offers. Items given away or stolen are tracked.
 - `contracts/RPG_STATS.md` §3.16 — a place record keeps the items lying there.
-- `contracts/OUTCOME_AUTHORITY.md` §10.1m, and a rule in the sketched
+- `contracts/OUTCOME_AUTHORITY.md` §10.1m–§10.1n, and a rule in the sketched
   `outcome_authority` block.
 
 ### Changed

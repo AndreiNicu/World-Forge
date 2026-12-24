@@ -530,7 +530,9 @@ posture blocks:
 - **Outside a fight, say plainly what it cost.** When the world hurts someone or
   takes something from them, name who, and what happened to them or to the item;
   never a number. Don't heal a wound, wake the downed, or start an attack by an
-  enemy the state doesn't show. They can come to talk. A note after an earlier
+  enemy the state doesn't show. They can come to talk. People give and promise
+  only what the state block says they can: the pay a job lists, what a stranger
+  can spare today. A note after an earlier
   reply saying something didn't happen is the truth: go on from it without
   remarking on it (`RESOLUTION.md` §6).
 - **A question about what's here is answered from the state.** "Is there
@@ -900,6 +902,21 @@ Drafted in `RESOLUTION.md` §6:
 - **The reading belongs to the reply.** A swipe undoes it and is read fresh; rolls
   pinned to the player's message don't change. Swiping away invented harm is
   accepted, because swiping is how a bad reply gets fixed.
+
+### 10.1n Decided (2026-12-24, gifts, jobs, and help)
+
+Drafted in `RPG_STATS.md` §3.17 and `RESOLUTION.md` §6.5a:
+
+- **A gift needs a source.** People the state tracks give only what they have.
+  Strangers share a small daily limit the world sets, and a vendor's gifts count
+  toward it, because the price stands (§10.1d).
+- **Jobs fix their pay when they are taken.** Authored ones pay what the world says,
+  once their checkable conditions hold. Ones made up in play are capped, one open
+  per person, and the story decides when they are done.
+- **Help is a gift of the item it uses,** and a stranger's never gets a downed
+  character up: that would be the rescue the posture contract rules out.
+- **Items given away or stolen are tracked,** and come back as the same copy.
+- **The player accepts, always,** by button or in words.
 
 ### 10.2 Open
 

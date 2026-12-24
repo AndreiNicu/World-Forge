@@ -244,6 +244,7 @@ the worked example in §8):
 | `scavenge` | array | no | Scavenge tables: kinds of place, with what they hold (rolled when searched), their terrain, and their encounter chances (§3.12, §3.15). |
 | `encounterTables` | array | no | What can be met: groups of bestiary entries, or a wandering vendor, shared by places and travel (§3.15). |
 | `places` | array | no | Particular places the world names in advance: a settlement, a landmark, the basement under a block (§3.16). |
+| `jobs` | array | no | Work the world's people offer, with its pay (§3.17). |
 
 ### 3.2 `system` — the world's rules
 
@@ -397,6 +398,10 @@ journey roll reads `perHour` over the duration the player states, or over
 v0. The same length is what the journey costs on the clock (`RESOLUTION.md`
 §5.4). How the roll resolves is §3.15. Absent ⇒ journeys are quiet, and an hour
 long unless the player states a length.
+
+**`gifts`** — optional. What strangers can spare in a day, and the most a job made
+up in play can pay: `{ "perDay"?: int, "maxPay"?: int }`, in currency units
+(§3.17). Requires `currency`. Absent ⇒ neither happens.
 
 **`time`** — optional. Where the clock starts and what play costs on it
 (`RESOLUTION.md` §5). The clock itself is always on:
@@ -1351,6 +1356,80 @@ Author the places where being that place matters: a settlement with a trader, a
 landmark, a basement that has to be a dead end. The rest of the world is
 covered by kinds, and gets its records as the party walks into it.
 
+### 3.17 Gifts, jobs, and who holds what
+
+People hand things over: a trader throws in a dressing, a mayor pays for a job, a
+stranger shares her last rounds. Decided 2026-12-24. A model that wants to please
+would make every one of them generous, so whatever a person gives needs a source,
+and there are four:
+
+| Who gives | What they can give |
+| --- | --- |
+| **A character with a sheet** (§3.4), in the party or not | What is on the sheet: inventory, equipment, money. It leaves them. |
+| **A vendor** (§3.10) | What is in stock, or money from their funds. It leaves them, and it counts toward the day's limit below: goods with a price aren't free because the talk went well (`RESOLUTION.md` §2.8). |
+| **Anyone, for a job** | The job's pay (below). |
+| **Everyone else** | Small things, up to the day's limit. |
+
+How a reply is read for them, and how the player accepts, is `RESOLUTION.md` §6.5a.
+
+**`system.gifts`** — optional. How generous the world is, in currency units:
+
+```jsonc
+"gifts": {
+  "perDay": 50,     // what strangers and vendors give away in one in-world day, all of them together
+  "maxPay": 300     // the most a job made up in play can pay
+}
+```
+
+- **`perDay`** counts items at their catalog `price` and money at face value. It
+  starts over each in-world day (`RESOLUTION.md` §5.2). An item without a `price`
+  never comes this way.
+- **`maxPay`** caps the whole pay of one job the same way.
+- Either one absent is `0`: strangers give nothing, or only authored jobs pay. A
+  world without `system.currency` has neither.
+
+Size them against the world's searches. In the §8 world a pharmacy holds about $99
+on average and an apartment block $21, so $50 a day is a dressing and a few
+rounds: a kindness, not a supply line.
+
+**`jobs[]`** — optional. Work the world offers, with its pay set in advance:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | snake_case, unique among jobs. |
+| `from` | string | yes | Who offers it: the slug of a character (`MEMORY_CONTRACT.md` §4). |
+| `task` | string | yes | One line: what they want done, as they would put it. |
+| `pays` | array | yes | Inventory lines (§3.11): items, money, or both. No cap, and set aside for the job: it isn't in the giver's stock, funds, or sheet. |
+| `needs` | array | no | What the fork checks before the pay is due. All must hold. Absent ⇒ the story decides. |
+
+Each entry of `needs` is one of:
+
+- `{ "bring": itemId, "qty"?: int }` — the giver gets the item: the party gave it to
+  them earlier (the job notes it), or has it when the pay is due, and it goes over
+  then.
+- `{ "defeat": bestiaryId }` — a `unique` entry whose defeat is in campaign state.
+- `{ "reach": placeId }` — the party has been there since taking the job.
+
+**The job list** is campaign state. A job is *offered*, then *open* once the player
+takes it, then *paid*, once and for good. The player can drop one from the HUD, and
+an authored one is then on offer again.
+
+- **Jobs made up in play** join the list when a reply offers one and the player takes
+  it (`RESOLUTION.md` §6.5a). Who, what for, and the pay are fixed at that moment,
+  the pay within `maxPay`. Each person can have one of these open at a time. They
+  have no `needs`: the fork can't tell whether the pharmacy was really cleared, and
+  the cap is what keeps that harmless.
+- **Pay from someone who has things comes out of what they have.** When a vendor or a
+  character with a sheet pays a job made up in play, it leaves their funds, stock,
+  or sheet. What they can't cover isn't paid.
+- **A giver the state lists as dead** pays nobody. Their open jobs close.
+
+**Who holds what.** An item that leaves the party for a person isn't lost track of.
+Given or taken, it goes to that person's sheet or stock if they have one. Otherwise
+the fork keeps it on a **held list**, the same copy with its wear and its rounds,
+under the name of whoever has it. If it comes back, it is that copy, and it counts
+toward no limit.
+
 ---
 
 ## 4. Consumer lifecycle — designed, not implemented
@@ -1450,7 +1529,9 @@ Campaign state changes only at **commits**:
   leaves a place (starting its `rearmHours`); an encounter ends with enemies
   left at a place; recorded enemies are discarded when `rearmHours` run out
   (§3.15);
-- an item moves between party sheets (§3.13);
+- an item moves between party sheets (§3.13), or between the party and someone
+  outside it: a gift, pay, help, something given or stolen (§3.17);
+- a job is taken, paid, or dropped (§3.17);
 - equipment changes;
 - a permanent effect applies (a `target: "max"` item effect);
 - a sheet reaches an `atZero` of `"dead"` or dies by its death path, or a
@@ -1494,7 +1575,10 @@ HP. Each status a party member has, one line each with its `note` and what it
 stops (`Maya — broken arm: hand strapped to her chest; can't carry anyone`). Each companion's standing order, one line each (`Maya — order: covering
 the door`). The current place by its `name`, with the place it is inside
 (`Basement, in the Larkin Street block`), its exits (§3.12), the items lying
-there (§3.16), and the known places inside it. During combat it adds the
+there (§3.16), and the known places inside it. Outside a fight, the jobs: the open
+ones with their pay, and any offered by someone who is here, judged as for a vendor
+(§3.10.3); what strangers can still spare today; and what others hold of the
+party's (§3.17). During combat it adds the
 encounter: each instance's name, rough condition, range band (and who it's
 engaged with), awareness, and `note`, plus any boss `phases` note that has
 fired, each party member's stress level with its `note` (§3.2), whether the
@@ -1518,7 +1602,7 @@ fork does the counting (`RESOLUTION.md` §6):
 - **Counted at once:** harm to a party member, an item lost or broken, a
   companion's shots and reloads. The player can correct a misreading.
 - **Offered to the player:** a companion using something on someone, or handing it
-  over.
+  over; a gift, help, a job, or its pay from anyone else (§3.17).
 - **Never counted:** finds, healing that came from nowhere, attacks by enemies the
   fork didn't place, the dead acting. The player can choose to fight those
   enemies.
@@ -1537,7 +1621,8 @@ same shots is not counted again.
 
 **Narration never mints catalog items.** A catalog item enters the campaign only
 through a fork roll (bestiary loot, a scavenge table, a wandering vendor's
-stock), a trade, or the authored starting state. If the model narrates "a box of
+stock), a trade, the authored starting state, or a person who gives it, within
+§3.17's limits and with the player's say. If the model narrates "a box of
 9mm under the counter" that no roll produced, the consumer doesn't commit it.
 Otherwise the model becomes the loot table, and a model that wants to please
 hands out ammunition whenever things get tense (producer `CLAUDE.md`
@@ -1623,6 +1708,11 @@ Absence never errors, matching every other seam:
   scene (`RESOLUTION.md` §5.2). A `start` that isn't a 24-hour time is ignored;
   warning. A cost or `minutes` below `0` is `0`; an unknown `costs` key is
   ignored.
+- No `system.gifts`, or no valid `system.currency` ⇒ strangers and vendors give
+  nothing and jobs made up in play don't pay. A negative value is `0`; warning.
+- A job with no `id`, `from`, `task`, or `pays` is dropped, and so is a `pays` line
+  naming no item; warning. A `needs` entry that isn't one of the three, or names
+  nothing declared, makes the job one the story decides; warning.
 - `morale` on a `fearless` entry is ignored; warning. An unknown `refuses`
   value is ignored.
 - Unknown fields are ignored.
@@ -1640,7 +1730,8 @@ Absence never errors, matching every other seam:
 
 1. **World Seed** — a new §2j *RPG System* (resources, proficiencies, slots,
    item catalog with weapons, ammunition, and weights, bestiary, currency,
-   settlement vendors and wandering vendor types, scavenge tables with their
+   settlement vendors and wandering vendor types, jobs and how generous strangers
+   are, scavenge tables with their
    terrain and encounter chances, encounter tables, named places, travel, the
    opening time of day, carry tiers),
    plus a *Starting Build* field in §3 (protagonist) and in §4 (each statted NPC),
@@ -1649,7 +1740,8 @@ Absence never errors, matching every other seam:
    the main / secondary / ranged slot default, §3.2, and asking what the world
    uses as money, which settlements trade, what kinds of place are worth
    searching, how dangerous each is, and which particular places matter by
-   name), then
+   name, who offers work and what it pays, and how much a stranger would spare),
+   then
    **derives** a proposed starting build from the protagonist description and
    presents it with its reasoning, for the player to confirm or adjust. The coma
    and ex-SAS case is the model example: a weakened `current` with the reason
@@ -1775,6 +1867,10 @@ Absence never errors, matching every other seam:
       near `0`. An `unaware` group's `note` says why it hasn't noticed. A
       `unique` boss appears only in a table drawn by the places the story puts
       them, never in a shared table every street uses.
+- [ ] Every job's `from` is a named character, every `pays` line and `bring` names a
+      catalog item, every `defeat` a `unique` bestiary entry, every `reach` a
+      `places` id. A `task` with a condition the fork can check authors it in
+      `needs`. `gifts.perDay` is below what a good search yields.
 - [ ] `pursues`, `fearless`, and `feeds` agree with the `note`: an enemy that
       runs people down pursues, the mindless dead are fearless.
 - [ ] Every bestiary entry that names a cast member carries `npc`. A bestiary
@@ -1829,8 +1925,8 @@ the fork side. Any new authored data they need is added here.
   haggling and reputation pricing, more than one currency, exchange rates.
 - **Scavenge respawn** — depleted places refilling over time.
 - **Hunger, thirst, and lost sleep** — needs that build up with the clock.
-- **Gifts, pay, and quest rewards** — items reaching the party from a person or a
-  job done, with a source the state can check (`RESOLUTION.md` §6.10).
+- **Job depth** — jobs that open other jobs, deadlines, several stages, and pay in
+  something other than items (standing, a place to sleep).
 - **Encounter depth** — danger that changes with the time of day (the clock
   that needs exists, `RESOLUTION.md` §5.3), kinds of
   route and modes of travel (a road versus open country, on foot versus by
@@ -1911,6 +2007,10 @@ gives 40 HP and full stamina, and under fire it takes a first-aid roll.
 won't fire on a party member or walk away from one. Rogue Operators break
 when half of them are down, and they can be talked down; the dead can't.
 
+People can be kind, a little: strangers and traders together give away $50 a day at
+most, about a dressing and a few rounds. Sal has one job on offer, a shotgun for an
+antiviral, and by the time the party finds one it may need it more than he does.
+
 Play opens at 14:00 on Day 1, with seven hours of daylight. The world keeps the
 default time costs, and only the police cruiser, a quick search, sets its own.
 
@@ -1978,6 +2078,7 @@ default time costs, and only the police cruiser, a quick search, sets its own.
     "stealth": { "check": "stealth" },
     "exertion": { "resource": "stamina", "costs": { "dash": 10, "disengage": 5 }, "recoverPerExchange": 3 },
     "rest": { "minHours": 1, "hpPerHour": 2 },
+    "gifts": { "perDay": 50, "maxPay": 300 },
     "travel": { "table": "roads", "perHour": 0.06, "defaultHours": 1 },
     "time": { "start": "14:00" },
     "statuses": [
@@ -2300,6 +2401,12 @@ default time costs, and only the police cruiser, a quick search, sets its own.
       "kind": "basement", "parent": "larkin_street_block",
       "note": "Ankle-deep water, and something moving in it.",
       "encounters": { "table": "urban_dead", "arrival": 0.7, "perHour": 0.02, "noise": 0.3, "rearmHours": 72 } }
+  ],
+  "jobs": [
+    { "id": "sal_antiviral", "from": "sal_moreno",
+      "task": "Bring him an antiviral, sealed. He won't say who it's for.",
+      "needs": [ { "bring": "antiviral" } ],
+      "pays": [ { "item": "remington_870", "qty": 1 }, { "item": "shell_12g", "qty": 20 } ] }
   ]
 }
 ```
@@ -2314,7 +2421,7 @@ default time costs, and only the police cruiser, a quick search, sets its own.
 | Director-card tag, alias coverage, `</style_contract>`, `[[WORLD_CALENDAR]]` | `WORLD_FORGE_SYNC.md` |
 | `[[DICE_TABLES]]` carrier, roll-table payload, dice-oracle injection | `DICE_ORACLE.md` |
 | `[[BODY_CYCLES]]` carrier, cycle seed payload | `BODY_CYCLES.md` |
-| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, encounters, and places | this document |
+| `[[RPG_STATS]]` carrier, stat system, item catalog (weapons, magazines, ammunition, medicine), statuses, starting sheets, bestiary, currency and vendors, scavenge tables, terrain, encounters, places, and jobs | this document |
 | Item `type` / `nature` vocabulary, possession and legality checks on weapons and money | `OUTCOME_AUTHORITY.md` (Draft) |
 | Dice, math, modifiers, time, combat, attempt parsing, what a reply changes — how the engine uses this payload | `RESOLUTION.md` (§2–§6 Draft, rest Placeholder; fork-owned) |
 | Who decides outcomes; what `{{user}}`'s message can change | `OUTCOME_AUTHORITY.md` (Draft) |

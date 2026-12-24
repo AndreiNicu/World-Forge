@@ -197,7 +197,7 @@ mechanically", never a spurious roll.
 | `take` | Picking up something that's here. | "I take the shotgun it dropped" | A roll placed it here, the party left it here (`RPG_STATS.md` §3.16), or it's uncatalogued scenery; carry limit. |
 | `loot` | Searching a defeated enemy. | "I go through his pockets" | The enemy is defeated; carry limit. |
 | `drop` | Putting an item down. | "I leave the vest behind" | Has one. |
-| `give` | Handing an item to a party member (`RPG_STATS.md` §3.13). | "I hand Maya the dressing" | Has one; she's here; her carry limit. |
+| `give` | Handing an item or money to someone, in the party or not (`RPG_STATS.md` §3.13, §3.17). | "I hand Maya the dressing", "I give the old man my water" | Has one; a party member is here, and within their carry limit. |
 
 An `op` outside the list makes the beat `flavor`. Readying a weapon that is
 already in a slot ("I pull my gun") is a `stance`, not an `equip`: the beat pass
@@ -333,7 +333,9 @@ asking") stays `flavor`.
 where "it" is a box only the player declared, is a take of something no roll
 placed. A take is a `gear` beat (`op: take`). The fork checks whether a roll
 placed that item here, or the party left it here: a search result, loot from a
-body, something a vendor or an ally handed over, a weapon someone dropped. If the
+body, something a vendor or an ally handed over, a weapon someone dropped. If
+someone else has it (`RPG_STATS.md` §3.17), the take goes to the model as an attempt,
+and the reply says whether `{{user}}` got it back (§6.5a). If the
 catalog covers the item (by name, or by type as in
 `OUTCOME_AUTHORITY.md` §3.1) and no roll placed one, the take fails that
 lookup: nothing is committed, the place's search action is offered, and the
@@ -538,7 +540,8 @@ Two rules sit side by side and are deliberately different:
 The same line applies to anything later: rolls that are the **world's
 response** are automatic (arrival, time, journey, and the roll a perceived
 presence asks for), and anything that is the **player
-claiming a benefit** goes through an explicit HUD action (searches, trades).
+claiming a benefit** goes through an explicit HUD action (searches, trades). An
+offer someone makes in a reply can also be taken in words (§6.5).
 
 ### 2.9 The beat pass
 
@@ -555,7 +558,7 @@ deterministically. (A third job reads the model's reply afterward, §6.2.)
   (`RPG_STATS.md` §3.16), `{{user}}`'s equipped
   items by name and type, their abilities by name, the names of characters
   present and which of them are party members, any `foe` the last reply showed
-  (§6.6), the offers still open (§6.5), and this vocabulary.
+  (§6.6), the offers still open, jobs included (§6.5–§6.5a), and this vocabulary.
 - **Output:** the beats in order, each with its kind and only the fields that
   kind needs:
 
@@ -574,7 +577,7 @@ deterministically. (A third job reads the model's reply afterward, §6.2.)
   | --- | --- |
   | `flavor` | `question: true` for a question to the narrator; `accepts`, as for `speech`. |
   | `intent` | None. |
-  | `speech` | `to` if it addresses someone; `quoted: true` for quoted words; `instruction: true` for a direction to a party member, with `asks` (the kind it would be if they did it) and the fields that kind takes ("Maya, shoot the big one" carries `asks: check` and its `target`) (§2.2). An instruction meant to last ("keep their heads down", "stay close") adds `standing: true` and an `order` (`follow`, `attack`, `hold`, `suppress`, `cover`) (§3.5). `accepts`, the party member whose open offer the clause goes along with (§6.5). |
+  | `speech` | `to` if it addresses someone; `quoted: true` for quoted words; `instruction: true` for a direction to a party member, with `asks` (the kind it would be if they did it) and the fields that kind takes ("Maya, shoot the big one" carries `asks: check` and its `target`) (§2.2). An instruction meant to last ("keep their heads down", "stay close") adds `standing: true` and an `order` (`follow`, `attack`, `hold`, `suppress`, `cover`) (§3.5). `accepts`, the person whose open offer the clause goes along with (§6.5–§6.5a). |
   | `stance` | The axis it sets (`weapon`, `noise`, `cover`, `posture`, `carrying`) with its value, or `at_ease: true`; `object` if a weapon is named; `when` for a conditional (§2.7). |
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
@@ -2525,7 +2528,7 @@ before the reading is done, the fork finishes it first.
   exceptions:
   - **The reply that ends a fight** often goes on past it: the last one drops, and
     Maya is already tearing a dressing open. It is read for `consume` and `give`,
-    `find`, and `conflict`, and for nothing else.
+    `gift`, `job`, `find`, and `conflict`, and for nothing else.
   - **A fight whose enemy side can't be resolved** (§3.8) is read for `harm`, the
     enemy's attacks included.
 - **The opening message,** and anything else written before the player's first
@@ -2537,7 +2540,8 @@ before the reading is done, the fork finishes it first.
 out-of-character text; each party member's `id`, name, items, and statuses; the
 world's statuses by `key` and `note`; its bestiary by `id` and `name`; its item
 names; who else the state tracks (characters with a sheet, vendors); who is dead,
-and who rose as what (§3.7g); the enemies the state has here; the facts injected
+and who rose as what (§3.7g); the enemies the state has here; the jobs open and on
+offer, and what others hold of the party's (`RPG_STATS.md` §3.17); the facts injected
 this turn; and what was already read from earlier replies to the same message.
 
 **Output:** the events in order, usually none:
@@ -2554,9 +2558,11 @@ this turn; and what was already read from earlier replies to the same message.
 | Kind | What it is | Fields | What the fork does |
 | --- | --- | --- | --- |
 | `harm` | Something hurts a party member: a fall, a fire, a leg that gives way under them, a blow from someone who isn't in the bestiary | `who`; `size` (`light`, `serious`, `severe`); `status`, only when the words plainly say it ("the bone snaps") and a world status fits | Applied (§6.3) |
-| `loss` | A party member loses an item, or it breaks | `who`; `item`; `how` (`dropped`, `gone`, `broken`) | Applied (§6.4) |
+| `loss` | A party member loses an item, or it breaks | `who`; `item`; `how` (`dropped`, `gone`, `broken`, `taken`); `by` for `taken` | Applied (§6.4) |
 | `use` | A party member other than `{{user}}` uses, fires, reloads, refills, or hands over an item | `who`; `op` (`consume`, `fire`, `reload`, `refill`, `give`); `item`; `on` or `to`; `count` for shots | `fire`, `reload`, `refill`: applied. `consume`, `give`: offered (§6.5) |
-| `find` | An item worth having is there to take, or someone outside the party hands one over: a catalog item by name, or any gun, explosive, ammunition, medicine, or money | `item` | Not counted (§6.6) |
+| `gift` | Someone outside the party gives a party member an item or money, pays them, uses an item on them, or gives back something of theirs; or the party gets such a thing back from whoever had it | `from`; `item` and `count`; `to`; `used: true` when it is used on them there and then; `job`, when it is the pay for one | Offered (§6.5a) |
+| `job` | Someone outside the party offers pay for something they want done | `from`; `task`; `pays` (items, money); `known`, the `id` of the listed job it is | Offered (§6.5a) |
+| `find` | An item worth having is there to take: a catalog item by name, or any gun, explosive, ammunition, medicine, or money | `item` | Not counted (§6.6) |
 | `foe` | Someone or something from the bestiary is here, alive, and the state doesn't have it | `entry`; `hostile: true` when it attacks or is about to; `count` when the words give one | Hostile: not counted, and the fight is offered (§6.6). Otherwise nothing |
 | `conflict` | The reply contradicts the state about someone it tracks (a party member, a character with a sheet, a vendor, anyone it lists as dead): the dead act, the living die, a wound or status is healed by nothing, the downed get up | `who`; `about` (`dead`, `death`, `healed`) | Not counted (§6.6) |
 
@@ -2625,7 +2631,10 @@ The pass says how bad it was; the fork rolls what it cost:
 - **`dropped`** leaves the item at the current place, on its record, like loot the
   party couldn't carry (`RPG_STATS.md` §3.16), and a `take` picks it up again. On
   a journey there is no place, and it is gone.
-- **`gone`** removes it: burned, swept downstream, carried off.
+- **`gone`** removes it: burned, swept downstream, carried off by nobody in
+  particular.
+- **`taken`** goes to whoever took it, and the fork keeps track of it
+  (`RPG_STATS.md` §3.17): "the kid snatches your pistol and runs."
 - **`broken`** takes an item with `durability` to `0`, with its own `atZero`
   (`RPG_STATS.md` §3.9). An item without `durability` is gone. Less than breaking
   is not read: a chipped blade is prose.
@@ -2654,6 +2663,53 @@ shows as a button under the reply: *Maya: Field Dressing on you.* **Use it.**
 - **Not taking it is an answer.** Once the next message is sent, an offer left
   alone lapses, and is *Not counted* like the rest (§6.6): the wound is still
   open, and the dressing is still in her pack.
+
+### 6.5a Gifts, pay, and help
+
+People outside the party give things too. Each is an offer like a companion's,
+taken by the button or in words, and each needs a source (`RPG_STATS.md` §3.17).
+The fork checks it before it shows the button; what has no source is *Not counted*.
+
+- **From someone with a sheet or a stock:** they must have it, and it leaves them.
+  *Sal: Field Dressing.* **Accept.** What a vendor gives also counts toward the
+  day's limit.
+- **From anyone else:** it must fit in what is left of the day's limit
+  (`system.gifts.perDay`). Money and stacks (rounds, arrows) are cut to what is
+  left, and the button shows how many. A single item that doesn't fit isn't given. It arrives as the catalog has it,
+  with nothing loaded.
+- **Help is a gift of the item it uses.** A camp medic who binds a wound uses a
+  dressing: hers if she has a sheet or a stock, otherwise one against the day's
+  limit. When the words name no item, it is the cheapest one in the catalog that
+  treats what was treated. It takes effect as that item does, and costs its time
+  (§5.4). A `check` is rolled at the rank on her sheet. Without a sheet there is
+  none: the reply has told that it worked.
+- **Something of the party's** comes back as the copy it was, free, whether it is
+  handed over, dropped by a thief, or taken off him.
+- **A stranger's help never gets a downed character up** (§3.7e). A passer-by with a
+  bandage at the last moment is a rescue nobody rolled. People the state tracks can
+  do it, with what they have.
+- **A sale isn't a gift.** When the reply has Sal hand over the magazines and take the
+  money, it is *Not counted*, with the trade action beside it (§2.8).
+- **What the party can't carry** stays at the place (`RPG_STATS.md` §3.16).
+- **A job offer** shows who, what for, and the pay: *The mayor: clear the pharmacy,
+  $200.* **Take the job.** A listed one keeps the pay the world gave it. Any other
+  is made up in play, and its pay is cut to `maxPay` the same way, on the button
+  and in the note to the model: it asked for $5,000, the job pays $300. Unlike other
+  offers it doesn't lapse with the next message. It stays while the party is at the
+  place, so the player can ask what the catch is, and a new offer from the same
+  person replaces it. Once taken, it is fixed.
+- **Pay for an open job** is due when its `needs` hold, and what `bring` asks for
+  goes over with it. The pay is what the job list says, whatever the reply says.
+  With a need unmet, the note names it ("Sal hasn't been given the antiviral"). An
+  advance ("half now, half after") isn't pay: it is *Not counted*, and the note says
+  the pay comes when the job is done. Not accepting leaves the job open.
+- **The player can close a job by hand,** from the list in the HUD: a reply that
+  pays without the pass noticing shouldn't cost them the reward. The `needs` still
+  have to hold.
+
+**The model knows beforehand.** The state block carries the open jobs with their
+pay, the ones on offer here, and what strangers can still spare today
+(`RPG_STATS.md` §4.5), so a promise it can't keep should be rare.
 
 ### 6.6 Not counted
 
@@ -2745,12 +2801,8 @@ and, after its own last reply, the note that there was no box of 9mm.
 
 ### 6.10 Open questions
 
-- **Gifts and pay.** A survivor hands over his revolver; the mayor pays 200 dollars
-  for the job. Narration can't create catalog items, so neither counts, and today
-  no reward outside a search, a body, or a trade can reach the party. It needs a
-  source the state can check: something the character carries, or a reward the
-  world authored. The same goes for a stranger's help: a camp medic who patches
-  someone up is healing the state can't account for.
+- ~~**Gifts and pay.**~~ Resolved 2026-12-24 (§6.5a, `RPG_STATS.md` §3.17): what
+  people give comes from what they have, a job's pay, or a small daily limit.
 - **Losing everything at once.** A robbery, a capture, a pack in the river. It
   belongs with what happens after a lost fight (`allDown`).
 - **Joining and leaving.** A reply in which Maya walks out, or a stranger comes
