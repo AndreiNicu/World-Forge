@@ -26,8 +26,9 @@ All of it is Draft: neither side is built, and producers still emit nothing.
 - `contracts/RESOLUTION.md` §6 Reading the reply — when a reply is read; the six
   event kinds; harm by size, with the number rolled by the fork and a floor of
   1 HP; dropped, lost, and broken items; offers; what isn't counted and the note
-  that tells the model so; **Start the fight** for an enemy the model brought in;
+  that tells the model so; **Start the fight** for an attack the model invented;
   corrections; swipes. §6 and §7 became §7 and §8.
+- `contracts/RPG_STATS.md` §3.16 — a place record keeps the items lying there.
 - `contracts/OUTCOME_AUTHORITY.md` §10.1m, and a rule in the sketched
   `outcome_authority` block.
 

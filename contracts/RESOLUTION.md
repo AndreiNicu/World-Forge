@@ -194,7 +194,7 @@ mechanically", never a spurious roll.
 | `reload` | Swapping the inserted magazine for a fuller one (`RPG_STATS.md` §3.8.4). | "I swap magazines" | A magazine in inventory holds a round. |
 | `refill` | Pressing loose rounds into magazines, or into an `internal`-feed weapon. | "I thumb rounds into the spare" | Has loose rounds that fit. |
 | `mode` | Switching fire mode (`RPG_STATS.md` §3.8.2). | "I flick it to burst" | The weapon has that mode. |
-| `take` | Picking up something that's here. | "I take the shotgun it dropped" | A roll placed it here, or it's uncatalogued scenery; carry limit. |
+| `take` | Picking up something that's here. | "I take the shotgun it dropped" | A roll placed it here, the party left it here (`RPG_STATS.md` §3.16), or it's uncatalogued scenery; carry limit. |
 | `loot` | Searching a defeated enemy. | "I go through his pockets" | The enemy is defeated; carry limit. |
 | `drop` | Putting an item down. | "I leave the vest behind" | Has one. |
 | `give` | Handing an item to a party member (`RPG_STATS.md` §3.13). | "I hand Maya the dressing" | Has one; she's here; her carry limit. |
@@ -332,8 +332,9 @@ asking") stays `flavor`.
 **Beats that depend on a claim resolve against the state.** "I picked it up,"
 where "it" is a box only the player declared, is a take of something no roll
 placed. A take is a `gear` beat (`op: take`). The fork checks whether a roll
-placed that item here: a search result, loot from a body, something a vendor or
-an ally handed over. If the catalog covers the item (by name, or by type as in
+placed that item here, or the party left it here: a search result, loot from a
+body, something a vendor or an ally handed over, a weapon someone dropped. If the
+catalog covers the item (by name, or by type as in
 `OUTCOME_AUTHORITY.md` §3.1) and no roll placed one, the take fails that
 lookup: nothing is committed, the place's search action is offered, and the
 turn ends there (§2.6). The beat is still a `gear` beat; it is the lookup that
@@ -553,8 +554,8 @@ deterministically. (A third job reads the model's reply afterward, §6.2.)
   each with its `id`, names, kind, parent, and when the party last left it
   (`RPG_STATS.md` §3.16), `{{user}}`'s equipped
   items by name and type, their abilities by name, the names of characters
-  present and which of them are party members, any enemy the last reply showed
-  that the state doesn't have (§6.6), and this vocabulary.
+  present and which of them are party members, any `foe` the last reply showed
+  (§6.6), the offers still open (§6.5), and this vocabulary.
 - **Output:** the beats in order, each with its kind and only the fields that
   kind needs:
 
@@ -571,9 +572,9 @@ deterministically. (A third job reads the model's reply afterward, §6.2.)
 
   | Kind | Fields |
   | --- | --- |
-  | `flavor` | `question: true` for a question to the narrator. |
+  | `flavor` | `question: true` for a question to the narrator; `accepts`, as for `speech`. |
   | `intent` | None. |
-  | `speech` | `to` if it addresses someone; `quoted: true` for quoted words; `instruction: true` for a direction to a party member, with `asks` (the kind it would be if they did it) and the fields that kind takes ("Maya, shoot the big one" carries `asks: check` and its `target`) (§2.2). An instruction meant to last ("keep their heads down", "stay close") adds `standing: true` and an `order` (`follow`, `attack`, `hold`, `suppress`, `cover`) (§3.5). |
+  | `speech` | `to` if it addresses someone; `quoted: true` for quoted words; `instruction: true` for a direction to a party member, with `asks` (the kind it would be if they did it) and the fields that kind takes ("Maya, shoot the big one" carries `asks: check` and its `target`) (§2.2). An instruction meant to last ("keep their heads down", "stay close") adds `standing: true` and an `order` (`follow`, `attack`, `hold`, `suppress`, `cover`) (§3.5). `accepts`, the party member whose open offer the clause goes along with (§6.5). |
   | `stance` | The axis it sets (`weapon`, `noise`, `cover`, `posture`, `carrying`) with its value, or `at_ease: true`; `object` if a weapon is named; `when` for a conditional (§2.7). |
   | `position` | `toward` (the enemy it closes on) or `away: true`; `dash: true` when it moves fast or far ("I sprint at him", "I run for the back of the store") (§3.3); `leaves`, the party members the movement deliberately leaves behind ("I run, leaving Maya") (§3.7e). |
   | `gear` | `op` (§2.3); `item`; for `give`, `to`; for `mode`, `mode`; for `loot`, `target`. |
@@ -2519,10 +2520,14 @@ before the reading is done, the fork finishes it first.
 
 **When it doesn't:**
 
-- **A fight.** The reply to a message that began, continued, or ended an encounter
-  is not read. Everything in it was resolved before it was written (§3.6). The
-  one exception is a fight whose enemy side can't be resolved (§3.8), which is
-  read for `harm`.
+- **A fight.** The reply to a message that began or continued an encounter is not
+  read. Everything in it was resolved before it was written (§3.6). Two
+  exceptions:
+  - **The reply that ends a fight** often goes on past it: the last one drops, and
+    Maya is already tearing a dressing open. It is read for `consume` and `give`,
+    `find`, and `conflict`, and for nothing else.
+  - **A fight whose enemy side can't be resolved** (§3.8) is read for `harm`, the
+    enemy's attacks included.
 - **The opening message,** and anything else written before the player's first
   message. The starting sheets already say how the story begins.
 - **Older replies,** when the layer is switched on partway through a chat.
@@ -2531,8 +2536,9 @@ before the reading is done, the fork finishes it first.
 **Input:** the reply, without reasoning, hidden tags (the `npcmem` turn tag), or
 out-of-character text; each party member's `id`, name, items, and statuses; the
 world's statuses by `key` and `note`; its bestiary by `id` and `name`; its item
-names; who is dead; the enemies the state has here; the facts injected this turn;
-and what was already read from earlier replies to the same message.
+names; who else the state tracks (characters with a sheet, vendors); who is dead,
+and who rose as what (§3.7g); the enemies the state has here; the facts injected
+this turn; and what was already read from earlier replies to the same message.
 
 **Output:** the events in order, usually none:
 
@@ -2547,26 +2553,32 @@ and what was already read from earlier replies to the same message.
 
 | Kind | What it is | Fields | What the fork does |
 | --- | --- | --- | --- |
-| `harm` | Something hurts a party member: a fall, a fire, a leg that gives way under them, a blow from someone who isn't a bestiary enemy | `who`; `size` (`light`, `serious`, `severe`); `status`, only when the words plainly say it ("the bone snaps") and a world status fits | Applied (§6.3) |
+| `harm` | Something hurts a party member: a fall, a fire, a leg that gives way under them, a blow from someone who isn't in the bestiary | `who`; `size` (`light`, `serious`, `severe`); `status`, only when the words plainly say it ("the bone snaps") and a world status fits | Applied (§6.3) |
 | `loss` | A party member loses an item, or it breaks | `who`; `item`; `how` (`dropped`, `gone`, `broken`) | Applied (§6.4) |
 | `use` | A party member other than `{{user}}` uses, fires, reloads, refills, or hands over an item | `who`; `op` (`consume`, `fire`, `reload`, `refill`, `give`); `item`; `on` or `to`; `count` for shots | `fire`, `reload`, `refill`: applied. `consume`, `give`: offered (§6.5) |
-| `find` | An item of a kind the catalog covers turns up, or someone outside the party hands one over | `item` | Not counted (§6.6) |
-| `foe` | A living bestiary enemy is here, and the state doesn't have it | `entry`; `count` when the words give one | Not counted; the fight is offered (§6.6) |
-| `conflict` | The reply contradicts the state about a person: the dead act, someone dies, a wound or status is healed by nothing, the downed get up | `who`; `about` (`dead`, `death`, `healed`) | Not counted (§6.6) |
+| `find` | An item worth having is there to take, or someone outside the party hands one over: a catalog item by name, or any gun, explosive, ammunition, medicine, or money | `item` | Not counted (§6.6) |
+| `foe` | Someone or something from the bestiary is here, alive, and the state doesn't have it | `entry`; `hostile: true` when it attacks or is about to; `count` when the words give one | Hostile: not counted, and the fight is offered (§6.6). Otherwise nothing |
+| `conflict` | The reply contradicts the state about someone it tracks (a party member, a character with a sheet, a vendor, anyone it lists as dead): the dead act, the living die, a wound or status is healed by nothing, the downed get up | `who`; `about` (`dead`, `death`, `healed`) | Not counted (§6.6) |
 
 **What isn't an event:**
 
 - **What `{{user}}` does.** Their actions come from the player's message (§2). A
   reply that has `{{user}}` fire, drink, or pocket something changes nothing.
   What happens *to* them counts.
-- **What didn't happen here and now:** a memory, a dream, a threat, a near miss,
-  something a character says. "He shot her!" is a line, not a shot.
+- **What didn't happen here and now:** a memory, a recap, a dream, a threat, a near
+  miss, something a character says. "He shot her!" is a line, not a shot.
 - **What the state already has:** a result the fork injected this turn, blood from
   a wound already on the sheet, an enemy the arrival roll placed, a fall an
   earlier reply to the same message told.
 - **The place and the time.** The Scene Tracker reads those (§5.7;
   `RPG_STATS.md` §3.16).
-- **Scenery.** A chair leg picked up or a cup broken carries no stats.
+- **Scenery.** A chair leg picked up, a cup broken, or a kitchen knife on the
+  counter carries no stats (`OUTCOME_AUTHORITY.md` §3.2).
+- **What someone else carries.** The guard's rifle is his, not a `find`.
+- **What happens to people the state doesn't track.** A shopkeeper who dies in the
+  story is dead. That is the model's to tell.
+- **The risen.** A dead companion who came back as a bestiary entry (§3.7g) acts as
+  one.
 
 **The fork checks each event against the state.** Items are matched by name, then
 by type, as in `OUTCOME_AUTHORITY.md` §3.1. A `use` or `loss` of something the
@@ -2580,32 +2592,39 @@ The pass says how bad it was; the fork rolls what it cost:
 
 | `size` | HP lost, as a share of the character's `max` | Reads like |
 | --- | --- | --- |
-| `light` | 5–10% | bruised, cut, winded |
+| `light` | 1–3% | bruised, cut, winded |
 | `serious` | 15–25% | hurt badly enough to slow them |
 | `severe` | 30–50% | could have killed them |
 
 - **When the words don't settle the size,** it is `light`.
 - **Rounded to the nearest whole number, at least 1.** Armor doesn't come into it:
   the reply has already told how they landed.
-- **One harm per character per reply.** When a reply hurts someone twice, the
-  larger counts, with the statuses of both.
+- **Light harm is nearly free** because prose is full of it. At 5–10%, a model that
+  scrapes `{{user}}` in one reply of seven has them at the floor in about sixty
+  replies (100 of 150 HP to start), while rest gives back 2 HP an hour in the §8
+  world of `RPG_STATS.md`.
+- **One harm per character per message the player sends.** When a reply hurts
+  someone twice, or several replies in a group chat each hurt them, the largest
+  counts, with the statuses of all. A larger one in a later reply takes only the
+  difference.
 - **It stops at 1 HP.** Narration never puts anyone down. Only a roll, or
   something the state is already running (a bleeding wound, a fever), can. For
   the same reason, a status whose `worsens` ends in `"dead"` is never taken from a
   reply, and harm to someone already downed is not a hit on them (§3.7e).
 - **Statuses** land the way a wound does: held already, it `stacksTo` the next one
   or nothing more happens (§3.4d).
-- **A bestiary enemy's attack is never `harm`.** The bite belongs to a fight the
-  fork hasn't run, so it is a `foe` (§6.6).
+- **A bestiary enemy's attack isn't `harm`.** The bite belongs to a fight the
+  fork hasn't run, so it is a `foe` (§6.6). Only in a fight the fork can't resolve
+  is it read as harm (§6.2), with the sizes and the floor above.
 - **Acting against a status** is the common source: `{{user}}` jumps on a broken
   leg, the reply tells what it does to them, and the reading commits it
   (`OUTCOME_AUTHORITY.md` §3.3).
 
 ### 6.4 Losses
 
-- **`dropped`** leaves the item at the current place, like loot the party couldn't
-  carry (`RPG_STATS.md` §4.3), and a `take` picks it up again. On a journey there
-  is no place, and it is gone.
+- **`dropped`** leaves the item at the current place, on its record, like loot the
+  party couldn't carry (`RPG_STATS.md` §3.16), and a `take` picks it up again. On
+  a journey there is no place, and it is gone.
 - **`gone`** removes it: burned, swept downstream, carried off.
 - **`broken`** takes an item with `durability` to `0`, with its own `atZero`
   (`RPG_STATS.md` §3.9). An item without `durability` is gone. Less than breaking
@@ -2629,6 +2648,9 @@ shows as a button under the reply: *Maya: Field Dressing on you.* **Use it.**
   has to be hers, it is spent, a treatment's `check` is rolled, and it costs its
   time (§5.4). It resolves like any HUD action, with the next message ahead of its
   beats, or as a turn of its own.
+- **Taking it in words is the same.** A next message that goes along with it ("I
+  let her finish", "Thanks, Maya", "I hold my arm out") takes it: the beat pass is
+  given the offers still open and marks the clause with `accepts` (§2.9).
 - **Not taking it is an answer.** Once the next message is sent, an offer left
   alone lapses, and is *Not counted* like the rest (§6.6): the wound is still
   open, and the dressing is still in her pack.
@@ -2643,18 +2665,28 @@ counted: a box of 9mm.* Nothing is committed, and the model is told.
   no box of 9mm. Maya's cut was not treated." Said once, it would scroll away
   while the reply that made the mistake stayed. The reply itself is never edited
   or cut, by the rule for the player's messages (§2.10).
+- **Whatever else reads the reply gets the note with it:** the summaries
+  `npc-memory` keeps, the key moments. Otherwise the characters remember a box of
+  ammunition nobody found.
 - **A `find`** at a place not yet searched has **Search** beside it. That is the
   ordinary search with the ordinary roll (`RPG_STATS.md` §3.12), which may turn up
   something else, or nothing.
-- **A `foe`** has **Start the fight**. It places that enemy, as many as the reply
-  says (one, if it doesn't), at `near` and `alerted`. The reply has already told
-  how they appeared, so the next message is the first exchange. It costs no turn,
-  and what the enemy did in the reply isn't counted. **Acting on it is the same
-  answer:** a next message that attacks it, or moves toward or away from it,
-  starts the fight too. Left alone, it was never there. A `unique` enemy already
-  defeated is a `conflict`, not a `foe`.
-- **A `conflict`** needs no choice. The dead stay dead, the living alive, the wound
-  open.
+- **A hostile `foe`** has **Start the fight**. It places that enemy at `near` and
+  `alerted`, and says how many: what the reply says, or one if it doesn't, and
+  never more than the largest group of that entry the place's encounter table can
+  roll (one, if it has none). The reply has already told how they appeared, so the
+  next message is the first exchange. It costs no turn, and what the enemy did in
+  the reply isn't counted.
+  - **Attacking it is the same answer.** Running from it isn't: the model could
+    write thirty of them, and a chase the player never chose would follow.
+  - **Otherwise it is over.** The note says so without unwriting the scene: "The
+    Shamblers are gone. Nothing followed." The model goes on from there.
+- **A `foe` that isn't hostile** is left to the story. Colonel Hale can come to the
+  gate and talk, with no mark and no note. If the player's next message attacks
+  him, the fight starts as above.
+- **A `unique` enemy already defeated** is a `conflict`, not a `foe`.
+- **A `conflict`** needs no choice. The dead stay dead, those the state tracks stay
+  alive, and the wound stays open.
 - **Labels describe, never judge,** as in §2.10.
 
 ### 6.7 Display and corrections
@@ -2717,7 +2749,8 @@ and, after its own last reply, the note that there was no box of 9mm.
   for the job. Narration can't create catalog items, so neither counts, and today
   no reward outside a search, a body, or a trade can reach the party. It needs a
   source the state can check: something the character carries, or a reward the
-  world authored.
+  world authored. The same goes for a stranger's help: a camp medic who patches
+  someone up is healing the state can't account for.
 - **Losing everything at once.** A robbery, a capture, a pack in the river. It
   belongs with what happens after a lost fight (`allDown`).
 - **Joining and leaving.** A reply in which Maya walks out, or a stranger comes

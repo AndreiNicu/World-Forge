@@ -1205,7 +1205,7 @@ Decided 2026-12-21.
 | `seenAs` | Names the Scene Tracker has given it. Compared only with later Scene Tracker names, never with the player's words. |
 | `kind` | The scavenge table that describes it (§3.12), or none. |
 | `parent` | The place it is inside, or none. |
-| what happened there | Whether it's depleted (§3.12), when the party last left it, where the party came in from, the enemies left there, and an arrival roll made ahead of time (§3.15). |
+| what happened there | Whether it's depleted (§3.12), when the party last left it, where the party came in from, the enemies left there, and an arrival roll made ahead of time (§3.15). Also the items lying there: loot nobody could carry (§3.13), a body's gear, what someone dropped (`RESOLUTION.md` §6.4). They stay until taken, past `rearmHours` too. |
 
 The party's **current place** is one record's `id`, or *en route* during a
 journey (`RESOLUTION.md` §2.5), or unknown until the first one is set.
@@ -1493,8 +1493,8 @@ what it turned up. After an arrival roll: what is here, with the group's
 HP. Each status a party member has, one line each with its `note` and what it
 stops (`Maya — broken arm: hand strapped to her chest; can't carry anyone`). Each companion's standing order, one line each (`Maya — order: covering
 the door`). The current place by its `name`, with the place it is inside
-(`Basement, in the Larkin Street block`), its exits (§3.12), and the known
-places inside it. During combat it adds the
+(`Basement, in the Larkin Street block`), its exits (§3.12), the items lying
+there (§3.16), and the known places inside it. During combat it adds the
 encounter: each instance's name, rough condition, range band (and who it's
 engaged with), awareness, and `note`, plus any boss `phases` note that has
 fired, each party member's stress level with its `note` (§3.2), whether the
@@ -1519,8 +1519,9 @@ fork does the counting (`RESOLUTION.md` §6):
   companion's shots and reloads. The player can correct a misreading.
 - **Offered to the player:** a companion using something on someone, or handing it
   over.
-- **Never counted:** finds, healing that came from nowhere, enemies the fork
-  didn't place, the dead acting.
+- **Never counted:** finds, healing that came from nowhere, attacks by enemies the
+  fork didn't place, the dead acting. The player can choose to fight those
+  enemies.
 
 **A fight isn't read.** The fork resolves what each side does and what it costs
 before generation (`RESOLUTION.md` §3), and the model narrates the injected

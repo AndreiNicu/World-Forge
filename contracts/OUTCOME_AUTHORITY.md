@@ -529,10 +529,10 @@ posture blocks:
   not.
 - **Outside a fight, say plainly what it cost.** When the world hurts someone or
   takes something from them, name who, and what happened to them or to the item;
-  never a number. Don't heal a wound, wake the downed, or bring in an enemy the
-  state doesn't show. A note after an earlier reply saying something didn't
-  happen is the truth: go on from it without remarking on it
-  (`RESOLUTION.md` §6).
+  never a number. Don't heal a wound, wake the downed, or start an attack by an
+  enemy the state doesn't show. They can come to talk. A note after an earlier
+  reply saying something didn't happen is the truth: go on from it without
+  remarking on it (`RESOLUTION.md` §6).
 - **A question about what's here is answered from the state.** "Is there
   anything useful?" gets what's in plain sight and, for a place not yet
   searched, a pointer to the search. Never a list of catalog items the state
@@ -894,8 +894,9 @@ Drafted in `RESOLUTION.md` §6:
 - **The model says how bad, the fork rolls how much,** and it stops at 1 HP:
   narration never downs or kills.
 - **What contradicts the state isn't counted,** and a note that stays with the
-  reply tells the model so. A bestiary enemy it brought in can be fought if the
-  player chooses.
+  reply tells the model so. An attack it invented becomes a fight only if the
+  player fights. An enemy who comes to talk, and people the state doesn't track,
+  are the story's.
 - **The reading belongs to the reply.** A swipe undoes it and is read fresh; rolls
   pinned to the player's message don't change. Swiping away invented harm is
   accepted, because swiping is how a bad reply gets fixed.
