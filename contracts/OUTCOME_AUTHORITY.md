@@ -1,6 +1,6 @@
 # Outcome Authority Contract — who decides what happened
 
-**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-23
+**Status:** Draft · **Version:** 0 · **Last updated:** 2026-12-24
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/OUTCOME_AUTHORITY.md`.
@@ -101,9 +101,12 @@ Campaign state changes **only** through:
 1. **Rolls the fork makes**, logged and pinned (§4.2).
 2. **Commits from defined events** (`RPG_STATS.md` §4.4: encounter end, item
    used/gained/lost, equipment change, permanent effect, death, party change).
-3. **The model's report of the world's response**, parsed by the fork. The model
-   reports what the world did to `{{user}}` ("took a bite"). It never relays
-   what `{{user}}` claimed ("wasn't hurt"). It also never **creates catalog
+3. **What the model's reply says the world did**, read by the fork from a closed
+   list (`RESOLUTION.md` §6): harm to a party member, an item lost or broken, a
+   companion's shots. The model never relays what `{{user}}` claimed ("wasn't
+   hurt"), and the lopsided list is the point: a cost counts at once, a gain
+   waits for the player and for something the state already has. It never puts
+   anyone down or kills them. It also never **creates catalog
    items**: what a search, a body, or a stranger yields comes from a fork roll
    (`RPG_STATS.md` §3.12, §4.6), and narration the roll didn't produce isn't
    committed. This is the model-side counterpart of a possession claim. Left
@@ -111,7 +114,7 @@ Campaign state changes **only** through:
    doesn't apply to the enemy side** (decided 2026-11-13): what each enemy does
    and what it costs is a fork roll (writer 1) made before generation
    (`RESOLUTION.md` §3), and the model narrates the injected result without
-   being read back. Left to observation, the model would be the jeopardy dial.
+   being read back. Left to the reply, the model would be the jeopardy dial.
    Writer 3 covers what the world does outside a fight: a fall, a fire, a
    hazard.
 
@@ -197,8 +200,8 @@ world. A spell in a world with no magic.
   to jump, the broken leg grinds bone on bone, the pain whites out the room, and
   HP drops further. The cost is derived from the state (the break), never
   invented to punish the try (§5 counter-guardrail). The model narrates the
-  damage as the world's response; the fork picks it up as an observation and
-  commits it (§2.2 writer 3).
+  damage as the world's response; the fork reads it from the reply, rolls what it
+  cost, and commits it (§2.2 writer 3, `RESOLUTION.md` §6.3).
 - **A party member's recovery can't be ordered either.** Directing companions
   is ordinary play, and "Maya shakes it off and gets up" reads as an
   instruction to a party member (`RESOLUTION.md` §2.2). The fork checks what
@@ -386,8 +389,8 @@ anything." Under that wording, swiping until a roll succeeds is free.
 
 ### 4.3 Corrections fix parsing, never outcomes
 
-`RPG_STATS.md` §4.6 lets the player confirm or correct a change the fork picked
-up from narration. That stays, narrowed:
+The player can correct a change the fork read from the reply (`RESOLUTION.md`
+§6.7), within limits:
 
 - A correction fixes a **parse error**: the fork misread the narration (logged
   20 damage when the reply said the vest stopped it).
@@ -524,6 +527,14 @@ posture blocks:
   severity, every miss misses, and no hit, wound, or enemy action is added
   beyond it. The choreography is the model's; whether, who, and how much are
   not.
+- **Outside a fight, say plainly what it cost.** When the world hurts someone or
+  takes something from them, name who, and what happened to them or to the item;
+  never a number. Don't heal a wound, wake the downed, or start an attack by an
+  enemy the state doesn't show. They can come to talk. People give and promise
+  only what the state block says they can: the pay a job lists, what a stranger
+  can spare today. A note after an earlier
+  reply saying something didn't happen is the truth: go on from it without
+  remarking on it (`RESOLUTION.md` §6).
 - **A question about what's here is answered from the state.** "Is there
   anything useful?" gets what's in plain sight and, for a place not yet
   searched, a pointer to the search. Never a list of catalog items the state
@@ -620,6 +631,8 @@ default: it never kills, and it recovers at encounter end if any ally stands, at
   and the model enforces it. Weaker, still correct in direction.
 - With no small model configured, §4.1b is skipped and the main model alone
   handles premise refusal through the engine block.
+- With no small model to read replies, nothing in them changes the state
+  (`RESOLUTION.md` §6.9); the player adds changes by hand.
 - With no `recovery` field, the default in §6 applies.
 - With no `system.statuses`, only the engine's own statuses exist (`downed`,
   `dead`, `hobbled`, stress); see `RESOLUTION.md` §3.8.
@@ -647,8 +660,8 @@ default: it never kills, and it recovers at encounter end if any ally stands, at
 | Passage | Change |
 | --- | --- |
 | §4.3 working copy | Swipes replay pinned rolls (§4.2); only out-of-fiction edits re-roll. **Applied 2026-11-13** with the enemy side of combat (`RESOLUTION.md` §3), covering both sides' rolls. |
-| §4.6 rolls and observations | Inside an encounter the enemy side is rolled, not observed (§2.2 writer 3). **Applied 2026-11-13.** |
-| §4.6 rolls and observations | Corrections are parse-only, UI-only, never against a roll (§4.3). |
+| §4.6 rolls and what the reply changes | Inside an encounter the enemy side is rolled, not observed (§2.2 writer 3). **Applied 2026-11-13.** |
+| §4.6 rolls and what the reply changes | Corrections are parse-only, UI-only, never against a roll (§4.3). **Applied 2026-12-24** (`RESOLUTION.md` §6.7). |
 | §3.7 `atZero` | `downed` gains `allows`, `recovery`, `allDown` (§6). **Applied 2026-11-19**, with the death path (`diesWhen`, `bleedOut`). |
 | §4.5 what the model sees | Status lines with allowed actions are restated each turn (§4.4). **Applied in part 2026-11-19:** stress, bleed-out clocks, and dead with its cause. **2026-12-05:** every status, with its `note` and what it stops, and a dead roster line stating that the dead don't speak or act. |
 | §3.4 `statuses` | The reserved field becomes authored starting conditions, against a world status catalog with `allows` and the cost of acting against it (§10.2). **Applied 2026-12-05** (`RPG_STATS.md` §3.14). |
@@ -872,6 +885,39 @@ Drafted in `RESOLUTION.md` §5:
   and an out-of-character skip are waits, with the rolls and the fever they would
   have had. This is the rule for the road (§10.1d), applied to time.
 
+### 10.1m Decided (2026-12-24, what a reply changes)
+
+Drafted in `RESOLUTION.md` §6:
+
+- **A small model reads the reply; the story model reports nothing.** A tag it
+  wrote could be forgotten, and it would be grading its own story.
+- **Costs count, gains wait.** Harm, losses, and a companion's shots are committed
+  at once. A treatment or a hand-over is a button that runs the ordinary action.
+- **The model says how bad, the fork rolls how much,** and it stops at 1 HP:
+  narration never downs or kills.
+- **What contradicts the state isn't counted,** and a note that stays with the
+  reply tells the model so. An attack it invented becomes a fight only if the
+  player fights. An enemy who comes to talk, and people the state doesn't track,
+  are the story's.
+- **The reading belongs to the reply.** A swipe undoes it and is read fresh; rolls
+  pinned to the player's message don't change. Swiping away invented harm is
+  accepted, because swiping is how a bad reply gets fixed.
+
+### 10.1n Decided (2026-12-24, gifts, jobs, and help)
+
+Drafted in `RPG_STATS.md` §3.17 and `RESOLUTION.md` §6.5a:
+
+- **A gift needs a source.** People the state tracks give only what they have.
+  Strangers share a small daily limit the world sets, and a vendor's gifts count
+  toward it, because the price stands (§10.1d).
+- **Jobs fix their pay when they are taken.** Authored ones pay what the world says,
+  once their checkable conditions hold. Ones made up in play are capped, one open
+  per person, and the story decides when they are done.
+- **Help is a gift of the item it uses,** and a stranger's never gets a downed
+  character up: that would be the rescue the posture contract rules out.
+- **Items given away or stolen are tracked,** and come back as the same copy.
+- **The player accepts, always,** by button or in words.
+
 ### 10.2 Open
 
 - **Where premise refusal lives.** It applies to every world, with or without
@@ -921,6 +967,6 @@ Drafted in `RESOLUTION.md` §5:
 | Stat system, sheets, items, bestiary, campaign state | `RPG_STATS.md` |
 | Rolled facts injected as authoritative context | `DICE_ORACLE.md` |
 | Who decides outcomes, and what `{{user}}`'s message can and cannot change | this document |
-| How attempts, the core roll, and the enemy side of a fight resolve | `RESOLUTION.md` (§2–§5 Draft) |
+| How attempts, the core roll, and the enemy side of a fight resolve, and how a reply is read | `RESOLUTION.md` (§2–§6 Draft) |
 | The disposition (yield, auto-success, rescue) | producer `CLAUDE.md` principle #13, `protagonist_jeopardy` |
 | `{{user}}` as reference data, never impersonation | producer `CLAUDE.md` principle #14 |
