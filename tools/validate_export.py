@@ -40,8 +40,9 @@ Checks the failure modes that slip past "the JSON parses":
                 0-6; end is an object, null, or "infinite"; its length in days agrees
                 with one a card or always-on entry states ("thirty-one days until")
               - secondary keys (check_secondary_keys, WARN): no `keysecondary` made of
-                "the <theme>" labels, and none on WORLD_PULSE or the intimate rule entries;
-                either keeps the entry from loading
+                "the <theme>" labels or notes in brackets, and none on NPC entries,
+                WORLD_PULSE or the intimate rule entries, all of which keeps an entry from
+                loading; any others outside intimacy entries are listed for a second look
               - any [[DICE_TABLES]] entry (DICE_ORACLE §2/§3) is WARN-only (optional,
                 degrades gracefully): at most one per file; carrier is enabled
                 (disable:false) so the Dice tab sees it; content parses as a JSON object
@@ -410,33 +411,46 @@ def check_horizon(info, warn):
                      "month played, not the month of a reset on the 1st (WORLD_FORGE_SYNC §5.3)")
 
 
+def some(labels, sep=", "):
+    return sep.join(labels[:3]) + (f" (+{len(labels) - 3} more)" if len(labels) > 3 else "")
+
+
 def check_secondary_keys(entries, warn):
     """WARN on secondary keys that keep an entry from ever loading.
 
     SillyTavern needs a `key` match and a `keysecondary` match, both as literal text.
     """
-    labels, gated = [], []
+    labels, gated, others = [], [], []
     for entry in entries.values():
         if (not isinstance(entry, dict) or entry.get("disable") or entry.get("constant")
                 or not entry.get("selective") or entry.get("selectiveLogic") not in (0, 3)):
             continue
         name = str(entry.get("comment") or entry.get("uid"))
         secondary = _keys(entry, "keysecondary")
-        if secondary and STANDING_ENTRY_RE.match(name):
+        if not secondary:
+            continue
+        npc = NPC_COMMENT_RE.match(name)
+        if STANDING_ENTRY_RE.match(name) or (npc and not (npc.group(2) or "").lower().startswith("relationship")):
             gated.append(name)
             continue
-        articles = [k for k in secondary if k.startswith("the ")]
+        # "the register", "mommy (in-scene)": a theme or a note, not something chat contains.
+        unusable = [k for k in secondary if k.startswith("the ") or re.search(r"[()\[\]]", k)]
         # With AND ANY one usable key is enough; half of them being labels is still a sign
         # that the list was written as themes.
-        if articles and (entry["selectiveLogic"] == 3 or 2 * len(articles) >= len(secondary)):
-            labels.append(f"{name} ({', '.join(articles)})")
+        if unusable and (entry["selectiveLogic"] == 3 or 2 * len(unusable) >= len(secondary)):
+            labels.append(f"{name} ({', '.join(unusable)})")
+        elif not (NPC_INTIMACY_RE.match(name) or PROFILE_RE.match(name) or INTIMATE_NAME_RE.search(name)):
+            others.append(name)
     rule = "(Architect, secondary-key rule)"
     if gated:
-        warn(f"standing entries with a second condition in `keysecondary`: {', '.join(gated)}; they stay "
-             f"out of the scenes they govern - empty `keysecondary` {rule}")
+        warn(f"standing or NPC entries with a second condition in `keysecondary`: {some(gated)}; they stay "
+             f"out of scenes that need them - empty `keysecondary` {rule}")
     if labels:
-        warn(f"`keysecondary` holds labels chat rarely contains word for word: {'; '.join(labels)}; the "
+        warn(f"`keysecondary` holds labels chat rarely contains word for word: {some(labels, '; ')}; the "
              f"entry needs one as well as a `key` - use words from play, or empty `keysecondary` {rule}")
+    if others:
+        warn(f"{len(others)} entries load only when chat has a `keysecondary` word as well as a `key`: "
+             f"{some(others)}; empty `keysecondary` unless that is intended {rule}")
 
 
 def _check_dice_turns(turns, where, warn):
@@ -916,6 +930,8 @@ HORIZON_RE = re.compile(
 # Rules and pressures that govern a kind of scene, or every scene.
 STANDING_ENTRY_RE = re.compile(
     r"(?:WORLD_PULSE|INTIMATE_SCENE_TYPES|INTIMATE_HARD_RULES|EROTIC_LEXICON)(?![a-z])")
+# Intimacy entries are meant to have a second condition; check_people looks at theirs.
+INTIMATE_NAME_RE = re.compile(r"INTIMA(?:TE|CY)", re.I)
 
 
 def stated_age(content, name):
@@ -1057,9 +1073,6 @@ def check_people(people, fail, warn):
         for key in secondary:
             if key in EVERYDAY_WORDS or (key in first_names and key not in own):
                 everyday.setdefault(key, []).append(label)
-
-    def some(labels):
-        return ", ".join(labels[:3]) + (f" (+{len(labels) - 3} more)" if len(labels) > 3 else "")
 
     rule = "(Intimacy Architect §6 keying rule)"
     if topical:
