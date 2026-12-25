@@ -37,7 +37,11 @@ Checks the failure modes that slip past "the JSON parses":
                 is optional and degrades gracefully): at most one per file; carrier is
                 enabled (disable:false, unlike the manifest) so the Scene Tracker sees it;
                 content parses as a JSON object; start/end month is 0-11; weekdayOfDay1 is
-                0-6; end is an object, null, or "infinite"
+                0-6; end is an object, null, or "infinite"; its length in days agrees
+                with one a card or always-on entry states ("thirty-one days until")
+              - secondary keys (check_secondary_keys, WARN): no `keysecondary` made of
+                "the <theme>" labels, and none on WORLD_PULSE or the intimate rule entries;
+                either keeps the entry from loading
               - any [[DICE_TABLES]] entry (DICE_ORACLE §2/§3) is WARN-only (optional,
                 degrades gracefully): at most one per file; carrier is enabled
                 (disable:false) so the Dice tab sees it; content parses as a JSON object
@@ -54,7 +58,8 @@ Checks the failure modes that slip past "the JSON parses":
                 cycle has a unique slug id, non-empty phases with a name and integer
                 days >= 1 (one-line notes), and startDay an int in 1..cycle length
   presets     - prompts array and prompt_order present; every enabled prompt_order
-                identifier resolves to a prompt
+                identifier resolves to a prompt; a high reasoning_effort with openai_max_tokens
+                under 8192 is a WARN
   export set  - WORLD_FORGE_SYNC §2: if any manifest declares kind:"director", at least
                 one exported card must carry a recognized director tag (directory runs only)
               - BODY_CYCLES §3.2 (WARN): every [[BODY_CYCLES]] cycle id matches an npc id
@@ -236,6 +241,9 @@ def check_card(data, fail, info=None):
                 fail("style_override is populated but does not have exactly the 7 required keys")
     if info is not None:
         card = data.get("data") if isinstance(data.get("data"), dict) else {}
+        for field in ("scenario", "first_mes"):
+            for days in stated_horizons(card.get(field)):
+                info.setdefault("horizons", {}).setdefault(days, f"card {card.get('name')} ({field})")
         info.setdefault("people", {"npc": [], "intimacy": [], "other": []})["other"].append(
             (str(card.get("name") or ""),
              {"comment": f"card {card.get('name')}", "content": card.get("description")}))
@@ -357,6 +365,78 @@ def check_world_calendar(entry, warn):
         if not (isinstance(month, int) and 0 <= month <= 11):
             warn(f"[[WORLD_CALENDAR]] '{which}.month' should be a 0-indexed integer 0-11 "
                  f"(0=January, 11=December), got {month!r}")
+
+
+def calendar_days(payload):
+    """Days from the 1st of `start` to the last day of `end`, or None when open-ended or malformed."""
+    nodes = [payload.get("start"), payload.get("end")] if isinstance(payload, dict) else []
+    if len(nodes) != 2 or not all(
+            isinstance(n, dict) and _is_int(n.get("month")) and 0 <= n["month"] <= 11
+            and _is_int(n.get("year")) for n in nodes):
+        return None
+    start, end = ((n["year"], n["month"]) for n in nodes)
+    days = 0
+    while start <= end and days < 100000:
+        year, month = start
+        leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+        days += 29 if month == 1 and leap else (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month]
+        start = (year + month // 11, (month + 1) % 12)
+    return days
+
+
+def stated_horizons(text):
+    """Story lengths in days a text states: "thirty-one days until", "Day 1 of 31"."""
+    found = set()
+    for match in HORIZON_RE.finditer(str(text or "")):
+        token = next(g for g in match.groups() if g).lower()
+        found.add(int(token) if token.isdigit() else NUMBER_WORDS[token])
+    return found
+
+
+def check_horizon(info, warn):
+    """WORLD_FORGE_SYNC §5.3: the calendar's length against the length the world states."""
+    for days in info.get("calendar_days", []):
+        if days == 0:
+            warn("[[WORLD_CALENDAR]] ends before it starts (WORLD_FORGE_SYNC §5.3)")
+            continue
+        # Off by one is only a matter of counting the last day. A calendar runs to the end
+        # of its month, so only a surplus of a whole month points to the wrong `end`.
+        stated = info.get("horizons", {})
+        if any(abs(days - n) <= 1 for n in stated):
+            continue
+        for n, label in sorted(stated.items()):
+            if days < n or days - n >= 28:
+                warn(f"[[WORLD_CALENDAR]] runs {days} days, but {label} says {n}; `end` is the last "
+                     "month played, not the month of a reset on the 1st (WORLD_FORGE_SYNC §5.3)")
+
+
+def check_secondary_keys(entries, warn):
+    """WARN on secondary keys that keep an entry from ever loading.
+
+    SillyTavern needs a `key` match and a `keysecondary` match, both as literal text.
+    """
+    labels, gated = [], []
+    for entry in entries.values():
+        if (not isinstance(entry, dict) or entry.get("disable") or entry.get("constant")
+                or not entry.get("selective") or entry.get("selectiveLogic") not in (0, 3)):
+            continue
+        name = str(entry.get("comment") or entry.get("uid"))
+        secondary = _keys(entry, "keysecondary")
+        if secondary and STANDING_ENTRY_RE.match(name):
+            gated.append(name)
+            continue
+        articles = [k for k in secondary if k.startswith("the ")]
+        # With AND ANY one usable key is enough; half of them being labels is still a sign
+        # that the list was written as themes.
+        if articles and (entry["selectiveLogic"] == 3 or 2 * len(articles) >= len(secondary)):
+            labels.append(f"{name} ({', '.join(articles)})")
+    rule = "(Architect, secondary-key rule)"
+    if gated:
+        warn(f"standing entries with a second condition in `keysecondary`: {', '.join(gated)}; they stay "
+             f"out of the scenes they govern - empty `keysecondary` {rule}")
+    if labels:
+        warn(f"`keysecondary` holds labels chat rarely contains word for word: {'; '.join(labels)}; the "
+             f"entry needs one as well as a `key` - use words from play, or empty `keysecondary` {rule}")
 
 
 def _check_dice_turns(turns, where, warn):
@@ -635,6 +715,9 @@ def check_lorebook(data, fail, info=None, warn=None):
             manifests.append(entry)
         if WORLD_CALENDAR_MARKER in comment:
             calendars.append(entry)
+        elif info is not None and entry.get("constant") and not entry.get("disable"):
+            for days in stated_horizons(entry.get("content")):
+                info.setdefault("horizons", {}).setdefault(days, f"entry '{label}'")
         if DICE_TABLES_MARKER in comment:
             dice_tables.append(entry)
         if BODY_CYCLES_MARKER in comment:
@@ -676,6 +759,14 @@ def check_lorebook(data, fail, info=None, warn=None):
                  "uses the first and ignores the rest (WORLD_FORGE_SYNC §5.2)")
         for entry in calendars:
             check_world_calendar(entry, warn)
+        if info is not None and calendars:
+            try:
+                days = calendar_days(json.loads(calendars[0].get("content") or ""))
+            except (json.JSONDecodeError, TypeError):
+                days = None
+            if days is not None:
+                info.setdefault("calendar_days", []).append(days)
+        check_secondary_keys(entries, warn)
         if len(dice_tables) > 1:
             warn(f"{len(dice_tables)} [[DICE_TABLES]] entries in one lorebook - the Dice tab "
                  "uses the first and ignores the rest (DICE_ORACLE §2)")
@@ -688,7 +779,7 @@ def check_lorebook(data, fail, info=None, warn=None):
             check_body_cycles(entry, warn, info)
 
 
-def check_preset(data, fail):
+def check_preset(data, fail, warn=None):
     prompts = data.get("prompts")
     order = data.get("prompt_order")
     if not isinstance(prompts, list) or not prompts:
@@ -703,6 +794,11 @@ def check_preset(data, fail):
             identifier = item.get("identifier")
             if item.get("enabled") and identifier not in known:
                 fail(f"prompt_order references enabled identifier '{identifier}' with no matching prompt")
+    limit = data.get("openai_max_tokens")
+    effort = data.get("reasoning_effort")
+    if warn is not None and _is_int(limit) and limit < 8192 and effort in ("high", "max"):
+        warn(f"openai_max_tokens is {limit} with reasoning_effort {effort!r}; thinking counts against "
+             "that limit, so replies come back empty or cut off - use 8192 or more")
 
 
 def classify(data):
@@ -754,7 +850,7 @@ def validate_file(path, info=None):
     elif kind == "lorebook":
         check_lorebook(data, fail, info, warn)
     elif kind == "preset":
-        check_preset(data, fail)
+        check_preset(data, fail, warn)
     return failures, warnings
 
 
@@ -810,6 +906,16 @@ TOPIC_WORDS = EVERYDAY_WORDS | {
     "aftermath", "attraction", "dissociate", "drop guard", "intimacy", "intimate", "moan", "sex",
     "sexuality", "trauma", "unguarded",
 }
+
+
+# A story length, not any count of days: "31 days until midnight", "Day 1 of 31".
+HORIZON_RE = re.compile(
+    r"\b" + _NUM + r"\s+days\s+(?:until|till|before\s+(?:the|it|every)|left|remain(?:ing)?|to\s+go)\b"
+    r"|\bday\s+(?:1|one)\s+of\s+" + _NUM, re.I)
+
+# Rules and pressures that govern a kind of scene, or every scene.
+STANDING_ENTRY_RE = re.compile(
+    r"(?:WORLD_PULSE|INTIMATE_SCENE_TYPES|INTIMATE_HARD_RULES|EROTIC_LEXICON)(?![a-z])")
 
 
 def stated_age(content, name):
@@ -1020,6 +1126,15 @@ def main(argv):
         for message in shared:
             print(f"       [WARN] {message}")
         total_warnings += len(shared)
+
+    # WORLD_FORGE_SYNC §5.3: the length is stated on the card or in another lorebook.
+    horizon = []
+    check_horizon(info, horizon.append)
+    if horizon:
+        print("[WARN] (export set)")
+        for message in horizon:
+            print(f"       [WARN] {message}")
+        total_warnings += len(horizon)
 
     # Ages and entry keys. Profiles and NPC entries usually sit in separate lorebooks, so
     # this runs over everything seen rather than per file.

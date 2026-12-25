@@ -355,7 +355,7 @@ One file per arc that contains intimate beats. Delta only — never restate the 
 
 ### Required structure
 
-> **Position Rationale required for every entry.** Tier 3 Intimacy Register entries follow this default convention: `INTIMACY_FUNCTION_Arc[N]` and `[CHAR]_INTIMATE_REGISTER_Arc[N]` use `position: 1` with `constant: true`, `selective: true`, `ignoreBudget: true` (analogous to ARC_STATE / CHARACTER_STATE — the function and per-character delta must fire on every turn during the active arc). `INTIMATE_SCENE_TYPES_Arc[N]` and `INTIMATE_HARD_RULES_Arc[N]` use `position: 1` with standard non-constant flags. These are the documented Intimacy Architect Tier 3 defaults — mark them "DEFAULT" in the rationale field. Any deviation requires one-sentence justification per the Architect's Position Rationale Requirement.
+> **Position Rationale required for every entry.** Tier 3 Intimacy Register entries follow this default convention: `INTIMACY_FUNCTION_Arc[N]` and `[CHAR]_INTIMATE_REGISTER_Arc[N]` use `position: 1` with `constant: true`, `selective: true`, `ignoreBudget: true` (analogous to ARC_STATE / CHARACTER_STATE — the function and per-character delta must fire on every turn during the active arc). `INTIMATE_SCENE_TYPES_Arc[N]` and `INTIMATE_HARD_RULES_Arc[N]` use `position: 1` with standard non-constant flags. They and `EROTIC_LEXICON` take **no Secondary Keys**, in either mode: a second condition can only keep the rules out of the scene they govern. Where the lexicon is constant, make these two constant as well (`constant: true`, `selective: true`, `ignoreBudget: true`, no keys, with a rationale). These are the documented Intimacy Architect Tier 3 defaults — mark them "DEFAULT" in the rationale field. Any deviation requires one-sentence justification per the Architect's Position Rationale Requirement.
 
 #### Entry 1 — `INTIMACY_FUNCTION_Arc[N]`
 **Constant entry.** `position: 1`, `constant: true`, `selective: true`, `ignoreBudget: true`. This entry fires in every context window during the active arc.
@@ -403,7 +403,7 @@ What scene types are live in this arc. List them, with a one-sentence note on wh
 
 If the arc has no live scene types, do not write the entry — the arc has no intimate beats and does not need a register file.
 
-Keys: `[Arc keywords], scene, intimate`
+Keys: `intimate, sex, scene` plus arc keys and the lead-in words (`kiss, undress, naked, bed, touch`).
 
 #### Entry 4 — `INTIMATE_HARD_RULES_Arc[N]`
 What the model must not do this arc, specifically in intimate scenes. These are arc-specific prohibitions, not world-level ones.
@@ -416,7 +416,7 @@ What the model must not do this arc, specifically in intimate scenes. These are 
 - "Do not write the protagonist as oblivious to her trauma responses. He sees them. The narrative must show that he sees them, even if he chooses not to comment."
 - "Do not skip the dissociation. If she leaves her body during a scene, the prose must register that she has left."
 
-Keys: `intimate, sex, scene` plus arc keys.
+Keys: the same as Entry 3, plus the lexicon's named vocabulary where there is one — the rules must be in place before the scene starts, and whenever the lexicon is.
 
 #### Entry 5 — `EROTIC_LEXICON_Arc[N]` — *required where this arc's effective Erotic Register is `explicit` or `pornographic`; never authored otherwise*
 `position: 1`, `constant: false`. **Position Rationale:** DEFAULT. The substrate half of the evasion prohibition (Section 6.8): the sample of the real thing the prohibitions point at.
@@ -470,12 +470,12 @@ Keys: empty (constant entry).
 #### Entry 2 — `INTIMATE_SCENE_TYPES`
 The live intimate scene-type menu for the whole sandbox — the kinds of intimate scenes the world supports, one sentence each on what each is doing. This is the standing intimate complement to the `SANDBOX_STATE` live-scene-types list.
 
-Keys: `intimate, sex, scene` plus world keys.
+Keys: `intimate, sex, scene` plus world keys and the lead-in words (`kiss, undress, naked, bed, touch`).
 
 #### Entry 3 — `INTIMATE_HARD_RULES`
 The world-level intimate prohibitions (from World Seed Section 8a). These are standing, not arc-specific. **Include the stock-register rules (Section 6.7)** — scale language bound to the authored bodies, act cost derived rather than defaulted, no character on a default body — authored from the §8a defaults if the seed omitted them. **At an `explicit` or `pornographic` register, include the evasion rules (Section 6.8)** — three or five, written against this world's banned stand-ins, always with both counter-guardrails.
 
-Keys: `intimate, sex, scene`.
+Keys: the same as Entry 2, plus the lexicon's named vocabulary where there is one.
 
 #### Entry 4 — `EROTIC_LEXICON` — *required at an `explicit` or `pornographic` register; never authored otherwise*
 The standing form of Section 7 Entry 5 — same content, same order, same verbatim rule, no `_Arc[N]` suffix. `position: 1`, `constant: false`, Position Rationale DEFAULT; the `constant: true` deviation is the common case in a sandbox whose standing function is Indulgence, and takes a non-DEFAULT rationale.

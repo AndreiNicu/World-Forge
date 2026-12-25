@@ -247,6 +247,7 @@ Every lorebook entry has an `Injection Position`. The Notes_On_functionality ref
 | Tier 3 standard (LOCATION, NPC_SHIFT, DRAMATIC_BEAT) | `position: 1` | `constant: false` |
 | Tier 3 ARC_STATE / CHARACTER_STATE | `position: 1` | `constant: true`, `ignoreBudget: true`, `selective: true` |
 | Tier 3 TENSION | `position: 4` | `depth: 2–4`, `role: "system"` |
+| Tier 3 WORLD_PULSE (sandbox mode) | `position: 4` | `constant: true`, `ignoreBudget: true`, `selective: true`, `depth: 2–4`, `role: "system"` |
 
 If your entry uses one of the defaults above with the standard flags, simply mark the rationale field as "DEFAULT" — no further explanation needed.
 
@@ -260,8 +261,8 @@ If your entry uses one of the defaults above with the standard flags, simply mar
 | `position: 6` (After Example Messages) | This appends to the dialogue examples block. Justify the late-block placement. |
 | `position: 7` (Outlet) | Advanced use. Justify the outlet routing. |
 | `position: 4` outside TENSION | Position 4 is for recency-injected behavioral urgency. If you're putting non-TENSION content there, justify what makes it urgent enough to warrant maximum recency. |
-| `constant: true` outside ARC_STATE / CHARACTER_STATE | Constant entries fire every context window and consume token budget unconditionally. Justify why this entry must be present on every turn rather than firing on keyword match. |
-| `ignoreBudget: true` outside ARC_STATE / CHARACTER_STATE | This entry will never be omitted under budget pressure. Justify why it's so critical that token budget cannot bump it. |
+| `constant: true` outside ARC_STATE / CHARACTER_STATE / WORLD_PULSE | Constant entries fire every context window and consume token budget unconditionally. Justify why this entry must be present on every turn rather than firing on keyword match. |
+| `ignoreBudget: true` outside ARC_STATE / CHARACTER_STATE / WORLD_PULSE | This entry will never be omitted under budget pressure. Justify why it's so critical that token budget cannot bump it. |
 | `role: "system"` at position 4 outside TENSION | Justify why this needs to fire as a system message rather than user/assistant role. |
 | `selectiveLogic` other than `0` (AND ANY) or `3` (AND ALL) | Most entries use 0 or 3. If you're using 1 (NOT ALL) or 2 (NOT ANY), justify the inverted firing condition. |
 | `depth` other than 4 (when position is 4) | Depth 4 is the standard recency anchor. Justify any other depth choice. |
@@ -285,14 +286,19 @@ The Editor will hard-fail entries that have non-default positions without ration
 
 One file containing all Tier 1 entries. These are permanent, arc-agnostic world truths.
 
+> **Secondary-key rule (every keyed entry, every tier).** Trigger Keys alone fire an entry. Secondary Keys make it *harder* to fire: the chat must contain a Trigger Key **and** a Secondary Key, as literal text. More ways to trigger an entry go in **Trigger Keys**.
+> - Leave Secondary Keys at `none` unless the entry must stay out of scenes that mention its Trigger Keys (the Intimacy Architect's keying rule is the main case).
+> - When you do use them, write words people say and prose contains. Labels for a theme or a design idea (`the register`, `the aftermath`, `the monopoly`, `the schemers`) never appear in chat, so the entry never loads. Drop a leading article: `the command` misses "his command".
+> - A rule that must hold whatever the wording — a limit on a power, who is immune, what is forbidden everywhere — cannot wait for a keyword. Make it `Constant: YES` with a one-sentence rationale, or put it in an entry that already is.
+
 **For every entry, use this structure:**
 
 ```
 ### ENTRY: [Name]
 **Category:** [FACTION | LOCATION | SPECIES | MECHANIC | CONCEPT | RULE]
 **Trigger Keys:** [comma-separated keywords — 2–5 words or short phrases]
-**Secondary Keys:** [optional additional triggers]
-**Selective Logic:** [0 (OR — any key triggers) | 3 (AND — all keys must be present)]
+**Secondary Keys:** [normally "none" — a second condition, not extra triggers; see the secondary-key rule above]
+**Selective Logic:** [only matters with Secondary Keys: 0 (a trigger key AND any one secondary key) | 3 (a trigger key AND every secondary key)]
 **Constant:** No
 **Injection Position:** 0 (Before Char Def — Tier 1 default per Notes 3.3.0; world rules must load before character definition so the model understands the world the character inhabits)
 **Order Priority:** [100–80 for world rules; 79–60 for factions; 59–40 for locations/species]
@@ -337,6 +343,7 @@ Build the payload from the Master Design values:
 - `schema`: always `1`.
 - `start`: `{"month": <0-indexed 0–11>, "year": <int>}`. Day 1 = the 1st of this month/year. Omit `start` only if the seed gave a weekday but no start month.
 - `end`: `{"month": <0–11>, "year": <int>}` for a fixed horizon; **omit `end` entirely or use `"infinite"`** when the seed says `open-ended`.
+- `end` is the **last month that is played**, through its last day — not the date the story resets or the month after. A story that ends at midnight on August 31, or "resets on September 1", ends in August (`7`). Check it: the days from the 1st of `start` to the last day of `end` must equal the length the world states ("thirty-one days"). A story that ends mid-month still counts to that month's last day; say so in the sign-off.
 - `weekdayOfDay1`: `<0–6, Sunday=0>` if the seed gave a Day 1 weekday; omit otherwise. It is independent of `start`.
 - Omit any field the seed did not supply — never emit `null` placeholders (except `end` may be the literal string `"infinite"`).
 
@@ -512,7 +519,8 @@ Since NPCs live in the lorebook rather than on a card, a **principal** NPC's ent
 ```
 ### ENTRY: NPC — [Name]
 **Trigger Keys:** [name, role title, any nickname or descriptor]
-**Selective Logic:** 0 (OR — any key triggers)
+**Secondary Keys:** none
+**Selective Logic:** 0 (no Secondary Keys, so any trigger key fires the entry)
 **Constant:** No
 **Injection Position:** 0 (Before Char Def — non-default for Tier 2)
 **Order Priority:** 90
@@ -545,7 +553,8 @@ For large casts (especially **sandbox** World-Director worlds with 15–30 NPCs)
 ### ENTRY: NPC — [Name]
 **Category:** NPC (Roster)
 **Trigger Keys:** [name variants, role title, descriptor]
-**Selective Logic:** 0 (OR — any key triggers)
+**Secondary Keys:** none
+**Selective Logic:** 0 (no Secondary Keys, so any trigger key fires the entry)
 **Constant:** No
 **Injection Position:** 0 (Before Char Def — Tier 2 NPC convention, same as §7.D)
 **Order Priority:** [70–89 — below principals]
@@ -929,8 +938,8 @@ Content: 4–8 imperative bullets (same imperative-language standard as ARC_STAT
 > **Relationship & belief memory in sandbox.** Sandbox has no arcs, so there is no per-arc CHARACTER_STATE/NPC_SHIFT relational drift (the arc-mode mechanism). Its equivalent is *standing accumulation*: the aliveness directives above already require the world to react to and **remember** {{user}}'s actions and reputation and to **never reset NPC attitudes to neutral between scenes**. That is the sandbox relationship-state contract — attitudes and beliefs persist and compound across play rather than resetting. Keep any standing stances among principals (and toward {{user}}) in the principal §7.D profiles; do not invent per-arc state.
 
 ### B. WORLD_PULSE Entry (mandatory, 1–2)
-**Trigger Keys:** [none if constant; otherwise topic keywords for the ambient pressures]
-**Constant:** No (recency-injected at depth, like TENSION) — OR Yes if the pulse must fire every turn; justify in rationale if constant
+**Trigger Keys:** none
+**Constant:** YES — the pulse is a standing condition, so it fires every turn. *(A second pulse tied to one place or faction may be `No`, with that place's or faction's names as Trigger Keys, Secondary Keys `none`, and a rationale.)*
 **Injection Position:** 4 (At Depth — same default as Tier 3 TENSION per Notes 3.3.4; inject inside chat history at `depth: 2–4` for maximum recency)
 **Depth:** 2–4
 **Role:** system
@@ -1182,7 +1191,8 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] **SANDBOX_STATE Tonal Mandate carries the stance-toward-{{user}} directive (the experience contract in directive form) meeting the §8.A bar: named non-deferring force + its own want, what is live to lose, all three reflexes (yield / auto-success / rescue) prohibited in this world's concrete vocabulary, off-the-table boundary where declared. Required in `deferential` sandboxes too, inverted. Agrees with the Standing Situation's experience contract and Master Design Section 6.**
 - [ ] **Every secret has its knowledge rule in SANDBOX_STATE (who knows, what the others believe, scope of any exception), and every other always-on surface that states the secret carries the clause too — or the sign-off notes that the world has no secrets**
 - [ ] **Laddered principals (sandbox): SANDBOX_STATE aliveness bullet names each active ladder stage + carries the progression discipline (advance only on stated condition, never skip, never self-resolve the endpoint); WORLD_PULSE names the in-motion stages**
-- [ ] At least one WORLD_PULSE entry (position 4, sustained, never resolved)
+- [ ] At least one WORLD_PULSE entry (CONSTANT, position 4, sustained, never resolved)
+- [ ] **Every non-constant entry follows the secondary-key rule: Secondary Keys `none` unless a second condition is wanted, and then only words the chat will contain; rules that must always hold are constant**
 - [ ] No CHARACTER_STATE / NPC_SHIFT / DRAMATIC_BEAT / arc-trigger entries present
 - [ ] **Every entry has a Position Rationale field — marked "DEFAULT" or justified per Notes_On_functionality**
 
