@@ -13,6 +13,17 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-25 — More secondary keys caught (#126)
+
+The tester found 133 entries in one export that waited for a secondary key, one of them a principal
+NPC whose only secondary key was `mommy (in-scene)`. The new check named only a few.
+
+### Changed
+- **`tools/validate_export.py`** also warns about secondary keys on NPC entries and keys with notes in
+  brackets, and lists every other entry outside the intimacy profiles that has a second condition.
+
+---
+
 ## 2026-12-25 — Calendar end, entries that never load, reply limit (#122, #125, #126, #127)
 
 A 25-day sandbox playtest told the model its 31-day story ran 61 days, never loaded four standing
