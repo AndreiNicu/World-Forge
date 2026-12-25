@@ -237,9 +237,10 @@ JSON object. At most one per world — if several are present, the first wins.
 | `schema` | int | yes | Contract version of this payload (currently `1`). |
 | `weekdayOfDay1` | int 0–6 | no | Weekday Day 1 falls on (0 = Sunday). **Independent of `start`**, so fictional calendars work. Omit/null ⇒ no weekday shown. |
 | `start` | object | no | `{ "month": 0–11, "year": int }`. Day 1 = the 1st of this month/year; the current month/year then derive from the day counter. Absent/null ⇒ no calendar (free-form month label). |
-| `end` | object \| null \| `"infinite"` | no | `{ "month": 0–11, "year": int }` whose last day is the conclusion. null / `"infinite"` / omitted ⇒ **open-ended** (days keep counting, no `of N`, no conclusion note). |
+| `end` | object \| null \| `"infinite"` | no | `{ "month": 0–11, "year": int }` whose last day is the conclusion: the last month **played**, never the month of a reset or deadline on the 1st. null / `"infinite"` / omitted ⇒ **open-ended** (days keep counting, no `of N`, no conclusion note). |
 
 - `month` is **0-indexed** (0 = January … 11 = December), matching the consumer.
+- The horizon is every day from the 1st of `start` to the last day of `end`. A world that runs August 1–31 and resets on September 1 has `end.month: 7` (August); `8` would announce 61 days instead of 31.
 - The consumer is forward-compatible on `schema` and tolerant of absence/garbage:
   it reads the fields it recognizes and no-ops on anything malformed.
 

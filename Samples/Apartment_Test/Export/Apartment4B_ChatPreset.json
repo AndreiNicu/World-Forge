@@ -40,7 +40,7 @@
   "min_p": 0.05,
   "repetition_penalty": 1,
   "openai_max_context": 128000,
-  "openai_max_tokens": 4000,
+  "openai_max_tokens": 8192,
   "max_context_unlocked": true,
   "wrap_in_quotes": false,
   "names_behavior": 0,

@@ -156,6 +156,13 @@ Do not over-apply this into demanding flat villains — a stated interiority ful
 | **Sensory Grounding** | Is the entry specific enough that the LLM could write a scene in this location/involving this faction without inventing details? |
 | **Trigger Appropriateness** | Do the trigger keys actually match what would appear in chat when this entry is needed? |
 
+**Secondary keys (hard fail, every tier).** Secondary Keys are a second condition: the entry loads only when the chat contains a Trigger Key **and** one of them, literally (Architect, secondary-key rule). For every non-constant entry that has any, fail on:
+- keys that name a theme or a design idea rather than something said or narrated (`the register`, `the aftermath`, `the monopoly`, `the schemers`) — the entry would never load;
+- keys plainly meant as more triggers — they belong in Trigger Keys;
+- any at all on `WORLD_PULSE`, `INTIMATE_SCENE_TYPES`, `INTIMATE_HARD_RULES` or `EROTIC_LEXICON`.
+
+Also fail a rule that must hold whatever the wording (a limit on a power, who is immune, a prohibition with no scene attached) when it sits only in a keyed entry.
+
 **Tier 2 entry quality:**
 | Criterion | Standard |
 |---|---|
@@ -321,10 +328,11 @@ For every entry whose Position Rationale is marked "DEFAULT", verify the entry a
 | Tier 3 ARC_STATE / CHARACTER_STATE | `position: 1`, `constant: true`, `selective: true`, `ignoreBudget: true` |
 | Tier 3 SANDBOX_STATE (sandbox mode) | `position: 1`, `constant: true`, `selective: true`, `ignoreBudget: true` |
 | Tier 3 LOCATION / NPC_SHIFT / DRAMATIC_BEAT | `position: 1`, `constant: false` |
-| Tier 3 TENSION / WORLD_PULSE (sandbox mode) | `position: 4`, `depth: 2–4`, `role: "system"` |
+| Tier 3 TENSION | `position: 4`, `depth: 2–4`, `role: "system"` |
+| Tier 3 WORLD_PULSE (sandbox mode) | `position: 4`, `depth: 2–4`, `role: "system"`, `constant: true`, `selective: true`, `ignoreBudget: true` (a keyed second pulse needs a rationale) |
 | Tier 3 INTIMACY_FUNCTION_Arc[N] (arc) / INTIMACY_FUNCTION (sandbox standing) | `position: 1`, `constant: true`, `selective: true`, `ignoreBudget: true` |
 | Tier 3 [CHAR]_INTIMATE_REGISTER_Arc[N] / [CHAR]_or_NPC_INTIMATE_REGISTER (sandbox) | `position: 1`, `constant: true`, `selective: true`, `ignoreBudget: true` |
-| Tier 3 INTIMATE_SCENE_TYPES / INTIMATE_HARD_RULES | `position: 1`, `constant: false` |
+| Tier 3 INTIMATE_SCENE_TYPES / INTIMATE_HARD_RULES | `position: 1`, `constant: false`, no Secondary Keys *(both are constant, with a rationale, where the EROTIC_LEXICON is)* |
 | Tier 3 EROTIC_LEXICON_Arc[N] (arc) / EROTIC_LEXICON (sandbox standing) | `position: 1`, `constant: false` *(`constant: true` + `selective: true` + `ignoreBudget: true` is a permitted non-default where the arc's / world's primary function is Indulgence — it needs a rationale saying so)* |
 | Tier 2 NPC roster intimacy (`NPC_INTIMACY` compact block, §6.5) | `position: 1`, `constant: false` |
 
@@ -408,6 +416,7 @@ Applies **only if** the Architect authored a `### CARRIER: [[WORLD_CALENDAR]]` b
 - **Month out of range / wrong indexing.** `start.month` or `end.month` is not an integer **0–11** (0 = January … 11 = December). A 1–12 value is the common mistake — flag it as off-by-one.
 - **Weekday out of range.** `weekdayOfDay1` is present and not an integer **0–6** (0 = Sunday … 6 = Saturday).
 - **Bad `end` shape.** `end`, if present, is not one of: an object `{month, year}`, omitted, or the literal string `"infinite"` (open-ended). A bare label like `"December"` is wrong — it must be the `{month, year}` object.
+- **End month past the last one played.** `end` names the month of a reset or deadline that falls on the 1st ("resets September 1" is August), or the days from the 1st of `start` to the last day of `end` contradict a length the drafts state ("thirty-one days"). The Scene Tracker would tell the model the story runs a month longer. A story that ends mid-month is not a contradiction.
 - **Null placeholders.** Any field emitted as `null` (omit absent fields entirely; the sole exception is `end: "infinite"`).
 
 **SOFT FLAG (report, do not block):**

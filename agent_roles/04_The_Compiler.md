@@ -92,7 +92,7 @@ If any template is missing: halt and report. Do not guess schema.
 | `uid` | integer | Sequential unique ID starting from 0. Never duplicate within a lorebook. The entry's object key in `entries` must equal `String(uid)` (Foundational Rule 9). |
 | `comment` | string | Human-readable label. Visible in the ST lorebook editor. Not sent to the LLM. |
 | `key` | array of strings | Primary trigger keywords. Empty array `[]` for CONSTANT entries. |
-| `keysecondary` | array of strings | Secondary keys used with selectiveLogic, from the draft's `Secondary Keys`. They only count when `selective` is `true`; without it the entry fires on `key` alone. |
+| `keysecondary` | array of strings | Secondary keys used with selectiveLogic, from the draft's `Secondary Keys` (`none` or absent becomes `[]`). They are a second condition, never extra triggers: with logic `0` the entry needs a `key` match **and** one of these. They only count when `selective` is `true`; without it the entry fires on `key` alone. |
 | `selectiveLogic` | integer | `0` = AND ANY (primary key + at least one secondary); `1` = NOT ALL (fires if not all secondary keys match); `2` = NOT ANY (fires only if no secondary keys match); `3` = AND ALL (primary key + every secondary key must match). Use `0` for most entries. Use `2` for NPCs where you want the entry to fire only when a secondary context is absent. |
 | `content` | string | The actual text injected into the LLM prompt when triggered. |
 | `position` | integer | Where in the prompt the entry is injected. Per ST documentation: `0` = Before Character Definition; `1` = After Character Definition (standard default for most entries); `2` = Author's Note Top; `3` = Author's Note Bottom; `4` = At Depth (inserts inside chat history at the `depth` position). Position `1` is the correct standard default. Positions `2`/`3` are Author's Note slots — use for tone/atmosphere directives. Position `4` is for recency injection (TENSION entries). |
@@ -254,7 +254,7 @@ Source: `Drafts/Tier3_Sandbox_Entries.md`
 
 Exactly **one** lorebook file, always active (the user never swaps it). It is the structural twin of an Arc Lorebook — same flag mechanics — minus the arc machinery.
 - **SANDBOX_STATE entry: `constant: true`, `selective: true`, `key: []`, `order: 100`, `position: 1`, `ignoreBudget: true`.** Same placement rationale as ARC_STATE — position 1, never displaced by budget. This is the master standing directive.
-- **WORLD_PULSE entries: `order: 90`, `position: 4`, `depth: 2–4`** (recency-injected, the TENSION analog). If a WORLD_PULSE entry is authored CONSTANT in the draft, set `constant: true`, `key: []`, `ignoreBudget: true`; otherwise `constant: false`, `selective: true` with its trigger keys.
+- **WORLD_PULSE entries: `order: 90`, `position: 4`, `depth: 2–4`** (recency-injected, the TENSION analog). A WORLD_PULSE entry is normally CONSTANT: set `constant: true`, `selective: true`, `key: []`, `ignoreBudget: true`. If the draft keys it, `constant: false`, `selective: true` with its trigger keys.
 - LOCATION entries: `order: 70–79`, `position: 1`, `constant: false`, `selective: true`.
 - There are no NPC_SHIFT, DRAMATIC_BEAT, or CHARACTER_STATE entries in a sandbox lorebook.
 - Set `group: ""` on all entries (Foundational Rule 10).
@@ -362,6 +362,7 @@ This is the §3 round-trip requirement: the `world-forge` Scene Tracker extracts
 ```
 
 - `month` is **0-indexed** (0 = January … 11 = December) — carry the Architect's value through unchanged; do not "fix" it to 1–12.
+- `end` is the last month played, not the month of a reset on the 1st. `tools/validate_export.py` warns when the days it gives differ from a length the card or an always-on entry states; if it does, halt and send it back to the Architect.
 - `end` may be the object form, omitted, or the literal string `"infinite"` (open-ended). `weekdayOfDay1` (0 = Sunday … 6 = Saturday) and `start` are each omitted when the Architect omitted them. Never emit `null` placeholders. Do not invent or reshape values the Architect did not provide — if the block is malformed, the Editor's Step 4.7 should have caught it; halt and surface rather than emit a guessed calendar.
 
 ### Step 7.9 — Emit Dice Oracle Tables carrier (conditional; `contracts/DICE_ORACLE.md`)

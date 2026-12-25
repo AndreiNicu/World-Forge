@@ -13,6 +13,34 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-25 — Calendar end, entries that never load, reply limit (#122, #125, #126, #127)
+
+A 25-day sandbox playtest told the model its 31-day story ran 61 days, never loaded four standing
+entries, and lost eight replies to a token limit that thinking had used up. The entry template
+described secondary keys as extra triggers, although SillyTavern requires one *as well as* a trigger
+key.
+
+### Added
+- **Hidden-things rule** in the `perception_boundary` preset block: what {{user}} narrates as
+  concealed stays unknown to the cast until it is shown or said. Picked up by a preset resync (#122).
+- **`tools/validate_export.py` warnings:** a calendar whose length contradicts one the card or an
+  always-on entry states; secondary keys that are theme labels, or that sit on `WORLD_PULSE` or the
+  intimate rule entries; a preset with high reasoning effort and a reply limit under 8192.
+
+### Changed
+- **Calendar `end` is the last month played.** "Resets on September 1" is August. Clarified in
+  `contracts/WORLD_FORGE_SYNC.md` §5.3; the payload and schema are unchanged (#125).
+- **Secondary keys are a second condition.** They stay empty unless one is wanted, and then hold words
+  the chat will contain. The Editor rejects theme labels (#126).
+- **`WORLD_PULSE` is constant by default**, and rules that must always hold do not wait for a keyword.
+  The intimate rule entries take no secondary keys and share the lexicon's lead-in words (#126).
+- **Preset reply limit is 8192 tokens**, up from 4000. A resync keeps a user's lower value and
+  recommends raising it (#127).
+
+Existing exports are not changed by this. They need a revision, or the same edits by hand.
+
+---
+
 ## 2026-12-24 — Who knows what, ages, and entry keys (#119, #120, #121, #122)
 
 A 100-turn sandbox playtest showed the cast knowing things only the narrator should, guessing at
