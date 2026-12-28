@@ -42,7 +42,8 @@ Checks the failure modes that slip past "the JSON parses":
               - secondary keys (check_secondary_keys, WARN): no `keysecondary` made of
                 "the <theme>" labels or notes in brackets, and none on NPC entries,
                 WORLD_PULSE or the intimate rule entries, all of which keeps an entry from
-                loading; any others outside intimacy entries are listed for a second look
+                loading; any others outside intimacy entries are listed for a second look,
+                except cast pair entries, "NPC — A (Relationship to B)" waiting for B's name
               - any [[DICE_TABLES]] entry (DICE_ORACLE §2/§3) is WARN-only (optional,
                 degrades gracefully): at most one per file; carrier is enabled
                 (disable:false) so the Dice tab sees it; content parses as a JSON object
@@ -415,6 +416,15 @@ def some(labels, sep=", "):
     return sep.join(labels[:3]) + (f" (+{len(labels) - 3} more)" if len(labels) > 3 else "")
 
 
+def waits_for_other(facet, secondary):
+    """True for a cast pair entry, "NPC — A (Relationship to B)": a secondary key names B."""
+    match = re.match(r"relationship to\s+(.+)$", facet or "", re.I)
+    if not match:
+        return False
+    other = set(normalize_tag(match.group(1)).split()) - {"the", "a", "of", "and"}
+    return any(other & set(normalize_tag(k).split()) for k in secondary)
+
+
 def check_secondary_keys(entries, warn):
     """WARN on secondary keys that keep an entry from ever loading.
 
@@ -432,6 +442,8 @@ def check_secondary_keys(entries, warn):
         npc = NPC_COMMENT_RE.match(name)
         if STANDING_ENTRY_RE.match(name) or (npc and not (npc.group(2) or "").lower().startswith("relationship")):
             gated.append(name)
+            continue
+        if npc and entry["selectiveLogic"] == 0 and waits_for_other(npc.group(2), secondary):
             continue
         # "the register", "mommy (in-scene)": a theme or a note, not something chat contains.
         unusable = [k for k in secondary if k.startswith("the ") or re.search(r"[()\[\]]", k)]

@@ -577,12 +577,26 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 - **Presence:** [body/sensory cue, how they enter a room — one line]
 - **Voice fingerprint:** [three concrete, UNIQUE speech markers — cadence, diction, a verbal tic — that no other roster NPC shares]
 - **Signature line:** "[one sample line only this NPC would say]"
+- **Under pressure:** [how their speech changes when cornered, angry or lying — one line]
+- **Never says:** [what they won't say or admit, and what they do instead — one line]
+- **With the others:** [how they talk to the rest of the cast when {{user}} isn't the point: who they talk down to, defer to, tease, ignore — one line]
 - **Stance toward {{user}}:** [deference / rivalry / desire / fear / transaction / curiosity — one line on how they treat {{user}}]
 - **Hook:** [what pulls them into a scene, or what they offer the sandbox — one line]
 - **Intimacy (only if this NPC has sexual presence):** [two or three lines of compact sexual context — how they are in sex + what they want; an **embodied baseline** (age and what this body has lived through, build/scale, and its stamina or arousal-timing particular — one line, observable register, not clinical); a distinct body/sound or voice-in-intimacy cue; one hard limit/yes; and one line on what they do **afterward** (stay / leave / clean up immediately / sleep / talk about something unrelated). When the Erotic Register is `explicit` or `pornographic`, add one line of **intimate anatomy** — the one thing about this body in the act that no other NPC on the roster shares, in your Erotic Lexicon's words. State the NPC's **age**; every NPC with sexual presence is an adult (Section 8a). This becomes the Intimacy Architect's §6.5 compact stat block. Keep it distinct from every other NPC — without the embodied line a whole roster defaults to interchangeable twenty-somethings. Leave blank if no sexual presence.]
 
 **NPC: [Name]** — *Roster*
 [Same format — repeat for each roster NPC]
+
+##### Cast pairs — NPCs who talk to each other **[recommended when one World Director card voices the cast]**
+
+*A profile says how an NPC sounds alone. This says how two of them sound together, which is what the model needs when they share a scene. List only pairs who will really share scenes — usually 5–10 in a large world, fewer in a small one. Each becomes one small lorebook entry that loads when both names come up. No pairs with {{user}}; those belong in the profiles.*
+
+**[Name A] / [Name B]**
+- **Between them:** [what each wants from the other, and what is unresolved]
+- **How A talks to B:** [form of address, who interrupts, what gets dodged]
+- **How B talks to A:** [the same from the other side]
+- **Left unsaid:** [the subject they talk around. If it is a secret, say who knows it]
+- **Sample exchange (optional):** [a few lines between them on an ordinary subject. Used word for word if you write it; otherwise the pipeline writes one]
 
 ---
 
@@ -985,6 +999,7 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 - [ ] Every character has a state entry per arc
 - [ ] Load-bearing relationships note how they drift across arcs (with the causing beat) and any operative belief; arc blocks carry a "Relationship shifts this arc" line where a bond moves (or "stable" / sandbox standing stance)
 - [ ] Every NPC has a profile — principals as full profiles, roster NPCs as compact stat blocks (large casts); roster voice fingerprints are unique; principal NPCs have a Standing Goal (active objective + how they pursue it)
+- [ ] *(World Director worlds)* Cast pairs listed for the NPCs who will share scenes, each with both directions — or "none"
 - [ ] Escalation Ladders (where used): 2–4 ordered stages, each with an in-fiction observable advance condition; a stated endpoint; a stated {{user}}/main-story collision; no more than ~3 laddered NPCs in the world
 - [ ] LLM behavioral instructions written for each card (with arc-range qualifiers)
 - [ ] For characters with intimate scene presence: substrate (trauma map, **embodied baseline**, body reactions, vulnerability shape, voice in intimacy, hard limits, **afterward**) and arc-specific evolution filled out

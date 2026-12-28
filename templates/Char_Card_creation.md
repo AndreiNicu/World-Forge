@@ -8,6 +8,7 @@ Here is the character concept I want you to build:
 FIELD GUIDANCE:
 
 - description: Write in dense prose. Structure: (1) physical appearance in anatomical order — face/lips, hair, eyes, chest if applicable, body/waist/hips/legs, intimate areas if applicable, movement/posture, sensory signature; (2) voice and manner; (3) psychological core shown through behavior not stated as traits; (4) the shield and how it manifests; (5) intimacy profile if applicable. NO arc-specific content. NO timeline events. This is the permanent character substrate.
+- mes_example: At least 3 <START> blocks. For a character card: default behavior, shield triggered, the crack (as in the template below). For a World Director / NPC-host card, use this set instead: (1) three or more NPCs talking to each other while {{user}} only watches, (2) two NPCs with a pair dynamic, one of them also dealing with {{user}}, (3) scene-setting or a single NPC. Every line must be recognizable as its speaker's with the names removed. No secrets, arc events or plot facts: these examples are in context on every turn.
 
 ---
 

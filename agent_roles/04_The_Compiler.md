@@ -106,8 +106,8 @@ If any template is missing: halt and report. Do not guess schema.
 | `addMemo` | boolean | Stores the entry's comment as a memo in the UI. Set `true`. |
 | `disable` | boolean | Kill switch. Set `false` for all active entries. *(Note: some templates use `enabled: true` instead — defer to `Notes_On_functionality.md` which uses `disable: false`.)* |
 | `ignoreBudget` | boolean | If `true`, this entry injects even if it exceeds the token budget. Use `true` for ARC_STATE CONSTANT entries and other entries that must never be omitted. Use `false` for standard entries. |
-| `excludeRecursion` | boolean | If `true`, this entry is excluded from the recursive activation scan — it cannot trigger other entries through recursion. Set `false` for standard entries. |
-| `preventRecursion` | boolean | If `true`, prevents this entry from being re-triggered by recursive scanning. Set `false` for standard entries. |
+| `excludeRecursion` | boolean | If `true`, other entries' content cannot activate this entry; only chat can. Set `false` for standard entries, `true` for cast pair entries (Architect §7.F). |
+| `preventRecursion` | boolean | If `true`, this entry's content cannot activate other entries. Set `false` for standard entries, `true` for cast pair entries (Architect §7.F). |
 | `delayUntilRecursion` | boolean | If `true`, this entry only activates during the recursion phase, not the initial scan. Set `false` for standard entries. |
 | `matchPersonaDescription` | boolean | If `true`, the entry's keys are also scanned against the user's persona description text (not just chat history). Useful for entries that should fire based on the protagonist's identity even before they're mentioned in chat. Set `false` unless specifically needed. |
 | `matchCharacterDescription` | boolean | If `true`, keys are scanned against the character card's description field. Set `false` for standard entries. |
@@ -229,6 +229,7 @@ One lorebook file per character/NPC. Include all relational and psychological en
 - Physical description entry: `order: 100`, `position: 1`.
 - Psychological and relational entries: `order: 80–90`, `position: 1`.
 - NPC comprehensive entries: `order: 90`, `position: 1`.
+- Cast pair entries (Architect §7.F, `NPC — A (Relationship to B)` marked `NPC (Cast pair)`): `order: 60–69`, the same `position` as the NPC profiles in this file, `key` = A's names, `keysecondary` = B's names, `selective: true`, `selectiveLogic: 0`, `excludeRecursion: true`, `preventRecursion: true`. Never merge the two name lists. In the manifest it is an ordinary relationship edge on A (Step 7.7f), not a facet and not a second npc.
 - Set `group: ""` on all entries (Foundational Rule 10).
 
 ### Step 7 — Build the Tier 3 Lorebook(s)

@@ -398,9 +398,11 @@ The contract is made concrete by **per-NPC standing goals**: each principal NPC 
 
 ### Keeping a large NPC cast distinct
 
-A sandbox usually runs on a big cast voiced by a World Director card. The failure mode at that scale is not per-NPC infidelity — it is **homogenization**: thirty NPCs collapsing into two or three generic voices. Two mechanisms defend against it:
+A sandbox usually runs on a big cast voiced by a World Director card. The failure mode at that scale is not per-NPC infidelity — it is **homogenization**: thirty NPCs collapsing into two or three generic voices. Four mechanisms defend against it:
 
-- **Roster NPC stat blocks** (Architect §7.E) — each roster NPC gets a compact block whose load-bearing field is a **voice fingerprint**: three concrete, unique speech markers no other NPC shares. The binding rule is that no two roster NPCs are confusable from a single line of dialogue.
+- **Roster NPC stat blocks** (Architect §7.E) — each roster NPC gets a compact block whose load-bearing field is a **voice fingerprint**: three concrete, unique speech markers no other NPC shares. The binding rule is that no two roster NPCs are confusable from a single line of dialogue. The block also says how the NPC's speech changes under pressure, what they never say, and how they talk to the rest of the cast.
+- **Cast pair entries** (Architect §7.F, both World Modes) — for the pairs who will actually share scenes (usually 5–10), one small entry each: what is between them, how each talks to the other, and a short sample exchange. It loads only when both names have come up in recent chat. You list the pairs in World Seed Section 4.
+- **The Director card's example messages** — at least one shows several NPCs talking to each other while `{{user}}` only watches, because the model copies the shape of its examples.
 - **The NPC Ensemble & Enrichment preset block** (`npc_ensemble`) — encourages NPC-to-NPC dialogue (not just hub-and-spoke around `{{user}}`), scales prose up when several NPCs share a scene, and lets NPCs grow organic detail *not* in the lorebook, within guardrails (consistent with their established voice, never contradicting the lorebook, treated as canon once established).
 
 ### Intimacy in a sandbox

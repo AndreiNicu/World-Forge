@@ -25,7 +25,8 @@ ENTRY TYPE → CORRECT POSITION:
 SANDBOX-MODE ENTRY TYPES (worlds with no narrative arc — one always-active Sandbox Lorebook instead of per-arc lorebooks):
 - SANDBOX_STATE (the ARC_STATE analog — standing world-state + tonal mandate + aliveness contract) → position: 1, constant: true, selective: true, ignoreBudget: true
 - WORLD_PULSE (the TENSION analog — a sustained "the world is alive and reactive" directive, never a countdown) → position: 4, depth: 2-4
-- Roster NPC compact stat block (essence / presence / unique voice fingerprint / signature line / stance / hook) → position: 0 or 1 (same as other NPC profiles)
+- Roster NPC compact stat block (essence / presence / unique voice fingerprint / signature line / under pressure / never says / with the others / stance / hook) → position: 0 or 1 (same as other NPC profiles)
+- Cast pair entry (how two NPCs talk to each other, plus a short sample exchange; both modes) → position: 0, order 60-69, "key" = one NPC's names, "keysecondary" = the other's names, "selective": true, "selectiveLogic": 0, "excludeRecursion": true, "preventRecursion": true
 - Sandbox standing intimacy: INTIMACY_FUNCTION (no arc suffix) → position: 1, constant: true, ignoreBudget: true
 - EROTIC_LEXICON (arc: EROTIC_LEXICON_Arc[N]; sandbox: no suffix) — only where the effective Erotic Register is explicit or pornographic → position: 1, constant: false, keyed on intimate lead-in words plus the lexicon's own vocabulary (constant: true is a permitted non-default where the primary function is Indulgence)
 - A sandbox world has NO CHARACTER_STATE, NPC_SHIFT, DRAMATIC_BEAT, or arc-trigger entries — there is no arc.
@@ -37,7 +38,7 @@ KEY FIELD RULES:
 - "scanDepth" / "caseSensitive" / "matchWholeWords" / "useGroupScoring": per-entry overrides, camelCase exactly as written, set to null to inherit the lorebook/global defaults. Do NOT use the snake_case variants ("case_sensitive", "match_whole_words", "use_regex") or "characterFilterNames"/"characterFilterExclude" — those belong to the embedded character_book card format and are ignored in a standalone lorebook file.
 - "displayIndex": integer editor sort position; set it equal to the entry's uid.
 - "key": primary activation keywords. Empty array [] for CONSTANT entries only. On a character's own entry, never a surname, title or role another character shares.
-- "keysecondary": only checked when "selective" is true. Tier 2 intimacy entries need it: "key" = the character's names, "keysecondary" = intimate-context words, "selectiveLogic": 0.
+- "keysecondary": only checked when "selective" is true. Tier 2 intimacy entries need it: "key" = the character's names, "keysecondary" = intimate-context words, "selectiveLogic": 0. Cast pair entries need it too: "keysecondary" = the second NPC's names.
 - "constant": true = fires every context window regardless of keywords. Must also have selective: true and ignoreBudget: true. Use for ARC_STATE and CHARACTER_STATE entries (arc mode), or SANDBOX_STATE and the standing INTIMACY_FUNCTION (sandbox mode).
 - "selective": true on ALL entries including CONSTANT ones.
 - "selectiveLogic": 0 = AND ANY (fires if any secondary key present), 1 = NOT ALL, 2 = NOT ANY (fires only if no secondary keys match), 3 = AND ALL.

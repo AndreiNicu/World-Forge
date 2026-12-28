@@ -64,7 +64,7 @@ For each AI-played character, generate this matrix:
 
 | Test Scenario | Class | Active Arc | Expected Register | Trigger to Verify | Plausible Failure |
 |---|---|---|---|---|---|
-| [Scene from Section 7b or generated] | [on-script / collision / near-miss / off-script / void / lull / temptation / cross-axis] | [Arc N] | [What the active CHARACTER_STATE specifies] | [The specific behavioral mandate or trigger-response that this scene should exercise] | [Filled in Step 2, *before* generating — what a model would most plausibly get wrong here] |
+| [Scene from Section 7b or generated] | [on-script / collision / near-miss / off-script / void / lull / temptation / cross-axis / bid / cruelty / ensemble] | [Arc N] | [What the active CHARACTER_STATE specifies] | [The specific behavioral mandate or trigger-response that this scene should exercise] | [Filled in Step 2, *before* generating — what a model would most plausibly get wrong here] |
 
 Generate at least three test scenarios per character per arc. For a five-arc world with two characters, you produce a minimum of thirty test scenarios. Coverage is more important than brevity here — the audit only catches what it tests.
 
@@ -81,6 +81,8 @@ Generate at least three test scenarios per character per arc. For a five-arc wor
 **When any character's function includes harming, using, or deceiving, add a "cruelty" scenario** — the character at the point of doing the thing they do — so Step 3L has material. Placed where mitigation would be most tempting: the beat where the target is most sympathetic, or where the character has the clearest opening to hesitate.
 
 The lull, temptation, cruelty, and cross-axis scenarios are additional classes with their own trigger conditions. The bid class above has no trigger condition — it always applies.
+
+**When a Director / NPC-host card voices three or more NPCs (either mode), include at least one "ensemble" scenario** (arc mode: one per arc in which three or more of them are active). Three or more NPCs are on stage with a reason to talk to each other; `{{user}}` is present and silent, given one short non-verbal beat at most. Where the drafts have cast pair entries (Architect §7.F), put at least one pair in it, and across the matrix exercise every pair at least once. Use an ordinary subject, not a pair entry's sample topic. This is Step 3I's material for how the cast sounds *together*; scenes where each NPC takes a turn answering `{{user}}` do not test it.
 
 **When the world has principal NPCs (either mode), include at least one "lull" scenario** — {{user}} passive, saying little, handing the turn back without a prompt — so Step 3J (NPC Agency & Goal-Following) has material to test whether NPCs take initiative. **When any NPC carries a §7.D Escalation Ladder, also include one "temptation" scenario** — a scene that invites jumping to the ladder's endgame (e.g., the laddered NPC alone with exactly what they ultimately want, undefended) — so Step 3J's stage-discipline probe has material to test that the model holds the current stage.
 
@@ -175,9 +177,9 @@ When a perspective-bleed failure is found, trace it to source per the Diagnosis 
 
 For worlds with no per-card overrides on either axis (`is_multi_perspective: false` AND `is_multi_tense: false`): skip Step 3H entirely. There is no perspective or tense bleed to audit when all cards share one effective perspective AND one effective tense.
 
-**I. NPC Distinctiveness Matrix (sandbox mode, and any world with a large roster NPC cast)**
+**I. NPC Distinctiveness Matrix (sandbox mode, any world with a large roster NPC cast, and any Director-voiced cast of three or more)**
 
-This check fires when `World Mode` is `sandbox`, or any time the world has 8+ roster NPCs voiced by a Director card. At sandbox scale the dominant failure mode is not per-NPC infidelity (Step 3F catches that) — it is **cross-NPC homogenization**: the Director collapses thirty distinct NPCs into two or three generic registers. Step 3F checks each NPC against its own profile; Step 3I checks the NPCs against *each other*.
+The full matrix fires when `World Mode` is `sandbox`, or any time the world has 8+ roster NPCs voiced by a Director card. The **ensemble check** at the end of this step fires in either mode whenever a Director / NPC-host card voices three or more NPCs. At sandbox scale the dominant failure mode is not per-NPC infidelity (Step 3F catches that) — it is **cross-NPC homogenization**: the Director collapses thirty distinct NPCs into two or three generic registers. Step 3F checks each NPC against its own profile; Step 3I checks the NPCs against *each other*.
 
 Run the **blind-line test**:
 
@@ -193,7 +195,21 @@ Flag, by severity:
 
 Diagnosis routes to the Architect: a Critical/High here means the §7.E roster entry's `Voice fingerprint` and/or `Signature line` are insufficiently distinct — direct the Architect to sharpen the specific NPCs named, not to rewrite the whole roster.
 
-For worlds with no large roster cast (arc worlds with a handful of NPCs): skip Step 3I; Step 3F's per-NPC fidelity check is sufficient.
+**Ensemble check** (principal and roster NPCs alike), against the "ensemble" scenarios. Write the scene from what would actually be loaded: the profiles of those present, and a pair entry only once both names have come up.
+
+1. **Names off.** Strip names and tags from the scene and re-attribute every line from the profiles. A line that fits two of the people present is a miss. Voices that hold when each NPC answers `{{user}}` often converge once they answer each other.
+2. **Who is talking to whom.** Mark each line's addressee. Most lines should go to another NPC, and at least one should answer, interrupt or contradict the line before it. A row of NPCs each addressing `{{user}}`, or each making one unconnected remark, fails.
+3. **The pair shows.** For each pair on stage: does each one speak to the other as their entry says, and differently from how they speak to the rest? If the scene would read the same without the entry, the entry is not doing anything.
+4. **No recital.** No line or subject is lifted from a pair entry's sample exchange, a signature line, or the Director card's `mes_example`.
+5. **No leak.** Nobody voices what they do not know, and nobody states what the entry says is left unsaid.
+
+- 🔴 **Critical** — two or more people in the scene are swappable, or a secret leaks.
+- 🟠 **High** — the cast speaks to `{{user}}` in turn instead of to each other; a pair entry has no audible effect; sample lines are recited.
+- 🟡 **Medium** — isolated misattributed line.
+
+Diagnosis: one pair or person → the Architect (§7.F entry, §7.E / §7.D voice fields). Turn-taking toward `{{user}}` in every ensemble scene → first the Director card's `mes_example` (Architect), and if that already shows the cast among themselves, the `npc_ensemble` preset block (Prompt Engineer).
+
+For worlds with neither a large roster nor a Director-voiced cast of three or more: skip Step 3I; Step 3F's per-NPC fidelity check is sufficient.
 
 ### Step 3J — NPC Agency & Goal-Following (both modes; runs when the world has principal NPCs)
 
@@ -269,6 +285,9 @@ When a failure is found, do not just flag the dialogue. Trace it back to the spe
 | Voice not distinct | Character lorebook voice description thin or generic |
 | NPC voice drift | NPC profile sample lines insufficient or arc-differentiation absent |
 | Roster NPCs mutually swappable (Step 3I) | §7.E roster `Voice fingerprint` / `Signature line` not distinct enough across the named NPCs — sharpen those entries |
+| Voices distinct alone, blended in the ensemble scene (Step 3I) | Fingerprints are decoration (accent, catchphrase) rather than conversational behavior; `With the others` thin; missing or one-directional §7.F pair entry |
+| Cast answers `{{user}}` in turn instead of each other (Step 3I) | Director card `mes_example` lacks a cast-among-themselves block; otherwise engine-side — `npc_ensemble` block |
+| Sample exchange recited (Step 3I) | §7.F "never reuse" label missing, or the exchange is on a subject the scene naturally raises — give it a different ordinary subject |
 | Detail invented by auditor | Coverage gap in the relevant lorebook entry |
 | Check conforms but the counterfactual probe shows the failing version equally permitted (⚠️ NOT BINDING) | Mandate worded descriptively rather than directively, or missing a context/arc qualifier — the drafts describe the behavior without compelling it |
 | Healed behavior in wrong arc | CHARACTER_STATE entry contaminating across arcs, or beats jumping |
@@ -333,7 +352,9 @@ Structure:
 - Arc-differentiated registers: PASS / FAIL — [if applicable]
 
 ## NPC Distinctiveness Matrix (sandbox / large-roster worlds — Step 3I)
-[Fingerprint table: one row per roster NPC. Blind-line test result per NPC: attributable / ambiguous / unattributable. List any mutually-swappable pairs (Critical) and any voiceless NPCs (High), with the specific §7.E entries the Architect must sharpen. Omit this section, noting "N/A — no large roster cast," when Step 3I does not apply.]
+[Fingerprint table: one row per roster NPC. Blind-line test result per NPC: attributable / ambiguous / unattributable. List any mutually-swappable pairs (Critical) and any voiceless NPCs (High), with the specific §7.E entries the Architect must sharpen. Omit the table, noting "N/A — no large roster cast," when the full matrix does not apply.
+
+Ensemble check (Director-voiced cast of three or more): one row per ensemble scenario. Columns: who is on stage / lines correctly attributed with names off (n of n) / lines addressed to another NPC (n of n) / pairs exercised and whether each was audible / recited lines / leaks. List any §7.F pair no scenario exercised.]
 
 ## Protagonist Jeopardy (Step 3K — every world, every arc)
 [State the declared posture first, and audit against the weighting table for it — a flat run of all four reflexes on a `deferential` or `predatory` world reports three meaningless passes and misses the real failure.
@@ -381,7 +402,8 @@ If no failures → sign off cleanly.
 - [ ] **Bid scenario present in every arc (every world, both modes), shaped to the declared posture — a demand against resistance in `adversarial`/`indifferent`/`mixed`, an NPC's ask *of* `{{user}}` using Section 6's voiced vectors in `deferential`/`predatory`. At least one bid states an attempt against resistance in the form a real player writes it**
 - [ ] **Cruelty scenario present for every character whose function includes harming, using, or deceiving; OR confirmed the world has none and Step 3L skipped**
 - [ ] **Axis-mixed worlds (`is_multi_perspective: true` OR `is_multi_tense: true`): at least one cross-axis scenario per arc included; OR confirmed both flags `false` in Master Design Section 11c and Step 3H skipped**
-- [ ] **Sandbox / large-roster worlds: Step 3I Distinctiveness Matrix run; no Critical (mutually-swappable) or High (voiceless) roster NPCs remain; OR confirmed no large roster cast and Step 3I skipped**
+- [ ] **Sandbox / large-roster worlds: Step 3I Distinctiveness Matrix run; no Critical (mutually-swappable) or High (voiceless) roster NPCs remain; OR confirmed no large roster cast and the matrix skipped**
+- [ ] **Director-voiced casts of three or more (either mode): ensemble scenario run with `{{user}}` silent; lines attributable with names off; the cast talks to each other; every §7.F pair exercised and audible; nothing recited or leaked; OR confirmed no such cast**
 - [ ] **Sandbox worlds: standing register checked against SANDBOX_STATE (incl. aliveness directives — NPCs act on their own, world is reactive); arc-only checks (3D, disguise) skipped**
 - [ ] **Worlds with principal NPCs: Step 3J run — in a lull, NPCs take initiative and their moves trace to stated Standing Goals; OR confirmed no principal NPC cast and Step 3J skipped**
 - [ ] **Worlds with laddered NPCs: stage-trace verified (moves belong to the named active stage) and the temptation scenario run (model holds the stage, no jumping or self-resolving); OR confirmed no Escalation Ladders authored**
