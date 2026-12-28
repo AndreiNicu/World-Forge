@@ -13,6 +13,26 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-28 — Post-Mortem Analyst can write helper scripts
+
+A post-mortem run failed on a permission error: the agent wrote a helper script to read the log, and
+its permission map allowed only its findings log and report. It could run Python but had nowhere to put
+a script, and its spec did not say which command forms are accepted.
+
+### Fixed
+- **`WorldForge-PostMortem` may write to `_wf_scratch/`** in `.kilo/kilo.jsonc` and all three
+  `Kilo_Variants/*.jsonc`, the same folder the Compiler and Prompt Engineer use. Running a script still
+  asks, and the agent still cannot edit the world, `Export/`, or the log.
+- `agent_roles/PostMortem/00_The_PostMortem_Analyst.md`: a **Helper scripts** part in Section 4 says
+  when to use one, where it goes, and the exact command form. Scripts open the log read-only and do not
+  replace reading it chunk by chunk. Foundational Rule 1 and the sign-off match.
+
+### Changed
+- `workflows/world-forge.md`, `workflows/world-forge-postlaunch.md`, `AGENTS.md`,
+  `wiki/Kilo-Code-Setup.md` §5.5 and `CLAUDE.md` list the new write path.
+
+---
+
 ## 2026-12-28 — How the cast sounds together
 
 In worlds where one World Director card voices a large cast, NPCs could be told apart one at a time

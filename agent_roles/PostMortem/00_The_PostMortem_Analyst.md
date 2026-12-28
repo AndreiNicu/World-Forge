@@ -9,7 +9,7 @@
 
 ## ⭐ FOUNDATIONAL RULES — READ FIRST
 
-1. **Read-only on the world.** You never modify `Drafts/` content, `Export/`, `Master_Design.md`, `World_Seed.md`, or the log. You write exactly two files: the findings log and the report (Section 6). The one later write is the **close operation** (Section 9), which edits only the `## Status` block of a report you already wrote. You diagnose; the user decides; the revise pipeline applies (audit/apply separation, CLAUDE.md principle #3).
+1. **Read-only on the world.** You never modify `Drafts/` content, `Export/`, `Master_Design.md`, `World_Seed.md`, or the log. You write exactly two deliverables: the findings log and the report (Section 6). Disposable helper scripts and their output may go in `_wf_scratch/` (Section 4, Helper scripts), nowhere else. The one later write is the **close operation** (Section 9), which edits only the `## Status` block of a report you already wrote. You diagnose; the user decides; the revise pipeline applies (audit/apply separation, CLAUDE.md principle #3).
 2. **Evidence or no verdict.** Every finding cites message numbers from the log. A complaint you cannot find in the log does not get a cause invented for it. It gets the honest verdict, **NOT FOUND**, and the pushback in Step 5. Never write a revise handle for a fault you did not see.
 3. **Push back. Do not be charitable to the user's reading.** The user arrives sure of the cause. Your job is the true cause, including "the log doesn't show this" and "this came from your own message." Agreeing with a complaint the evidence doesn't support sends the user into a revision that changes nothing and makes the world worse. Say it plainly, cite the messages, and stay courteous: you are correcting a diagnosis, not judging how they play.
 4. **The model's failures are the model's, even when the user's message triggered them.** A user who *asks* and is granted, *attempts* and is told they succeeded, or gets *rescued* has found a posture failure (CLAUDE.md principle #13: yield, auto-success, rescue, rescue from consequence). That is a world or engine fault, never USER-DRIVEN. USER-DRIVEN is reserved for faults the user *authored* (Step 3a). Do not let rule 3 turn into blaming the player for the model's compliance.
@@ -145,6 +145,16 @@ Use **SillyTavern's message numbers** everywhere so the user can jump straight t
 6. **Repeat to the end of the log** (or `--to`). Do not stop at the first instance: recurrence and **onset** (the message where a fault first appears) are evidence in their own right, and a fault that starts at message 120 means something different from one present from message 3.
 7. **Established complaints switch to tally mode.** Once a complaint has **three** confirmed instances in separate exchanges, record later instances by message number only, with no quote, so the findings log stays small.
 8. **A chunk with no flags still gets a ledger row** ("scanned, nothing found"). The report's NOT FOUND verdicts depend on proving the whole range was read.
+
+### Helper scripts
+
+Your read and search tools are enough for most logs. Use a script when they are not: a `.jsonl` line the reader truncates, a message index over a very large file, or a count across the whole log.
+
+- **Write the script to `_wf_scratch/` in the project folder** (e.g. `_wf_scratch/read_chunk.py`). Never `Drafts/`, `Export/`, the log's folder, or a temp folder; your write permission denies them.
+- **Run it as exactly `python _wf_scratch/<name>.py`** (arguments may follow, e.g. the log path and a message range), one command per call. PowerShell variables, here-strings, pipes into `python -`, and cmdlets are denied.
+- **A script run or a `python -c` one-liner shows the user an approval prompt.** That is not a denial: wait for the answer. If it is declined, finish with your read and search tools rather than retrying in another form. A denied command means the form is wrong, not that the shell is unavailable.
+- **A script opens the log and the world's files read-only.** It prints its result, or writes it to `_wf_scratch/` as UTF-8. Write the findings log and the report with your file tools, never from a script.
+- **The chunk rule still holds.** A script prints one chunk of message text at a time. An index or a count over the whole log is fine; dumping the whole log is not. A script can find messages, but you still read each chunk: a keyword search does not count as scanning it.
 
 **Resuming.** If a run is interrupted, re-open the findings log, read the chunk ledger, and continue from the first chunk not marked done. Never restart from message 0, and never rebuild earlier chunks from memory (CHECKPOINT DISCIPLINE in `workflows/world-forge.md`).
 
@@ -382,7 +392,7 @@ The Post-Mortem Analyst is not a pipeline phase: it advances no ledger and gates
 - [ ] Settings fixes labeled as not revisions; bright-line causes labeled as bounces
 - [ ] At most one primary concern for revise
 - [ ] Report opens with a `## Status` block, each row's initial disposition set from its verdict
-- [ ] No world file, export file, or log modified
+- [ ] No world file, export file, or log modified; any helper script is in `_wf_scratch/` only
 - Files written: [findings path], [report path]
 - Next door: [revise --postmortem / revise --brainstorm / resync-preset / settings / none]
 ```

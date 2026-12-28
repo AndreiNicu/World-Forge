@@ -451,9 +451,9 @@
       "mode": "all",
       "model": "openrouter/z-ai/glm-5.2",
       "prompt": "{file:../agent_roles/PostMortem/00_The_PostMortem_Analyst.md}",
-      // Permissions: read-only on the world: writes only its findings log + report; the log may live in ST's data folder (read, ask).
+      // Permissions: read-only on the world: writes only its findings log + report, and helper scripts in _wf_scratch/; the log may live in ST's data folder (read, ask).
       "permission": {
-        "edit": { "*": "deny", "*Drafts/PostMortem_*_Findings.md": "allow", "*Drafts/PostMortem_*_Report.md": "allow" },
+        "edit": { "*": "deny", "*Drafts/PostMortem_*_Findings.md": "allow", "*Drafts/PostMortem_*_Report.md": "allow", "*_wf_scratch/*": "allow" },
         "bash": { "*": "deny", "python *": "ask", "py *": "ask", "node *": "ask" },
         "task": "deny",
         "external_directory": "ask"
