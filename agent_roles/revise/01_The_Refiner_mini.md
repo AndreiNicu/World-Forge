@@ -85,7 +85,8 @@ Use this matrix as your starting point. The Reviser may have a narrower list; wi
 - Master Design Section 7 — edit the character's voice description, LLM behavioral requirements, failure modes
 - Drafts: edit `Card_[Name].md` (description voice section, mes_example, personality); edit `Tier2_[Name]_Entries.md` (voice-bearing entries); edit `Instructions_[Name].md` (system_prompt voice rules, post_history_instructions if applicable)
 - Export: re-compile the affected card and lorebook
-- No new entries, no new files
+- No new entries, no new files — except in the cast-dialogue case below
+- **Cast-dialogue case** (NPCs who sound alike together, or only answer `{{user}}`): Master Design Section 8 — edit the named NPCs' voice fields and write the pairs under `**Cast pairs:**` (one line per pair, replaced in place if it exists); Drafts — append one §7.F entry per new pair to the first-named NPC's draft file, and edit the Director card's `mes_example` if it lacks the cast-among-themselves block. Only pairs the Revision Log names. New entries need a cascade line each.
 
 **For `tier2_character_modify_field`:**
 - Master Design Section 7 — edit the specific subsection of that character

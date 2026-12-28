@@ -129,6 +129,13 @@ Minimum 3 `<START>` blocks. Each demonstrates a different behavioral mode:
 2. Shield being triggered
 3. The crack — what bypasses the shield
 
+**Director / NPC-host cards use a different set.** The three modes above describe one person's defenses, and a Director is not a person in the scene. The model copies the shape of these examples, so a Director whose examples are all one NPC answering `{{user}}` produces a cast that only ever answers `{{user}}`. Write a minimum of 3 `<START>` blocks:
+1. **The cast among themselves (mandatory)** — three or more NPCs (all of them, if the card voices fewer) talking to *each other*. They interrupt, dodge, side with or needle one another. `{{user}}`'s line is a short non-verbal beat (`{{user}}: *leans in the doorway, listening*`), and no NPC turns to them for permission or a reaction.
+2. **A pair with `{{user}}` present** — two NPCs whose §7.F pair entry exists, one of them also dealing with `{{user}}`, so the difference in how that NPC speaks to each is audible.
+3. **The world without a crowd** — scene-setting or a single NPC, in the card's normal narration.
+
+Rules for all three: every line follows its speaker's profile closely enough to pass the distinctiveness rule (§7.E) with the names removed; use the NPCs who appear most, because these examples are in context on every turn; include no secret, arc event or plot fact, for the same reason; and follow the card's *effective* style contract (perspective, tense, markers).
+
 ### tags — Director / NPC-host cards (binding; `contracts/WORLD_FORGE_SYNC.md` §2)
 
 If this card is a **Director / NPC-host card** — a card that voices the off-roster NPCs, narrates from outside any single character's interior, or acts as the world host (the sandbox World-Director card is the canonical case) — its `tags` array MUST carry **at least one recognized director tag**, from this exact set:
@@ -287,7 +294,7 @@ The Editor will hard-fail entries that have non-default positions without ration
 One file containing all Tier 1 entries. These are permanent, arc-agnostic world truths.
 
 > **Secondary-key rule (every keyed entry, every tier).** Trigger Keys alone fire an entry. Secondary Keys make it *harder* to fire: the chat must contain a Trigger Key **and** a Secondary Key, as literal text. More ways to trigger an entry go in **Trigger Keys**.
-> - Leave Secondary Keys at `none` unless the entry must stay out of scenes that mention its Trigger Keys (the Intimacy Architect's keying rule is the main case).
+> - Leave Secondary Keys at `none` unless the entry must stay out of scenes that mention its Trigger Keys. The standard cases are the Intimacy Architect's keying rule and cast pair entries (§7.F), which wait for the second person's name.
 > - When you do use them, write words people say and prose contains. Labels for a theme or a design idea (`the register`, `the aftermath`, `the monopoly`, `the schemers`) never appear in chat, so the entry never loads. Drop a leading article: `the command` misses "his command".
 > - A rule that must hold whatever the wording — a limit on a power, who is immune, what is forbidden everywhere — cannot wait for a keyword. Make it `Constant: YES` with a one-sentence rationale, or put it in an entry that already is.
 
@@ -449,7 +456,7 @@ Every Tier 2 character/NPC entry (and every entry in an aggregated NPC lorebook)
 
    Idiosyncratic content entries may use a free-form label (`Casual Racism`, `Mean Girl Squad`, addiction/religion backstory) — these stay ordinary world-info entries and are simply not memory-mapped. A `Relationship to X` entry MUST name the other party by **their** canonical name so the edge resolves.
    **Keys that name one person.** Every trigger key on a character's own entries must point to that character alone. A bare surname (`Adams`), title (`the CEO`) or role (`the bartender`) that fits two or more of the cast loads every one of them whenever one is mentioned, including people who are not in the scene. Use the full name, the bare first name, and forms only one character carries (`Mrs. Adams`, `old Wilson`). A phrase that means several characters *at once* (`the twins`) may stay on each of them. A shared surname may key a separate family or household entry instead. `Relationship to X` entries are exempt: they name the other party on purpose.
-5. **One character per entry.** Each entry describes exactly one character. The sole exception is a set of genuinely **interchangeable** background extras (identical function, no individual standing goal, relationship, or arc): they may share one entry, which must be marked `**Shared roster entry**` and given a single shared canonical name (e.g. `The Willson Twins`) — it becomes one shared memory id by design. The moment a member needs to be addressed, tracked, or remembered individually, they get their own entry. The Editor hard-fails an unmarked combined entry, and a "shared" entry whose members are not actually interchangeable.
+5. **One character per entry.** Each entry describes exactly one character. (A §7.F cast pair entry describes how two people talk to each other, not who they are. It is a `Relationship to X` entry owned by one of them, and its comment names only the owner in the name slot.) The sole exception is a set of genuinely **interchangeable** background extras (identical function, no individual standing goal, relationship, or arc): they may share one entry, which must be marked `**Shared roster entry**` and given a single shared canonical name (e.g. `The Willson Twins`) — it becomes one shared memory id by design. The moment a member needs to be addressed, tracked, or remembered individually, they get their own entry. The Editor hard-fails an unmarked combined entry, and a "shared" entry whose members are not actually interchangeable.
 
 > The `{{user}}` protagonist is a **persona**, never an NPC — never give `{{user}}` an `NPC —` entry.
 
@@ -567,6 +574,9 @@ For large casts (especially **sandbox** World-Director worlds with 15–30 NPCs)
 - **Presence:** [body/sensory cue, how they enter a room — one line]
 - **Voice fingerprint:** [three concrete, UNIQUE speech markers — cadence, diction, a verbal tic — that no other roster NPC shares]
 - **Signature line:** "[one sample line only this NPC would say]"
+- **Under pressure:** [how the speech itself changes when cornered, angry or lying — goes quiet, over-explains, turns formal — one line]
+- **Never says:** [what this NPC will not say or admit, and what they do instead — one line]
+- **With the others:** [how they talk to the rest of the cast when {{user}} is not the point: who they talk down to, defer to, tease, ignore. Describe kinds of people ("clipped with anyone from the docks, chatty with staff"), not a list of names; a specific pair that matters gets a §7.F entry — one line]
 - **Stance toward {{user}}:** [deference / rivalry / desire / fear / transaction / curiosity — one line]
 - **Hook:** [what pulls them into a scene, or what they offer the sandbox — one line]
 ```
@@ -575,7 +585,47 @@ For large casts (especially **sandbox** World-Director worlds with 15–30 NPCs)
 
 **The distinctiveness rule (binding):** before finishing the roster, read the `Voice fingerprint` and `Signature line` of every roster NPC side by side. If any two could be swapped without notice, they are not yet distinct — sharpen one until a single line of dialogue would identify the speaker. The Voice Auditor runs a blind-line test across the roster (Step 3I) and will flag overlaps; produce a roster that passes it.
 
+Prefer markers of **conversational behavior** over decoration. "Answers a question with a question", "never finishes a sentence that contains an apology" and "corrects small facts before addressing the point" show up in any line the model writes. An accent, a catchphrase or a pet name is easy to copy, wears out in ten replies, and leaks to the rest of the cast. At least one of the three fingerprint markers is behavioral.
+
 > Roster NPCs are still Tier 2 permanent reference data. In **sandbox** mode they do not get arc states (there are no arcs). In **arc** mode you can use the roster format for minor NPCs and reserve §7.D for principals; arc-specific behavior for any roster NPC who shifts across arcs still goes in that arc's NPC_SHIFT entry.
+
+### F. Cast Pair Entries — how two NPCs talk to each other
+
+A profile tells the model how an NPC sounds alone. It does not say how Mara sounds *at Dorin*, so in a scene with both the model falls back on one shared conversational register. A pair entry supplies that.
+
+**When to write them.** For the pairs recorded in Master Design Section 8 `Cast pairs`, when a Director / NPC-host card voices them. Typically 5–10 in a large world; more than 12 is a soft flag. Write them only for NPCs who will actually share scenes. Never write one per possible pairing, and never one entry for the whole cast: a constant cast-wide dialogue entry costs tokens every turn, brings absent people to mind, and blends the voices it is meant to separate. No pair involves `{{user}}`.
+
+**One entry per pair**, covering both directions, in the draft file of whichever NPC is listed first in Section 8's pair line. If that NPC is facet-split and would have a `(Relationship to <Other>)` entry anyway, this is that entry; do not write a second one.
+
+```
+### ENTRY: NPC — [Name A] (Relationship to [Name B])
+**Category:** NPC (Cast pair)
+**Trigger Keys:** [Name A's names only: full name, first name, nickname]
+**Secondary Keys:** [Name B's names only: full name, first name, nickname]
+**Selective Logic:** 0 (one of A's names AND one of B's names — the entry loads when both have come up)
+**Constant:** No
+**Injection Position:** 0 (Before Char Def — Tier 2 NPC convention, same as §7.D)
+**Order Priority:** [60–69 — below every profile, so a tight budget drops the pair before it drops a person]
+**Recursion:** excludeRecursion and preventRecursion both true
+**Position Rationale:** DEFAULT
+
+**Content:**
+- **Between them:** [what each wants from the other and what is unresolved — one or two lines]
+- **[Name A] to [Name B]:** [how A's speech changes with this person: form of address, who interrupts, what gets dodged]
+- **[Name B] to [Name A]:** [the same, from the other side — not a mirror image]
+- **Left unsaid:** [the subject they talk around, and what they talk about instead]
+- **How it sounds** (shows manner only — never reuse these lines or this topic):
+  [Name A]: "[line]"
+  [Name B]: "[line]"
+  [4–6 lines in total. An ordinary subject, no {{user}}, at least one line that answers the subtext rather than the words]
+```
+
+**Rules (binding):**
+1. **Both voices hold.** With the names removed, each line in the exchange still belongs to its speaker's fingerprint. If the two would swap cleanly, rewrite.
+2. **No secrets.** If one of them does not know something, the entry does not state it. Write what they avoid ("she changes the subject when the fire comes up"), not the fact behind it. The entry reaches the model whenever both are present, whoever else is listening.
+3. **Arc-agnostic.** This is the standing texture of the relationship. In arc mode a shift belongs in that arc's NPC_SHIFT; the entry says nothing the later arcs make false.
+4. **The "never reuse" label stays in the content.** Without it the model recites the exchange.
+5. **User-written lines are carried verbatim.** Where the Master Design gives sample lines for the pair, use them as written.
 
 ---
 
@@ -1145,6 +1195,7 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] Card description: full physical + psychological, no arc content
 - [ ] scenario and first_mes: Arc 1 entry point only
 - [ ] mes_example: 3+ exchanges covering default, shield, crack
+- [ ] **Director / NPC-host card mes_example: 3+ blocks per the Director set, at least one with three or more NPCs talking to each other while `{{user}}` only watches; no secrets or arc events in it**
 - [ ] **Any Director / NPC-host card carries at least one recognized director tag (`world-director` / `world director` / `npc-controller` / `npc controller` / `director` / `npc`) in its `tags`, declared in the card draft so it survives export — agrees with the roster lorebook manifest's `kind: "director"` (`contracts/WORLD_FORGE_SYNC.md` §2)**
 - [ ] **Any Director-flagged card's `NARRATIVE PERSPECTIVE` override directive uses the SHARED §3a-D Director variant ("{{char}} is not a character in this scene"), never the character-shaped §3a rows — and no non-Director card uses §3a-D prose**
 
@@ -1176,7 +1227,8 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] NPC entries: principals as full §7.D profiles; roster NPCs (large casts) as compact §7.E stat blocks
 - [ ] **Principal NPCs (§7.D): each has a Standing Goal — an active objective plus the concrete moves that advance it**
 - [ ] **Escalation Ladders (where authored): 2–4 ordered stages, each with on-screen moves + surfaceable off-screen evidence + an in-fiction observable advance condition; endpoint stated; collision line present; >3 laddered NPCs soft-flagged**
-- [ ] **Roster NPC voice fingerprints are unique — no two roster NPCs swappable from a single line (distinctiveness rule)**
+- [ ] **Roster NPC voice fingerprints are unique — no two roster NPCs swappable from a single line (distinctiveness rule); at least one marker per NPC is conversational behavior; `Under pressure`, `Never says` and `With the others` filled in**
+- [ ] **Cast pair entries (§7.F): one per pair in Master Design Section 8 `Cast pairs`; Trigger Keys hold only A's names and Secondary Keys only B's; both directions written; 4–6 line exchange without `{{user}}`, secrets or arc events, carrying the "never reuse" label; no cast-wide dialogue entry**
 - [ ] **NPC/Character Identity Convention upheld (NPC Memory Contract): one canonical name per character used verbatim in every comment; canonical names unique across the cast (no slug collision); em-dash comment form; recognized facets use the controlled vocabulary; one character per entry (interchangeable extras marked `Shared roster entry`); `{{user}}` never authored as an NPC**
 - [ ] **Every NPC entry states an age (principals in the opening sentence, roster in the `Age` field), taken from the Master Design; characters with intimate presence are 18+ with no younger-than-adult cue anywhere**
 - [ ] All entries have trigger keys

@@ -770,8 +770,8 @@ Vector/search-related key:
 | entries.<uid>.matchCharacterDepthPrompt | boolean | Scan character depth prompt block. | Enables prompt-note triggers. |
 | entries.<uid>.matchScenario | boolean | Scan scenario block. | Enables scenario-driven triggers. |
 | entries.<uid>.matchCreatorNotes | boolean | Scan creator notes block. | Enables notes-driven triggers. |
-| entries.<uid>.excludeRecursion | boolean | Exclude from recursive activation loop. | Reduces self-trigger chains. |
-| entries.<uid>.preventRecursion | boolean | Prevent recursive re-triggers. | Stabilizes activation set. |
+| entries.<uid>.excludeRecursion | boolean | Other entries' content cannot activate this entry. | Reduces self-trigger chains. |
+| entries.<uid>.preventRecursion | boolean | This entry's content cannot activate other entries. | Stabilizes activation set. |
 | entries.<uid>.delayUntilRecursion | boolean/number | Delay activation until recursion phase. | Changes turn-by-turn timing. |
 | entries.<uid>.group | string | Group identifier for conflict resolution. | Enables one-of-many behavior. |
 | entries.<uid>.groupOverride | boolean | Priority winner flag in group. | Can force deterministic winner. |

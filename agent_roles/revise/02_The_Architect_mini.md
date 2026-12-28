@@ -78,13 +78,15 @@ When the cascade appends new content to an existing file:
 
 **Appending an NPC to a character's NPC roster (within `Tier2_[CharName]_Entries.md`):** Less common — usually NPCs get their own Tier 2 file. Only do this if the cascade explicitly says so.
 
+**Appending a cast pair entry (`NPC — A (Relationship to B)`):** Follow the parent's §7.F format and rules in full. Append it to the draft file the cascade names. If that pair already has a `(Relationship to …)` entry in either direction, rewrite that one in place instead: a pair has one entry. Read both NPCs' profiles first; the exchange must fit the voices they already have.
+
 ### Step R2.5 — Edit existing content (in-place)
 
 When the cascade modifies specific content:
 
 > **Replace in situ — do not stack (Foundational Rule 8).** Every edit below overwrites the targeted text where it already lives. The prior version is gone afterward — not preserved beneath a revised copy. If the file already carries an earlier revision's version of this passage (it may have an older `<!-- REVISED IN R[N-…] -->` marker), you replace *that* text too; you do not add a third copy. After editing, exactly one version of the changed passage exists in the field/entry.
 
-**Card field edit:** Replace only the specified field's content. If you're recalibrating a character's voice, edit the voice/manner section of `description`, possibly the `mes_example` blocks, possibly `personality`. Do not edit fields outside the cascade.
+**Card field edit:** Replace only the specified field's content. If you're recalibrating a character's voice, edit the voice/manner section of `description`, possibly the `mes_example` blocks (on a Director / NPC-host card, per the parent's Director set), possibly `personality`. Do not edit fields outside the cascade.
 
 **system_prompt / post_history_instructions edit:** `{{original}}` must remain on the first line. Edit only the character-specific content below it. Cross-arc consistency rule from the parent applies: any new behavioral mandate that would produce wrong behavior in a later arc must carry an arc-range qualifier.
 

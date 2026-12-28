@@ -101,7 +101,10 @@ Missing files = hard block. Return to Architect to complete the set.
 - Any entry missing trigger keys (unless CONSTANT) → Reject.
 - Any entry missing injection position → Reject.
 - *Arc mode:* any arc lorebook with fewer than 8 entries → Reject, list missing entry types. *(The 8-entry floor does not apply to the sandbox lorebook; its floor is SANDBOX_STATE + at least one WORLD_PULSE.)*
-- Principal NPC (§7.D) comprehensive entry missing dialogue samples → Reject. Roster NPC (§7.E) entry missing the Voice fingerprint or Signature line field → Reject.
+- Principal NPC (§7.D) comprehensive entry missing dialogue samples → Reject. Roster NPC (§7.E) entry missing the Voice fingerprint, Signature line, Under pressure, Never says or With the others field → Reject.
+- Director / NPC-host card whose `mes_example` has no block in which three or more NPCs (all of them, if the card voices fewer) talk to each other while `{{user}}` only watches → Reject (Architect §5, Director set). Also reject a secret, arc event or plot fact in any of its blocks: they are in context on every turn.
+- A pair recorded in Master Design Section 8 `Cast pairs` with no §7.F entry → Reject. So is any constant or cast-wide entry of sample dialogue.
+- **Cast pair entry (§7.F)** → Reject on any of: Trigger Keys holding anything but the first NPC's names, or Secondary Keys anything but the second's (the entry would load without one of them, or not at all); Selective Logic other than `0`; the `Recursion` line missing; only one direction written, or the two directions mirror each other; no sample exchange, or an exchange with `{{user}}` in it; the "never reuse" label missing; a secret stated that one of the pair does not know; arc-specific content; seed-written lines paraphrased; a second entry for the same pair.
 - Any NPC with no age in their own NPC entry → Reject (Architect §7.E age rule). An age found only in the intimacy profile, a world entry or the Master Design does not count: the NPC entry is often the only one loaded.
 
 **LLM instruction failures:**
@@ -160,6 +163,8 @@ Do not over-apply this into demanding flat villains — a stated interiority ful
 - keys that name a theme or a design idea rather than something said or narrated (`the register`, `the aftermath`, `the monopoly`, `the schemers`) — the entry would never load;
 - keys plainly meant as more triggers — they belong in Trigger Keys;
 - any at all on `WORLD_PULSE`, `INTIMATE_SCENE_TYPES`, `INTIMATE_HARD_RULES` or `EROTIC_LEXICON`.
+
+Cast pair entries (Architect §7.F) are meant to have them: the second NPC's names.
 
 Also fail a rule that must hold whatever the wording (a limit on a power, who is immune, a prohibition with no scene attached) when it sits only in a keyed entry.
 
@@ -400,6 +405,8 @@ The Compiler emits an NPC Memory Manifest (Compiler Step 7.7; CLAUDE.md principl
 - **Protagonist as NPC.** Any `NPC — <{{user}}'s name>` entry. The protagonist is a persona, never an npc — reject.
 
 **SOFT FLAG (report, do not block):**
+- A roster `Voice fingerprint` made only of an accent, catchphrase or pet name, with no marker of conversational behavior (§7.E).
+- More than 12 cast pair entries, or a pair of NPCs who have no plausible shared scene.
 - A `Relationship to X` entry whose `X` matches no canonical name in the cast (X may be off-screen/abstract — confirm it is not a misspelling of a cast member's name, which would silently lose the relationship edge).
 - A facet parenthetical that is none of the controlled labels (`Physical Description`, `Psychological Core`, `Physical & Psychological`, `Standing Goal`, `Relationship to …`) — legitimate for idiosyncratic content, but it will not be memory-mapped, so confirm it is not a misspelled durable facet.
 - A near-duplicate canonical-name pair that does not collide on slug but is easily confused (e.g. `Elena Novak` / `Elena Vasquez`) — confirm they are intentionally distinct people.
@@ -943,7 +950,9 @@ Post-history: [checklist results + word count]
 - **Arc mode: trauma-trajectory lines (CHARACTER_STATE item 7) are delta not restatement; characters whose trauma evolves have item-7 coverage in the arcs where it fades (or the gap is soft-flagged) ✓**
 - **Principal NPCs (both modes): each §7.D profile carries a Standing Goal ✓**
 - **Sandbox mode: SANDBOX_STATE has Standing Situation + Tonal Mandate (4–8 imperative bullets incl. aliveness directives + live scene types); ≥1 WORLD_PULSE; no arc/CHARACTER_STATE/NPC_SHIFT/DRAMATIC_BEAT contamination (Step 4a-S) ✓**
-- **Roster NPCs (§7.E): each has Voice fingerprint + Signature line; fingerprints distinct across the roster ✓**
+- **Roster NPCs (§7.E): each has Voice fingerprint + Signature line + Under pressure + Never says + With the others; fingerprints distinct across the roster ✓**
+- **Cast pairs (§7.F; when Section 8 records any): one entry per pair, keyed A's names AND B's names, both directions, exchange labelled "never reuse", no secrets or `{{user}}` lines; no cast-wide dialogue entry ✓**
+- **Director / NPC-host card: `mes_example` contains the cast-among-themselves block and no secrets or arc events ✓**
 - **NPC/Character Identity Integrity (Step 4.6): comment form + em-dash valid; one canonical name per character used verbatim; no slug collisions; multi-person entries split or marked `Shared roster entry` (interchangeable only); `{{user}}` not authored as an NPC; relationship-target + facet-label soft flags resolved ✓**
 - **World Calendar carrier (Step 4.7; only if present): `disable: false` + inert; payload parses; months 0-indexed 0–11; weekday 0–6; `end` is object/omitted/`"infinite"`; no null placeholders ✓**
 - **Dice Oracle carrier (Step 4.8; only if present): `disable: false` + inert; payload parses with integer `schema` (2); ≥1 procedure (slug `id` + ≥1 step); each step a pick xor roll; roll ranges cover the die; `when` references only earlier steps; any `mode` is recount/event; any `turns` a positive integer ✓**

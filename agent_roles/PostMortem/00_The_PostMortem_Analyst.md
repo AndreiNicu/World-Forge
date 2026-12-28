@@ -180,6 +180,7 @@ Find the **governing spec element**: the card trigger-response pair, the Tier 2 
 - *Register match* and *trigger-response fidelity* (Voice Auditor Step 3A/3B): does the spec ask for the behavior in this arc and context?
 - *Reflex misfire* (3E): is a mandate firing where it doesn't belong, because it carries no context qualifier?
 - *NPC goal-trace* (3J): does a principal NPC have a Standing Goal, and does the cadence directive ask it to act when a scene lulls?
+- *Ensemble check* (3I): the cast sounds alike together, or only ever answers `{{user}}`. Do the profiles have behavioral voice markers, does the pair have a cast pair entry (Architect §7.F), and does the Director card's `mes_example` show the cast talking among themselves? A pair entry loads only when both names are in the scanned messages, so check that before calling it spec-side.
 - *Protagonist jeopardy* (3K): does the stance directive name *this* arc's opposition and what is live to lose, in concrete vocabulary? A posture fault against a vague or missing stance directive is spec-side.
 - *Intimacy lens* (Intimacy Auditor 3A/3I/3J): substrate, trauma map, aftermath, register, the evasion reflexes.
 

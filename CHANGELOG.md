@@ -13,6 +13,40 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-28 — How the cast sounds together
+
+In worlds where one World Director card voices a large cast, NPCs could be told apart one at a time
+but blended once they shared a scene, and mostly answered {{user}} in turn. Nothing the model read
+said how two of them talk to each other.
+
+### Added
+- **Cast pair entries** (Architect §7.F, both World Modes): one small lorebook entry per pair of NPCs
+  who will share scenes, with how each talks to the other and a short sample exchange. It loads only
+  when both names have come up. World Seed §4 has a `Cast pairs` field; the Interviewer asks for it and
+  the Refiner records it.
+- **Roster NPC fields** `Under pressure`, `Never says` and `With the others`. At least one voice marker
+  must be conversational behavior, not an accent or catchphrase.
+- **Example messages for Director cards**: at least one block shows three or more NPCs talking to each
+  other while {{user}} only watches.
+- **Ensemble scenario and check** in the Voice Auditor (Step 3I): {{user}} silent, names removed, every
+  line attributable, every pair audible, nothing recited. Also cited by the Auditioner and the
+  Post-Mortem Analyst.
+
+### Changed
+- The Editor rejects pairs with no entry, malformed pair entries, cast-wide dialogue entries, and
+  Director cards without the new example block.
+- **Shipped worlds** get this through `/worldforge revise` (`tier2_character_voice_calibration`), which
+  may now add pair entries. Older roster entries do not fail for lacking the new fields. The Convert
+  pipeline carries pairs when both NPCs carry.
+- **`tools/validate_export.py`** no longer warns about the second key on a pair entry.
+
+### Fixed
+- **`agent_roles/04_The_Compiler.md`** had the meanings of `excludeRecursion` and `preventRecursion`
+  swapped, and `Notes_On_functionality.md` was vague about both. Checked against SillyTavern's `world-info.js`. Standard entries set both to `false`, so
+  existing exports are unaffected.
+
+---
+
 ## 2026-12-25 — More secondary keys caught (#126)
 
 The tester found 133 entries in one export that waited for a secondary key, one of them a principal

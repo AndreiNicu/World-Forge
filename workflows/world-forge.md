@@ -163,7 +163,7 @@ Sandbox mode is a **branch through this same pipeline, not a separate fork.** Th
 | 1 Refiner | Master Design §9 = Narrative Arc Structure | Master Design §9 = **Sandbox Charter (9B)**; NPCs classified principal vs. roster |
 | 2 Architect | One Arc Lorebook per arc (§8); full NPC profiles (§7.D) | One always-active **Sandbox Lorebook** `Tier3_Sandbox_Entries.md` (§8S: `SANDBOX_STATE` + `WORLD_PULSE`); principals §7.D + roster §7.E |
 | 3 Editor | ARC_STATE validation, ≥8 entries/arc, cross-arc qualifiers | **SANDBOX_STATE validation (Step 4a-S)**; no 8-entry floor; no cross-arc qualifiers; roster fingerprint check |
-| 3.5 Voice Auditor | Arc register checks | Standing register vs. SANDBOX_STATE + **Distinctiveness Matrix (Step 3I)** across the roster |
+| 3.5 Voice Auditor | Arc register checks | Standing register vs. SANDBOX_STATE + **Distinctiveness Matrix (Step 3I)** across the roster (its ensemble check runs in both modes for a Director-voiced cast of 3+) |
 | 3.6 Arc Transition Auditor | Runs | **Skipped** (no arc seams) |
 | 2.5 Intimacy Architect | Per-character profiles + per-arc registers; **`{{user}}` intimate embodiment (§6.6)**; stock-register prohibitions in the hard rules (§6.7) | Profiles **+ NPC intimacy** (principal full / roster compact §6.5); a single standing `Sandbox_Intimacy_Register` (no per-arc) |
 | 3.7 Intimacy Auditor | Conditional on Section 8 | Conditional on Section 8; audits the standing `INTIMACY_FUNCTION` + **NPC intimate coverage & distinctiveness** (Step 3H) across the sexual NPC cast |
