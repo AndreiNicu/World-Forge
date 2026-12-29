@@ -72,11 +72,11 @@ description: A surgical-revision workflow for worlds that have already been buil
       |
       v
  PHASE R5: THE PROMPT ENGINEER (mini)
- Audits new/changed entries (read-only). Recommends manual corrections
+ Audits new/changed entries (read-only). Recommends corrections
  for any issues. Modifies preset JSON only if scope warrants
  (multi-character dynamics block toggle, NSFW block activation, etc.).
       |
-      |-- [Recommendations?] --> PHASE R5.5: MANUAL APPLY (same as full pipeline 5.5)
+      |-- [Recommendations?] --> PHASE R5.5: APPLY APPROVED CORRECTIONS (as full pipeline 5.5)
       v
  REVISION CLOSE (orchestrator): Revision R[N] marked APPLIED in the
  Master_Design.md Revision Log + ✅ REVISION COMPLETE appended
@@ -249,7 +249,7 @@ The "what changes when" report tells the user which lorebooks need re-import in 
 **Input:** Newly compiled / re-compiled `Export/` files + `Notes_On_functionality.md` + existing `Export/[WorldName]_ChatPreset.json` + `Drafts/Master_Design.md`
 **Output:** `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md` + optionally modified `Export/[WorldName]_ChatPreset.json`
 
-Audits new/changed entries only (read-only on Export/). Recommends manual corrections same as parent Phase 5.
+Audits new/changed entries only (read-only on Export/). Recommends corrections for the user to approve, same as parent Phase 5.
 
 Preset modification is conditional and tightly scoped:
 - New AI card or Director NPC added that triggers Multi-Character Dynamics block (was disabled) → enables block
@@ -259,23 +259,28 @@ Preset modification is conditional and tightly scoped:
 - **Sandbox roster grows and the preset lacks the `npc_ensemble` block** (e.g., the world predates it) → flag in the audit that `/worldforge resync-preset` should add NPC Ensemble & Enrichment; the mini does not author the block itself (block authoring is a full-Phase-5 / resync concern, not a surgical toggle)
 - Otherwise: preset is untouched
 
-If the audit produces recommendations in its Sections 7/8, proceed to R5.5 manual apply. If it does not (`R5_COMPLETE`), go straight to REVISION CLOSE.
+If the audit produces recommendations in its Section 7, proceed to R5.5. If it does not (`R5_COMPLETE`), go straight to REVISION CLOSE.
 
 ---
 
-## PHASE R5.5: MANUAL CORRECTION APPLICATION (conditional)
+## PHASE R5.5: APPLY APPROVED CORRECTIONS (conditional)
 
-**Invoke:** Manual user action — no agent runs this phase
-**Input:** `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md` Sections 7 and 8
-**Output:** Modified `Export/[CharName]_Card.json` and `Export/[LorebookName].json` files
+**Invoke:** `/worldforge apply-corrections`, or the user applies them by hand
+**Input:** `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md` Section 7 + the user's approval of specific corrections
+**Output:** Corrected `Drafts/` files, then the matching `Export/` files, and a `CORRECTIONS APPLIED` block in `Drafts/Revise_R[N]_Compile_Log.md`
 
-Same semantics as the full pipeline's Phase 5.5. User opens each named file, applies the recommendation, saves, then runs `/worldforge revise status` to say so. Go to REVISION CLOSE.
+Same steps and rules as the full pipeline's Phase 5.5 (`workflows/world-forge-construction.md`), run by the minis: `WorldForge-Architect-mini` or `WorldForge-IntimacyArchitect-mini` corrects the drafts, then `WorldForge-Compiler-mini` corrects the export. The minis follow their parents' apply sections, with two differences:
+
+- **Stay inside the cascade.** A correction to a file this revision did not touch is not applied here. Tell the user it needs its own revision.
+- **Mark the drafts.** A corrected passage keeps or gets this revision's `<!-- REVISED IN R[N]: … -->` marker, and the Compiler-mini strips it as usual.
+
+When every correction is applied or declined, go to REVISION CLOSE. A user who applies them by hand makes the same change in `Drafts/`, then runs `/worldforge revise status` to say so.
 
 ---
 
 ## REVISION CLOSE (orchestrator)
 
-**Invoke:** No agent. The orchestrator does this itself, after R5 returns `R5_COMPLETE`, or after the user confirms the R5.5 recommendations are applied.
+**Invoke:** No agent. The orchestrator does this itself, after R5 returns `R5_COMPLETE`, or after every R5.5 correction is applied or declined.
 **Input:** The Revision Log entry for R[N] in `Drafts/Master_Design.md`
 **Output:** The entry closed in `Drafts/Master_Design.md`; optionally, a dispatch of the post-mortem close operation
 
@@ -294,7 +299,7 @@ Same semantics as the full pipeline's Phase 5.5. User opens each named file, app
 | **R1 Cascade Expansion** | mini-Refiner finds cascade exceeds scope type | User confirms widening, narrows the revision, or cancels |
 | **R3 Stall** | Revision Log `Rounds:` R3 > 3 without improvement | Review flagged files and advise |
 | **R3.5/R3.6/R3.7 Critical / Stall** | Any auditor flags Critical, or its Revision Log `Rounds:` counter > 3 | Architect-mini revises, re-runs through Editor-mini and the auditor; on Stall, escalate to user |
-| **R5 Audit Recommendations** | Audit report Sections 7/8 contain corrections | User applies manually, then `/worldforge revise status`; the orchestrator runs REVISION CLOSE |
+| **R5 Audit Recommendations** | Audit report Section 7 contains corrections | User approves or declines each (`/worldforge apply-corrections`), or applies them by hand and runs `/worldforge revise status`; the orchestrator then runs REVISION CLOSE |
 | **Revision Close: post-mortem** | The completed entry's `**Source post-mortem:**` names a report | User chooses whether to mark the complaint concluded (`/worldforge postmortem --close`) |
 
 ---
@@ -329,7 +334,8 @@ The `Drafts/Revision_R[N]_Report.md` is the single source of truth for what happ
 | `/worldforge revise --target [path]` | Begin from R0 (target mode — skip diagnostic narrowing) |
 | `/worldforge revise --brainstorm` | Begin from R0 in **diagnostic mode** — for when something feels off but you can't name it. Runs the Brainstormer (revision-diagnostic posture, Section 9) to locate the concern — if a standing `Big_Brain_Storm.md` exists (from standalone `brainstorm --improve` sessions), it asks the user whether to fold those parked ideas in and adapts a chosen one into its notes — then the Reviser reads its `Brainstorm_Notes.md` and classifies as normal |
 | `/worldforge revise --postmortem <report>` | Begin from R0 seeded by a post-mortem report — the Reviser captures its primary concern (or a user-picked candidate) as intent, with the flagged log messages as evidence |
-| `/worldforge revise status` | Show all Revision Log entries, their statuses, any pending. After R5.5 manual apply, it is how the user says the recommendations are applied, and the orchestrator runs REVISION CLOSE |
+| `/worldforge revise status` | Show all Revision Log entries, their statuses, any pending. After applying R5.5 corrections by hand, it is how the user says the recommendations are applied, and the orchestrator runs REVISION CLOSE |
 | `/worldforge postmortem --close <report> [C#…]` | Mark complaints in a post-mortem report as concluded (`revised R[N]` / `resolved` / `set aside`) by editing its `## Status` block. Offered at REVISION CLOSE; also runnable any time (Post-Mortem Analyst Section 9) |
+| `/worldforge apply-corrections` | Apply the R5 audit's corrections that the user approves (Phase R5.5) |
 | `/worldforge revise resume R[N]` | Resume a pending revision from its last completed phase |
 | `/worldforge revise cancel R[N]` | Cancel a pending revision (rolls back any draft edits, marks CANCELLED) |

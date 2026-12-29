@@ -261,3 +261,14 @@ Append to the Revision Log entry:
 
 **Status: R4_COMPLETE — Proceed to Phase R5 (mini-Prompt-Engineer)**
 ```
+
+---
+
+## 6. APPLYING APPROVED CORRECTIONS (Phase R5.5)
+
+When dispatched for `/worldforge apply-corrections`, follow the parent's Section 7 (`agent_roles/04_The_Compiler.md`) instead of Section 3 above. Differences:
+
+- The audit is `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md`, Section 7, and only files this revision touched are in scope.
+- Strip revision markers from every value you lift from a draft (Foundational Rule 9).
+- Append the `CORRECTIONS APPLIED` block to `Drafts/Revise_R[N]_Compile_Log.md`, and list the files the user must import again.
+- Every file you change already has a row for R[N] in `Export/REVISED_FILES.md`. Add the correction to that row's summary.

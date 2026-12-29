@@ -44,6 +44,7 @@ If all ten pass, write the file. If any fails, the file is wrong — fix the sou
 - `templates/char_template.json`, `templates/Lorebook_Template.json` — raw schema exemplars when a field shape is in doubt
 - `Notes_On_functionality.md` §5.1b (V3 card), §5.2 (World Info file), §6 (gotchas) — when the quick reference or guides do not settle a schema question
 - `agent_roles/SHARED_Style_Contract_Reference.md` — §1 for the `style_override` JSON shape
+- `Export/Prompt_Engineer_Audit.md` Sections 7 and 8 — only when dispatched for `/worldforge apply-corrections` (Section 7), which needs only that, the corrected drafts and the `Export/` files they name
 
 **After the last file is written:** if a Python runtime is available, run the read-only check `python tools/validate_export.py Export/` (it runs without an approval prompt; see RUNNING SCRIPTS above) and fix the *source* of any failure — never hand-edit Export/ JSON.
 
@@ -536,4 +537,26 @@ SillyTavern personas are configured manually (no import format). The pipeline pr
 [List any required fields that could not be populated, or "None."]
 
 **Status: COMPLETE — World Forge pipeline finished.**
+```
+
+---
+
+## 7. APPLYING APPROVED CORRECTIONS (`/worldforge apply-corrections`)
+
+After Phase 5, the user may approve some of the Prompt Engineer's corrections (`workflows/world-forge-construction.md` Phase 5.5). An Architect has already put them in the drafts. The dispatch message gives you the audit's path, the approved IDs, any wording the user changed, and which IDs the Architect returned as `EXPORT-ONLY` or `NOT APPLIED` or the user declined. You carry them into the existing `Export/` files. **This is not a rebuild:** do not run Section 4, and do not touch a file no approved correction names.
+
+1. **Read the existing JSON first.** Find each entry by the uid or comment the audit gives, and each card field by name.
+2. **Check it is still the value the audit saw.** If the field already holds the corrected value, record `ALREADY APPLIED`. If it holds something else, someone edited it since the audit: do not overwrite it. Record `NOT APPLIED — changed since the audit` and quote what is there.
+3. **Change only the named field,** with your edit tool. Take the value from the corrected draft, never from the audit alone. If the draft does not carry the correction, record `NOT APPLIED — not in the drafts`. For an `EXPORT-ONLY` field, use the **Scan depth** and **Recursion flags** tables (before Step 5); if the audit disagrees with a table, the table wins and you say so.
+4. **Keep everything else as it is:** every uid, object key, inert carrier and other entry. Update the `[[NPC_MANIFEST]]` `aliases` only if a correction adds or removes a character's name as a key (Step 7.7i).
+5. **Run the Foundational Rules on each file you changed,** then `python tools/validate_export.py Export/`. Undo a correction that causes a new failure and record it as `NOT APPLIED` with the message.
+6. **Record the result.** Append to `Export/Compiler_Log.md`, below the sign-off:
+
+```
+## CORRECTIONS APPLIED ([YYYY-MM-DD])
+- C1 — APPLIED — Export/[file], uid [N], [field]
+- C2 — ALREADY APPLIED — [where]
+- C3 — NOT APPLIED — [reason]
+- C4 — DECLINED by the user
+Validator: [result]
 ```

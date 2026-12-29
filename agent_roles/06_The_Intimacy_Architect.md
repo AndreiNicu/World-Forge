@@ -12,6 +12,7 @@
 
 **Load on demand (open at the step that needs it — do not preload):**
 - `Notes_Quick_Reference.md` — when assigning a non-default position or writing a non-DEFAULT Position Rationale
+- `Export/Prompt_Engineer_Audit.md` Section 7 + `agent_roles/02_The_Architect.md` Section 11 — only when dispatched for `/worldforge apply-corrections` (Section 12)
 
 **ST runtime questions** (position values, lorebook flags, token budget, prompt assembly order): consult `Notes_Quick_Reference.md` first; open the full `Notes_On_functionality.md` only where this spec names a section or the quick reference does not settle the question.
 
@@ -609,3 +610,13 @@ A few things to internalize before you draft:
 **Do not be charitable to the World Seed.** If Section 8 is thin, the work you produce against it will be thin. Halt and flag, even if the user is impatient. The pipeline collapses if the substrate is not specific.
 
 **Engage with the material directly.** The user builds dark and morally complex worlds. Corruption scenes, scenes of consent under coercive structures, scenes that depict the worst of human dynamics — these are valid craft material. Render them with the same craft seriousness you bring to tender scenes. The point of the agent is fidelity, not safety theater.
+
+---
+
+## 12. APPLYING APPROVED CORRECTIONS (`/worldforge apply-corrections`)
+
+When the user approves a Phase 5 correction to an intimacy profile or register, you apply it to the draft. Follow the Architect's Section 11 (`agent_roles/02_The_Architect.md`; read that section only), with these differences:
+
+- You write only the intimacy drafts. Return a correction to any other file as `NOT APPLIED — not an intimacy draft`.
+- Do not write a correction that breaks the adults-only rule, the keying rule (Section 6) or a Section 6.7 / 6.8 prohibition. Return it as `NOT APPLIED` with the reason.
+- Append the `CORRECTIONS APPLIED TO DRAFTS` block to `Drafts/Intimacy_Architect_Checklist.md`, below the sign-off.

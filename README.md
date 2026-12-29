@@ -50,7 +50,7 @@ A complete SillyTavern-ready package per world:
 - **Tier 3, by World Mode:** *arc worlds* get **one Arc Lorebook per arc** — modular and swap-in: ARC_STATE, CHARACTER_STATE, NPC behavioral shifts, dramatic beats, tension entries. *Sandbox worlds* (open-ended power-fantasy / world-director worlds, run with `/worldforge start --sandbox`) get **one always-active Sandbox Lorebook** instead — SANDBOX_STATE (standing situation + tonal mandate + an aliveness contract) plus a WORLD_PULSE entry — and author large NPC casts as a principal/roster split with a per-NPC voice-fingerprint uniqueness rule.
 - **One Arc Intimacy Register per arc with intimate beats (Tier 3, conditional)** — arc-specific intimate function and per-character delta.
 - **One Chat Completion Preset** — the model's prompt blocks, injection order, and behavioral framework, parameterized for this world's prose conventions.
-- **One audit report** — runtime risks identified by the Prompt Engineer, with recommended corrections for the user to apply manually.
+- **One audit report** — runtime risks identified by the Prompt Engineer, with recommended corrections for you to approve.
 
 ## Core architectural ideas
 
@@ -77,8 +77,8 @@ Each phase is run by a specialized agent. The orchestrator dispatches them in or
 | 3.6 | The Arc Transition Auditor | Verifies continuity across consecutive arc seams: character state, trauma de-escalation, NPC behavior, relationship & belief drift, world conditions, hidden-information rules. |
 | 3.7 | The Intimacy Auditor *(conditional)* | Generates sample intimate scenes and audits them for voice fidelity (does each character behave like themselves during sex?) and thematic register match (does the scene serve its declared function?). |
 | 4 | The Compiler | Translates the approved Markdown drafts into SillyTavern-ready JSON files. |
-| 5 | The Prompt Engineer | Audits Phase 4's output for runtime risks (read-only on `Export/`) and authors the Chat Completion Preset. Recommendations for any conflicts found are surfaced as plain-text instructions for manual application. |
-| 5.5 | *(manual)* | If Phase 5 produced recommended corrections, you open each named file, apply the corrections, and save. The pipeline is complete only after this step. |
+| 5 | The Prompt Engineer | Audits Phase 4's output for runtime risks (read-only on `Export/`) and authors the Chat Completion Preset. Fixes for any conflicts found are listed as numbered corrections for you to approve. |
+| 5.5 | *(your approval)* | If Phase 5 recommended corrections, you approve or decline each one and run `/worldforge apply-corrections`. The Architect fixes the drafts, then the Compiler fixes the export. You can also edit the files by hand. |
 
 Phases 3.5 / 3.6 / 3.7 run in parallel after Phase 3 sign-off. Failures from any auditor return the affected files to the relevant Architect, then back through the Editor, then back to the auditor.
 
@@ -92,7 +92,7 @@ The pipeline pauses for user input under specific conditions:
 - **Phase 2.5 blocker** — the Intimacy Architect needs Section 8 detail. Logged in `UNRESOLVED_INTIMACY.md`. Resume with `/worldforge resume phase2.5`.
 - **Phase 3 stall** — the Editor returned the same files three rounds without improvement. Escalates to user; the problem is usually in the Master Design, not the Architect's execution.
 - **Phase 3.7 conflict** — the Intimacy Auditor found a function/substrate contradiction at the Master Design level. You decide which side to change.
-- **Phase 5 recommendations** — the Prompt Engineer found runtime risks. You apply manually before the world is ready for SillyTavern.
+- **Phase 5 recommendations** — the Prompt Engineer found runtime risks. You approve or decline each correction before the world is ready for SillyTavern.
 
 ## Quick start
 
@@ -194,6 +194,7 @@ A new project folder evolves through these files as the pipeline progresses:
 | `/worldforge revise` | Post-launch: make a surgical change to a shipped world through the revision pipeline (UID-preserving, scope-locked) |
 | `/worldforge revise --brainstorm` | Post-launch: when something feels off but you can't name what to revise — runs the Brainstormer (revision-diagnostic posture) to locate the concern, then the Reviser scopes it. See [tutorial §9](./tutorial.md#9-brainstorming-a-world-worldforge-brainstorm). |
 | `/worldforge postmortem <log>` | Post-launch: read a SillyTavern roleplay log against your complaints, flag the messages that show each fault, and trace each one to its cause — a missing or wrong rule, an entry that never fired, the preset, your own messages, or a one-off. Pushes back when the log doesn't support a complaint, then names the next step. See [tutorial §10.7](./tutorial.md#107-post-launch-find-out-why-play-went-wrong-worldforge-postmortem) |
+| `/worldforge apply-corrections` | Apply the Prompt Engineer's corrections that you approve, to the drafts and the export (Phase 5.5) |
 | `/worldforge resync-preset` | Post-launch: regenerate a shipped world's Chat Completion Preset against the current template and block library — preset only, no content changes |
 | `/worldforge convert <source> <target>` | Post-launch: reframe a shipped world into a new build (different protagonist, World Mode, Style Contract, or Core Concept). Produces a new `World_Seed.md` in `<target>`; hand off to `/worldforge skip phase0`. Read-only on `<source>`. (Additional modes and flags — `--brief`, `--rebaseline`, `--then-interview`/`--then-brainstorm` — in [tutorial §8](./tutorial.md#8-converting-a-shipped-world-worldforge-convert).) |
 

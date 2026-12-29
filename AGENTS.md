@@ -39,6 +39,7 @@ The user typed `/worldforge brainstorm`, `/worldforge start`, `/worldforge revis
   - `/worldforge revise` or `/world-forge revise` (with `--freeform`, `--target`, etc.) → Dispatch to `WorldForge-Reviser`
   - `/worldforge convert` or `/world-forge convert` → Dispatch to `WorldForge-Converter`
   - `/worldforge postmortem` or `/world-forge postmortem` → Dispatch to `WorldForge-PostMortem` (read-only play-log fault attribution; writes only its `Drafts/PostMortem_*` findings log and report, plus helper scripts in `_wf_scratch/`). `/worldforge postmortem --close <report>` dispatches the same agent to edit only the report's `## Status` block
+  - `/worldforge apply-corrections` → Show the user the Prompt Engineer's corrections and ask which to apply, then dispatch `WorldForge-Architect` (or `WorldForge-IntimacyArchitect` for intimacy files) and after it `WorldForge-Compiler`; the `-mini` agents for a revision (`workflows/world-forge-construction.md` Phase 5.5). Never edit `Drafts/` or `Export/` yourself
   - `/worldforge resume phase[N]` → Dispatch to the custom agent defined for Phase N (e.g., `WorldForge-Editor` for Phase 3)
 - **If a dispatch or model call fails, never do the phase's work inline.** Retry the
   dispatch; if it stays unavailable, set the Pipeline State Ledger `status` to `BLOCKED`,

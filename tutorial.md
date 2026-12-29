@@ -74,7 +74,7 @@ Each phase is run by a specialized agent. Some phases are conditional, some loop
       v
  PHASE 5 — The Prompt Engineer    → ChatPreset + audit report
       v
- PHASE 5.5 — Manual application   (conditional on audit recommendations)
+ PHASE 5.5 — Apply corrections    (conditional on audit recommendations)
       v
  ✅ READY FOR SILLYTAVERN
 ```
@@ -96,6 +96,7 @@ Each phase is run by a specialized agent. Some phases are conditional, some loop
 | `/worldforge skip phase3.7` | Skip Intimacy Auditor (no intimate content) |
 | `/worldforge revise` | Post-launch surgical edits to a shipped world (UID-preserving, scope-locked) |
 | `/worldforge revise --brainstorm` | Post-launch diagnostic: when something feels off but you can't name what to revise — runs the Brainstormer to locate the concern first, then the Reviser scopes it (see Section 9) |
+| `/worldforge apply-corrections` | After Phase 5: apply the corrections you approve to the drafts and the export |
 | `/worldforge resync-preset` | Post-launch: refresh a shipped world's Chat Completion Preset against the current template + block library |
 | `/worldforge audition` | Post-launch, read-only: probe how one character would behave in one scene under named conditions — returns YES / NO / IT DEPENDS with a trace, changes nothing (see Section 10.6) |
 | `/worldforge audition --save` | Same as above, but also writes the result to `Drafts/Audition_[Char]_[slug].md` as a durable record |
@@ -302,11 +303,13 @@ The Prompt Engineer does two things in parallel:
 1. **Audits the Compiler's output** (read-only on `Export/`). Reviews every lorebook entry for position correctness, injection order, keyword coverage, and budget risk. Reviews every character card for system_prompt, post_history_instructions, and depth_prompt correctness. Cross-checks card behavioral mandates against arc CHARACTER_STATE entries to prevent drift.
 2. **Authors the Chat Completion Preset** — the file SillyTavern loads as the model's runtime prompt configuration. For each block (Main Prompt, Deep Think, Arc Guardian, Lore Integration, Spatial Awareness, Sensory Embodiment, Formatting, Jailbreak, plus optional/conditional blocks), the agent writes world-specific content per a Block Selection Rationale that names the world's likely runtime failure modes.
 
-The audit report is structured as numbered sections — for Lucifer, position logic review (table of all 22 World Lorebook entries verified), keyword coverage audit, card-lorebook consistency audit, Block Selection Rationale, and a sign-off. If the audit finds runtime risks, the recommendations land in **Sections 7 and 8** of the report as plain-text instructions for manual application — the Prompt Engineer never modifies its own audit subject.
+The audit report is structured as numbered sections — for Lucifer, position logic review (table of all 22 World Lorebook entries verified), keyword coverage audit, card-lorebook consistency audit, Block Selection Rationale, and a sign-off. If the audit finds runtime risks, the recommendations land in **Sections 7 and 8** of the report as numbered corrections (`C1`, `C2`, …) — the Prompt Engineer never modifies its own audit subject.
 
-### Phase 5.5: Manual application — *conditional*
+### Phase 5.5: Apply corrections — *conditional*
 
-If the Prompt Engineer's audit produced recommendations in Sections 7 or 8, the user opens each named file, applies the corrections, and saves. The pipeline is complete only after this step.
+If the audit has corrections in Sections 7 or 8, run `/worldforge apply-corrections`. You see each correction with its current and new value, and choose all, some, or none; you can also reword one. The Architect puts the approved ones in the drafts, then the Compiler puts them in the export and runs the validator. Nothing is applied without your approval.
+
+You can still edit the `Export/` files by hand. If you do, make the same change in `Drafts/`: later revisions work from the drafts and would undo a fix made only in the export.
 
 For Lucifer, the audit ended `Status: COMPLETE`, so no Phase 5.5 was needed. The Export/ directory was ready for SillyTavern import as-is.
 
@@ -356,7 +359,7 @@ You are ready to roleplay.
 - **Phase 1 paused with UNRESOLVED_QUESTIONS.md.** This is the Refiner finding gaps. Read the file, answer the questions in your World Seed, then `/worldforge resume phase1`. Do not skip — gaps propagate forward and produce broken cards.
 - **Phase 3 looped three times without improvement.** The Editor escalates to you. The problem is usually in the Master Design, not the Architect's execution. Re-examine the Master Design's relevant section.
 - **Auditor flagged a Critical failure that ties to the Master Design itself.** Sometimes the bug is structural — an arc's exit trigger doesn't causally connect to the next arc's entry; a character's substrate forbids a behavior the world wants in scene. The fix is to update the Master Design and re-run from Phase 2, not to patch the symptom in the drafts.
-- **Phase 5 audit ended "AUDIT COMPLETE — N manual corrections required."** Phase 5.5 is not optional in this case. Open each Export/ file named in the audit, apply the recommended corrections, save. Only then is the world ready.
+- **Phase 5 audit ended "AUDIT COMPLETE — N corrections awaiting approval."** Decide on each one before importing: run `/worldforge apply-corrections` and approve or decline.
 - **Forgot to paste `User.md` into the persona Description field.** SillyTavern will run the world without it, but NPCs will react oddly to `{{user}}` in opening turns until a Tier 2 keyword fires. Always paste the persona description before starting a chat.
 - **Unfamiliar files in Samples/.** Lucifer's Drafts/ has 27 files because the world has four arcs, two character cards, full intimacy specification, and went through three Editor rounds and two rounds for each auditor. A simpler world produces fewer files. The structure is the same; the volume scales with the world.
 
