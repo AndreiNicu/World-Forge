@@ -13,6 +13,18 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Injection map lists the mentioned-characters block (#146)
+
+The SillyTavern fork can now inject the profile of a temporary NPC who is part of the cast and is
+mentioned while outside the scene (AndreiNicu/SillyTavern#128).
+
+### Changed
+- `contracts/WORLD_FORGE_SYNC.md` §9 has a row for `<mentioned_characters>`
+  (`world_forge_scene_mentioned`), at depth 4 after the scene state. Informative only: no payload
+  changed and the pipeline has nothing new to emit.
+
+---
+
 ## 2026-12-29 — Fewer needless Phase 5 corrections and reads (#147)
 
 A full test run of the branch below showed Phase 5 recommending `matchWholeWords: true` where it changes
