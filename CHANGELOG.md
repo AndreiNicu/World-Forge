@@ -13,6 +13,20 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — One denied command no longer reads as "no shell"
+
+A mini-Compiler run (R1 on A_Dark_World) checked for the scripts folder with `Test-Path`, was denied, and
+then stopped using the shell, although its `python` commands were allowed.
+
+### Changed
+- **Script rules** in `agent_roles/04_The_Compiler.md`, `agent_roles/05_The_Prompt_Engineer.md`, both
+  their minis and `agent_roles/PostMortem/00_The_PostMortem_Analyst.md`: never test whether `_wf_scratch/` exists (writing a file there creates it), and after a
+  denial go to an allowed `python` form instead of reporting that no shell is available.
+
+**Existing world projects:** copy the five updated specs over. Permissions did not change.
+
+---
+
 ## 2026-12-29 — Keyword entries stay loaded through a scene
 
 The pipeline wrote `scan_depth: 50` on every lorebook, but SillyTavern does not read that field. Entries
