@@ -13,6 +13,18 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Injection map lists the mentioned-characters block (#146)
+
+The SillyTavern fork can now inject the profile of a temporary NPC who is part of the cast and is
+mentioned while outside the scene (AndreiNicu/SillyTavern#128).
+
+### Changed
+- `contracts/WORLD_FORGE_SYNC.md` §9 has a row for `<mentioned_characters>`
+  (`world_forge_scene_mentioned`), at depth 4 after the scene state. Informative only: no payload
+  changed and the pipeline has nothing new to emit.
+
+---
+
 ## 2026-12-29 — One denied command no longer reads as "no shell"
 
 A mini-Compiler run (R1 on A_Dark_World) checked for the scripts folder with `Test-Path`, was denied, and
