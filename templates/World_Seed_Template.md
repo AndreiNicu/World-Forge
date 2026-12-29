@@ -237,6 +237,8 @@ For each character with a cycle:
 
 **Identity & Role:** [Who is {{user}} in this world? Name, title, function, public face vs. private reality.]
 
+**Household & Close Family:** [Which characters does {{user}} live with? Which are a parent, child, sibling, spouse or partner? Name each with the tie, or write "none". Goes into the always-on persona description, so the model knows it from the first message.]
+
 **Hidden Layer:** [What does {{user}} want that they will not admit to themselves or others? What are they running from?]
 
 **The Contradiction:** [What action of {{user}}'s contradicts what they claim to be? The gap between self-image and behavior is where character lives.]
@@ -735,7 +737,7 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 
 **Scan depth:** 50 for all lorebooks
 **Token budget:** 2048 for arc lorebooks; 3000 for world and character lorebooks
-**Recursive scanning:** No
+**Recursion:** set per entry by the Compiler (SillyTavern has no per-lorebook switch)
 
 **SillyTavern usage note:** In the lorebook editor, enable the World group, character lorebook groups, and character intimacy profile groups (where applicable) permanently. Swap arc groups (and arc intimacy register groups) when the story advances — enable Arc 2 and disable Arc 1, and so on. Only one arc lorebook active at a time.
 

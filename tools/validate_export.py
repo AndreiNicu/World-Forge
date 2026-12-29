@@ -44,6 +44,9 @@ Checks the failure modes that slip past "the JSON parses":
                 WORLD_PULSE or the intimate rule entries, all of which keeps an entry from
                 loading; any others outside intimacy entries are listed for a second look,
                 except cast pair entries, "NPC — A (Relationship to B)" waiting for B's name
+              - recursion flags (check_recursion, WARN): constant entries need
+                preventRecursion, intimacy and cast pair entries need both flags, or fired
+                entries load others that nobody in the chat mentioned
               - any [[DICE_TABLES]] entry (DICE_ORACLE §2/§3) is WARN-only (optional,
                 degrades gracefully): at most one per file; carrier is enabled
                 (disable:false) so the Dice tab sees it; content parses as a JSON object
@@ -465,6 +468,34 @@ def check_secondary_keys(entries, warn):
              f"{some(others)}; empty `keysecondary` unless that is intended {rule}")
 
 
+def check_recursion(entries, warn):
+    """WARN on entries whose text can load others, or that others' text can load.
+
+    SillyTavern scans the text of fired entries for more keys by default (global setting).
+    """
+    leaking, reachable = [], []
+    for entry in entries.values():
+        if not isinstance(entry, dict) or entry.get("disable"):
+            continue
+        name = str(entry.get("comment") or entry.get("uid"))
+        npc = NPC_COMMENT_RE.match(name)
+        pair = (npc and entry.get("selective") and entry.get("selectiveLogic") == 0
+                and waits_for_other(npc.group(2), _keys(entry, "keysecondary")))
+        isolated = pair or PROFILE_RE.match(name) or INTIMATE_LABEL_RE.search(name)
+        if (entry.get("constant") or isolated) and not entry.get("preventRecursion"):
+            leaking.append(name)
+        # A constant entry is always loaded, so nothing is gained by shielding it.
+        if isolated and not entry.get("constant") and not entry.get("excludeRecursion"):
+            reachable.append(name)
+    rule = "(Compiler, Recursion flags)"
+    if leaking:
+        warn(f"{len(leaking)} always-on, intimacy or cast pair entries can load other entries through "
+             f"their own text: {some(leaking)}; set preventRecursion true {rule}")
+    if reachable:
+        warn(f"{len(reachable)} intimacy or cast pair entries can be loaded by another entry's text "
+             f"instead of chat: {some(reachable)}; set excludeRecursion true {rule}")
+
+
 def _check_dice_turns(turns, where, warn):
     """WARN if a DICE_ORACLE 'turns' duration (§3.6) is present but not a positive int.
 
@@ -793,6 +824,7 @@ def check_lorebook(data, fail, info=None, warn=None):
             if days is not None:
                 info.setdefault("calendar_days", []).append(days)
         check_secondary_keys(entries, warn)
+        check_recursion(entries, warn)
         if len(dice_tables) > 1:
             warn(f"{len(dice_tables)} [[DICE_TABLES]] entries in one lorebook - the Dice tab "
                  "uses the first and ignores the rest (DICE_ORACLE §2)")
@@ -944,6 +976,8 @@ STANDING_ENTRY_RE = re.compile(
     r"(?:WORLD_PULSE|INTIMATE_SCENE_TYPES|INTIMATE_HARD_RULES|EROTIC_LEXICON)(?![a-z])")
 # Intimacy entries are meant to have a second condition; check_people looks at theirs.
 INTIMATE_NAME_RE = re.compile(r"INTIMA(?:TE|CY)", re.I)
+# Only the Intimacy Architect's own labels: "Anna — Intimacy and Trust" is ordinary lore.
+INTIMATE_LABEL_RE = re.compile(r"INTIMA(?:TE|CY)_|_INTIMA(?:TE|CY)|EROTIC_LEXICON")
 
 
 def stated_age(content, name):

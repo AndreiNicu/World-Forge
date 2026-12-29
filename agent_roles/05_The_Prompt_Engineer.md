@@ -156,6 +156,7 @@ Review the combined token load of entries likely to fire simultaneously. Identif
 - Which entries are likely to co-fire in typical scenes (e.g., an NPC profile + an ARC NPC_SHIFT + a TENSION entry)
 - Whether their combined token cost is within the lorebook's `token_budget`
 - Which entries are missing `ignoreBudget: true` that should have it (ARC_STATE entries especially)
+- Which constant entries lack `preventRecursion: true`, and which intimacy or cast pair entries lack either recursion flag (Compiler, **Recursion flags**): their text can load entries nobody in the chat mentioned
 - Whether any non-critical entries should have reduced content to preserve budget for critical entries
 
 ---

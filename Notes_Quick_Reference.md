@@ -89,7 +89,10 @@ Source: Notes §5.2 key-meanings table.
 - `probability` + `useProbability` — stochastic activation gate (probability ignored when
   `useProbability` is false).
 - `excludeRecursion` / `preventRecursion` / `delayUntilRecursion` — WI entries can
-  trigger other entries; these control self-trigger chains.
+  trigger other entries; these control self-trigger chains. Recursion is global and on by
+  default, constants included: `preventRecursion` stops an entry's text from loading others,
+  `excludeRecursion` stops others from loading it. The lorebook-level `recursive_scanning`
+  field is not read.
 - `group` / `groupOverride` / `groupWeight` / `useGroupScoring` — one-winner-per-group
   conflict resolution among co-activated entries, constants included. Never a label: leave
   `group` as `""` unless the entries are deliberately one-of-many.

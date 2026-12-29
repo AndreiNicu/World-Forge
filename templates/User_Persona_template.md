@@ -47,7 +47,7 @@ This text is injected as a system message every turn while this persona is activ
 
 --- BEGIN PERSONA DESCRIPTION ---
 
-[Identity & Role — 1–3 sentences]
+[Identity & Role — 1–3 sentences, including who in the cast {{user}} lives with or is closely related to]
 
 [Physical signature in compact prose — 1–3 sentences]
 
@@ -75,6 +75,8 @@ The in-world name, the public role or function, and what people see when they lo
 Source: World Seed § 3 (Identity & Role) and § 3 (The Contradiction) — distilled, not copy-pasted.
 
 Example pattern: *"`{{user}}` is [Name] — [public role / position / function]. [What people see / how `{{user}}` presents on first contact]."*
+
+**Household and close family (mandatory when there are any).** One clause naming each cast member `{{user}}` lives with, and any parent, child, sibling, spouse or partner in the cast, with the tie: *"lives at 14 Alder Street with his mother, Anna Johansson"*. The lorebook's relationship entries wait for a keyword; until one fires, the model may write his mother as a neighbor, and the chat history then keeps it that way. State the tie, not the feelings about it. If the tie is a secret, say who knows it or leave it out.
 
 ### Physical Signature (1–3 sentences, mandatory if the world has visual scenes)
 The minimum physical anchor an NPC could clock at a glance: build, distinguishing features, dress register, sensory signature. Compact prose. The full anatomical breakdown belongs in the Tier 2 lorebook physical entry, not here.
@@ -110,7 +112,7 @@ If the Architect cannot fit the protagonist into 150 words, the content is wrong
 ## 6. ARCHITECT'S DRAFTING WORKFLOW
 
 1. Read World Seed § 3 (the Protagonist section) completely.
-2. Distill Identity & Role from § 3's "Identity & Role" and "The Contradiction" — pick the surface the world sees, not the interior.
+2. Distill Identity & Role from § 3's "Identity & Role" and "The Contradiction" — pick the surface the world sees, not the interior. Add the household and close-family clause (§ 4).
 3. Distill Physical Signature from § 3's "Protagonist Physical Description" — one or two compact sentences capturing build, signature feature, dress, sensory cue. Do **not** copy the full anatomical paragraph; that lives in the Tier 2 lorebook.
 4. Decide whether Powers/Limits/Hidden Layer belongs in the persona description (see § 4 above). If yes, one or two sentences. If no, omit.
 5. Verify the assembled block is third-person reference, not directive ("Andrei is …", not "You are …" or "Always …").
@@ -141,4 +143,4 @@ The Refiner determines this case during Phase 1. If § 3 of the World Seed has n
 | **Consumed by** | LLM, every turn | LLM, when keys match |
 | **Configured in ST via** | Paste into Persona Description field | Link to Lorebook field on the persona |
 
-If content lives in both, prefer the lorebook. The persona description should be the smallest viable identity anchor — anything that can wait for a key to fire belongs in the lorebook.
+If content lives in both, prefer the lorebook. The persona description should be the smallest viable identity anchor — anything that can wait for a key to fire belongs in the lorebook. Household and close family cannot wait.

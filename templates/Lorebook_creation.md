@@ -45,6 +45,7 @@ KEY FIELD RULES:
 - "selectiveLogic": 0 = AND ANY (fires if any secondary key present), 1 = NOT ALL, 2 = NOT ANY (fires only if no secondary keys match), 3 = AND ALL.
 - "useProbability": false for entries that should always fire when triggered. true only for stochastic entries where probability < 100.
 - "ignoreBudget": true for ARC_STATE / SANDBOX_STATE and critical CONSTANT entries that must never be omitted. false for standard entries.
+- "preventRecursion": true on every constant entry; "excludeRecursion" and "preventRecursion": true on every intimacy entry and cast pair entry; both false on the rest. SillyTavern scans fired entries for more keys by default, so an always-on entry that names the cast would otherwise load their profiles. The lorebook-level "recursive_scanning" field is not read and protects nothing.
 - "disable": false for all active entries. Do NOT use "enabled: true" — the correct field is "disable: false".
 - "group": leave as "". This is NOT a label for the editor: entries that share a group compete, and SillyTavern keeps only one of them per turn. Set it only for entries that are deliberately one-of-many (e.g., alternative rumors).
 - "depth": only relevant when position = 4. How many messages from the bottom of chat history to inject.

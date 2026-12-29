@@ -718,6 +718,7 @@ Budget/probability/recursion keys:
   - always active pattern (depending on conversion mode/source semantics).
 - excludeRecursion/preventRecursion/delayUntilRecursion:
   - controls recursive WI scans and self-trigger chains.
+  - recursion is a global setting (`world_info_recursive`), on in SillyTavern's default settings file. The text of every entry that fires, constant ones included, is scanned for more keys unless that entry has `preventRecursion`. The lorebook-level `recursive_scanning` field is not read from a World Info file.
 
 Grouping and conflict-resolution keys:
 
