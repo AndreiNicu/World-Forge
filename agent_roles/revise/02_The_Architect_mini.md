@@ -157,3 +157,14 @@ Append to the Revision Log entry in `Drafts/Master_Design.md`:
 
 **Status: R2_COMPLETE — Proceed to Phase R2.5 (if intimacy scope) or R3 (mini-Editor)**
 ```
+
+---
+
+## 6. APPLYING APPROVED CORRECTIONS (Phase R5.5)
+
+When dispatched for `/worldforge apply-corrections`, follow the parent's Section 11 (`agent_roles/02_The_Architect.md`; read that section only). Differences:
+
+- The audit is `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md`, Section 7.
+- Only files in this revision's confirmed cascade. Return any other as `NOT APPLIED — outside the cascade`.
+- Replace in place (Foundational Rule 8). The corrected passage carries one `<!-- REVISED IN R[N]: … -->` marker.
+- Append the `CORRECTIONS APPLIED TO DRAFTS` block to `Drafts/Revision_R[N]_Report.md`. Do not touch the R2 sign-off.

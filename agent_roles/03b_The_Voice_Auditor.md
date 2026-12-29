@@ -20,7 +20,7 @@
 **Load now:**
 - All Editor-approved files in `Drafts/`
 - `Drafts/Master_Design.md` — Section 11 (Style Contract) specifically; Section 6's `Posture Toward {{user}}` block (Step 3K); Section 9 title for World Mode
-- `World_Seed.md` Section 7b — the user's test scenarios
+- `World_Seed.md` Section 7b only — the user's test scenarios. Search the file for the 7b heading and read from there to the next section heading. Do not read the rest: the Master Design already carries it
 
 **SillyTavern references:** this phase needs none — do not load `Notes_On_functionality.md` or `Notes_Quick_Reference.md`. Voice fidelity is judged against the drafts, not against ST mechanics.
 

@@ -18,7 +18,7 @@ This file is the **router**. It owns the map — pipeline overview, world mode, 
 | 1. Discovery & Planning | `workflows/world-forge-discovery.md` | Brainstorm (optional pre-phase) · 0 Interviewer · 1 Refiner |
 | 2. Drafting | `workflows/world-forge-drafting.md` | 2 Architect · 2.5 Intimacy Architect |
 | 3. Validation | `workflows/world-forge-validation.md` | 3 Editor · 3.5 Voice Auditor · 3.6 Arc Transition Auditor · 3.7 Intimacy Auditor (iterative loop) |
-| 4. Construction | `workflows/world-forge-construction.md` | 4 Compiler · 5 Prompt Engineer · 5.5 Manual Apply |
+| 4. Construction | `workflows/world-forge-construction.md` | 4 Compiler · 5 Prompt Engineer · 5.5 Apply Corrections |
 
 Post-launch operations on shipped worlds are **not build stages** and live in their own workflow files: revise in `workflows/world-forge-revise.md`, convert in `workflows/world-forge-convert.md`, and preset resync + audition + post-mortem + the post-launch routing rules in `workflows/world-forge-postlaunch.md`.
 
@@ -67,6 +67,7 @@ These rules exist because both failure modes below are documented from live runs
    - the current round number for loop phases (from the ledger), so the agent can name its report;
    - the **exact output path(s) from the rule 2 table**, copied verbatim with the round number filled in (e.g. `Drafts/Editor_Critique_[Round 2].md`). Never invent, shorten, or suggest an output filename (no "e.g. `Editor_Report.md`"): the agent follows the dispatch message, and the agent's `permission` map allows only its spec's paths, so an invented name is a denied write;
    - on a loop return, the paths of the reports whose directives it must address;
+   - for `/worldforge apply-corrections`, the audit's path, the approved correction IDs and any rewording by the user, verbatim;
    - any user replies being relayed (rule 5, verbatim).
 
    Do **not** restate, summarize, or add to the spec's rules or checklist (a paraphrased checklist in the dispatch competes with the spec and wins on recency), and do not tell an agent another phase's artifact "could not be written" or may be skipped: a missing artifact fails that phase's gate (rule 2), and the fix is re-dispatching that phase, not briefing the next agent around it.
@@ -140,9 +141,9 @@ These rules exist because both failure modes below are documented from live runs
       v
  PHASE 5: THE PROMPT ENGINEER
  Audits runtime correctness (read-only on Export/) + authors Chat Completion Preset JSON.
- Recommends corrections for any conflicts found — manual user application required.
+ Recommends corrections for any conflicts found — the user approves each one.
       |
-      |-- [Recommendations in Sections 7/8?] --> PHASE 5.5: MANUAL APPLY
+      |-- [Recommendations in Sections 7/8?] --> PHASE 5.5: APPLY APPROVED CORRECTIONS
       v
  ✅ PIPELINE COMPLETE
 ```
@@ -245,6 +246,7 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 | `/worldforge resume phase3.7` | Re-run Intimacy Auditor — Stage 3 (`workflows/world-forge-validation.md`) |
 | `/worldforge resume phase4` | Re-run Compiler — Stage 4 (`workflows/world-forge-construction.md`) |
 | `/worldforge resume phase5` | Re-run Prompt Engineer — Stage 4 (`workflows/world-forge-construction.md`) |
+| `/worldforge apply-corrections` | Apply the Prompt Engineer's corrections that the user approves: drafts first, then the export. Phase 5.5 of a build (`workflows/world-forge-construction.md`), or Phase R5.5 when a revision is waiting on its R5 corrections (`workflows/world-forge-revise.md`). Not for a shipped world with neither pending; use `/worldforge revise`. |
 | `/worldforge status` | Report current phase, round, open blockers — read from the Pipeline State Ledger at the top of `Master_Design.md`, not reconstructed from memory. If a Python runtime is available, also run `python tools/validate_pipeline_state.py <project folder>` and report any ledger/artifact mismatches. |
 | `/worldforge skip phase0` | Begin from Phase 1 (user has written World_Seed.md manually, OR resuming after a Section 1/11 revision bounced from the revise pipeline) — Stage 1 (`workflows/world-forge-discovery.md`) |
 | `/worldforge skip phase2.5` | Skip Intimacy Architect (no intimate content in this world) — recorded as `SKIPPED` in the ledger |
@@ -284,7 +286,7 @@ Checkpoint state is inferred from disk; it is not tracked in the Pipeline State 
 | **Phase 3.7 Critical / Stall** | Intimacy Auditor flags Critical failures, or ledger `3.7` Round > 3 | Relevant Architect revises, re-runs through Editor and Intimacy Auditor |
 | **Phase 3.7 Conflict** | Function/substrate contradiction found | User decides: change substrate, change function, or accept the failure |
 | **Phase 4 Missing Templates** | Template file not found | Add to `templates/`, then `/worldforge resume phase4` |
-| **Phase 5 Audit Recommendations** | Sections 7/8 of `Prompt_Engineer_Audit.md` contain corrections | Open named Export/ files, apply each recommendation manually, save. Pipeline is COMPLETE only after all recommendations are applied. |
+| **Phase 5 Audit Recommendations** | Sections 7/8 of `Prompt_Engineer_Audit.md` contain corrections | Approve or decline each correction, then `/worldforge apply-corrections` applies the approved ones (Phase 5.5); applying by hand also works. Pipeline is COMPLETE only after every correction is applied or declined. |
 | **Dispatch failure** | An agent dispatch/model call fails and retries do not recover it | Ledger `status` → `BLOCKED`; orchestrator halts and reports. Never performed inline (DISPATCH PROTOCOL rule 1). |
 
 ---

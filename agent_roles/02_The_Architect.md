@@ -34,6 +34,7 @@ These rules are hard-fail-on-violation. Every other section of this spec elabora
 **Load on demand (open at the step that needs it — do not preload):**
 - `templates/User_Persona_template.md` — when drafting `Drafts/User.md` (Section 5.5)
 - `Notes_Quick_Reference.md` — when assigning a non-default position or writing a non-DEFAULT Position Rationale (Section 6)
+- `Export/Prompt_Engineer_Audit.md` Sections 7 and 8 — only when dispatched for `/worldforge apply-corrections` (Section 11), which needs only that and the draft files the approved corrections name
 
 **ST runtime questions** (position values, lorebook flags, token budget, prompt assembly order): consult `Notes_Quick_Reference.md` first; open the full `Notes_On_functionality.md` only where this spec names a section or the quick reference does not settle the question.
 
@@ -1304,4 +1305,24 @@ For each behavioral mandate and prohibition in the card's `system_prompt`:
 - [ ] `post_history_instructions` explicitly defers to the active CHARACTER_STATE lorebook entry as the authority for current behavioral register
 
 **Submitting to: The Editor — Phase 3**
+```
+
+---
+
+## 11. APPLYING APPROVED CORRECTIONS (`/worldforge apply-corrections`)
+
+After Phase 5, the user may approve some of the Prompt Engineer's corrections (`workflows/world-forge-construction.md` Phase 5.5). The dispatch message gives you the audit's path, the approved IDs and any wording the user changed. This is transcription, not drafting.
+
+1. **Work only on the approved IDs.** Read each one in the audit's Section 7 or 8. Ignore the others, even if you agree with them.
+2. **Find its draft.** Match a lorebook entry by its comment, in the `Drafts/` file its lorebook was compiled from. Match a card field in `Instructions_[CardName].md` or `Card_[CharName].md`.
+3. **Replace only the named field,** in place, with the recommended value or the user's wording, exactly as given. Leave no copy of the old value. Do not improve the text around it. Update the Position Rationale if a correction changes a position or flag it explains.
+4. **Do not write a correction that breaks a Foundational Rule** (a missing `{{original}}`, engine content in a card, an early-arc rule stated as permanent). Do not repair it yourself either. Return it as `NOT APPLIED` with the reason, so the user can decide again.
+5. **Some corrections have no draft field:** `scanDepth` and the recursion flags are set by the Compiler. Return those as `EXPORT-ONLY`.
+6. **Record the result.** Append this block to `Drafts/Architect_Checklist.md`, below the existing check, and return it as your result:
+
+```
+## CORRECTIONS APPLIED TO DRAFTS ([YYYY-MM-DD])
+- C1 — APPLIED — Drafts/[file], [entry or field]
+- C2 — EXPORT-ONLY — [field]
+- C3 — NOT APPLIED — [reason]
 ```

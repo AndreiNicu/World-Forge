@@ -25,6 +25,44 @@ mentioned while outside the scene (AndreiNicu/SillyTavern#128).
 
 ---
 
+## 2026-12-29 — Fewer needless Phase 5 corrections and reads (#147)
+
+A full test run of the branch below showed Phase 5 recommending `matchWholeWords: true` where it changes
+nothing, and two phases reading files they did not need.
+
+### Changed
+- **Whole-word matching.** `agent_roles/05_The_Prompt_Engineer.md` now states that SillyTavern's global
+  setting is on by default, so a single-word keyword cannot fire inside a longer word, and no longer
+  recommends the per-entry flag. The setup steps (`README.md`, `tutorial.md`,
+  `workflows/world-forge-construction.md`, `agent_roles/04_The_Compiler.md`) ask the user to keep the
+  setting on. Both Notes files state the default.
+- **Smaller reads.** The Prompt Engineer runs `tools/validate_export.py` without reading its source. The
+  Voice Auditor and its mini read only Section 7b of the World Seed.
+
+---
+
+## 2026-12-29 — Approved corrections can be applied for you (#140)
+
+Phase 5.5 made the user edit `Export/` JSON by hand, even for a keyword. Nobody was told to change
+`Drafts/` as well, so a later revision of the same entry could undo the fix.
+
+### Added
+- **`/worldforge apply-corrections`.** The user approves, declines or rewords each correction. An Architect
+  puts the approved ones in the drafts, then the Compiler puts them in the export, keeps every UID and
+  runs the validator. Works after Phase 5 and after a revision's R5. New sections in
+  `agent_roles/02_The_Architect.md`, `04_The_Compiler.md`, `06_The_Intimacy_Architect.md` and their minis.
+
+### Changed
+- The Prompt Engineer numbers its corrections (`C1`, `C2`, …) and stays read-only on cards and lorebooks.
+- Phase 5.5 is done when every correction is applied or declined. Applying by hand still works; the
+  instructions now say to change the drafts too.
+- `CLAUDE.md` principle #3, the workflows, `AGENTS.md`, `README.md`, `tutorial.md` and the Kilo wiki match.
+
+**Existing world projects:** copy the updated specs and workflows over. Permissions did not change. Audits
+without numbers still work.
+
+---
+
 ## 2026-12-29 — One denied command no longer reads as "no shell"
 
 A mini-Compiler run (R1 on A_Dark_World) checked for the scripts folder with `Test-Path`, was denied, and
