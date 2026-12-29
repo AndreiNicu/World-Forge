@@ -150,9 +150,9 @@ Use **SillyTavern's message numbers** everywhere so the user can jump straight t
 
 Your read and search tools are enough for most logs. Use a script when they are not: a `.jsonl` line the reader truncates, a message index over a very large file, or a count across the whole log.
 
-- **Write the script to `_wf_scratch/` in the project folder** (e.g. `_wf_scratch/read_chunk.py`). Never `Drafts/`, `Export/`, the log's folder, or a temp folder; your write permission denies them.
+- **Write the script to `_wf_scratch/` in the project folder** (e.g. `_wf_scratch/read_chunk.py`). Never `Drafts/`, `Export/`, the log's folder, or a temp folder; your write permission denies them. Never test whether `_wf_scratch/` exists (`Test-Path`, `ls`, `mkdir` are all denied): writing a file there creates it.
 - **Run it as exactly `python _wf_scratch/<name>.py`** (arguments may follow, e.g. the log path and a message range), one command per call. PowerShell variables, here-strings, pipes into `python -`, and cmdlets are denied.
-- **A script run or a `python -c` one-liner shows the user an approval prompt.** That is not a denial: wait for the answer. If it is declined, finish with your read and search tools rather than retrying in another form. A denied command means the form is wrong, not that the shell is unavailable.
+- **A script run or a `python -c` one-liner shows the user an approval prompt.** That is not a denial: wait for the answer. If it is declined, finish with your read and search tools rather than retrying in another form. A denied command means the form is wrong, not that the shell is unavailable. After a denial, the next command you run is the `python` form above. Never report that you have no shell or no scripts because one command was denied.
 - **A script opens the log and the world's files read-only.** It prints its result, or writes it to `_wf_scratch/` as UTF-8. Write the findings log and the report with your file tools, never from a script.
 - **The chunk rule still holds.** A script prints one chunk of message text at a time. An index or a count over the whole log is fine; dumping the whole log is not. A script can find messages, but you still read each chunk: a keyword search does not count as scanning it.
 
