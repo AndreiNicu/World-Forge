@@ -314,6 +314,7 @@ behavior on them. "Depth N" means N chat messages from the end.
 | --- | --- | --- | --- |
 | Before the chat messages | — | Chat recap (`npcmem_recap`), at `BEFORE_CHAT`, a position this fork adds | When the chat has a stored recap |
 | Depth 4 | Card `depth_prompt` (default depth); `TENSION` / `WORLD_PULSE` when set to 4 | `<scene_state>` (`world_forge_scene`), including any body-cycle line | When scene injection is on and there is scene data, at the user's interval (default: every turn) |
+| Depth 4, after the scene state | — | `<mentioned_characters>` (`world_forge_scene_mentioned`): profiles of temporary NPCs the user made part of the cast | When scene injection is on and one of the last messages (World Info scan depth) names one who is not in the scene; ignores the scene block's interval. In a group, only for the card that voices the NPCs |
 | Depth 3 | `TENSION` / `WORLD_PULSE` when set to 3 | — | — |
 | Depth 2 | `TENSION` / `WORLD_PULSE` when set to 2 | NPC memory block (`npc_memory`) | When there is something to say about the relevant NPCs |
 | Depth 1 | — | `<dice_oracle>` (`world_forge_dice`) | While any result is kept |
