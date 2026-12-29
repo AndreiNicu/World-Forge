@@ -146,7 +146,7 @@
             "name": "Lore Integration — Blueprint Thinking",
             "system_prompt": false,
             "role": "system",
-            "content": "[REPLACE: World-specific Lore Integration. Must include: synthesize don't recite, contextual relevance filter, physical description as implication (show through action not measurement), psychological lore drives behavior through action, anti-repetition tracking with this world's specific anchors (vary physical anchors, rotate sensory focus, never identical phrasing within 5 responses), show trauma/arc-state/world-mechanics through behavior. Include this world's specific lorebook vocabulary as anti-recitation examples.]",
+            "content": "[REPLACE: World-specific Lore Integration. Must include: synthesize don't recite, contextual relevance filter, physical description as implication (show through action not measurement), psychological lore drives behavior through action, anti-repetition tracking against the last five replies (no reused sentence shape, gesture, prop action, or comparison; signature words are not a quota; sample lines are never reused), show trauma/arc-state/world-mechanics through behavior. Include 3-5 examples from this world's lore pairing a fact with how it shows in a scene. Never list phrases, gestures, or props to rotate: the model performs the list.]",
             "forbid_overrides": false,
             "marker": false,
             "injection_position": 0,

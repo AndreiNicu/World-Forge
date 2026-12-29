@@ -13,6 +13,25 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-30 — Presets no longer hand the model a list of props to repeat
+
+Two play logs of one world, on different models, showed one model opening reply after reply on the same
+gesture with the same prop. The preset's anti-repetition rule was part of the cause: it named the world's
+catchphrases and props as things to "rotate among", and the model performed the list. The block library asked
+for that list. The opening rule missed it too, because it only stopped narration openings from repeating.
+
+### Changed
+- **Lore Integration** (`agent_roles/05a_Block_Library.md`, `templates/Chat_Completion_Preset_template.json`):
+  the anti-repetition rule now checks the last five replies, and listing phrases, gestures or props to rotate
+  is forbidden. The 3-5 world examples now pair a lore fact with how it shows in a scene.
+- **Opening Variation:** a movement that opened any of the last five replies cannot open the next one, and the
+  block no longer gives sample props.
+- **`agent_roles/05_The_Prompt_Engineer.md`:** Pass 2 fails a preset block that lists things to rotate, and
+  `/worldforge resync-preset` replaces the old wording in shipped worlds. Blocks already corrected by hand
+  are left alone.
+
+---
+
 ## 2026-12-29 — The Voice Auditor checks who knows what (#122)
 
 In two long playtests, NPCs quoted private scenes they had missed, repeated each other's props, and dropped
