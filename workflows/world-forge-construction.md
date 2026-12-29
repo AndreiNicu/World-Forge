@@ -28,8 +28,8 @@ description: World Forge build Stage 4 — Construction (Phase 4 Compiler, Phase
 - `User.md` — `{{user}}` Persona Description text (passed through from `Drafts/User.md` unchanged; paste-ready for ST persona)
 - All lorebook/register files are prefixed with `[WorldName]_` (the world-name token, as in `[WorldName]_ChatPreset.json`) so a world's whole lorebook set groups together in ST's filename-sorted World Info list (Compiler file-naming convention before Step 5). Cards and `User.md` are not prefixed.
 - `[WorldName]_[ProtagonistName]_Lorebook.json` — Tier 2, {{user}} identity reference
-- `[WorldName]_World_Lorebook.json` — Tier 1, all entries at `position: 0`
-- `[WorldName]_[CharName]_Lorebook.json` — Tier 2, one per character/NPC, all entries at `position: 1`
+- `[WorldName]_World_Lorebook.json` — Tier 1, entries at `position: 0` by default
+- `[WorldName]_[CharName]_Lorebook.json` — Tier 2, one per character/NPC, each entry at the position its draft gives (character entries normally `1`, NPC profiles and cast pairs `0`)
 - `[WorldName]_[CharName]_Intimacy_Profile.json` — Tier 2, one per character/NPC with intimate presence (principal full profiles; roster NPC compact stat blocks may share `[WorldName]_NPC_Intimacy_Roster.json`), all entries at `position: 1`. Compiled from Phase 2.5 drafts when present.
 - `[WorldName]_Arc[N]_Lorebook.json` — Tier 3, one per arc (min 8 entries each, ARC_STATE at `position: 1` with `ignoreBudget: true`, TENSION at `position: 4`) — *arc mode*
 - Tier 3 intimacy register — *arc mode:* `[WorldName]_Arc[N]_Intimacy_Register.json` per arc with intimate beats; *sandbox mode:* a single `[WorldName]_Sandbox_Intimacy_Register.json` (standing INTIMACY_FUNCTION CONSTANT with `ignoreBudget: true`). Compiled from Phase 2.5 drafts when present.

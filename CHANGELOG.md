@@ -13,6 +13,28 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Compiler keeps the draft's entry positions; `order` described correctly
+
+The Architect and Editor put NPC entries before the character card (`position: 0`), but the Compiler
+exported every Tier 2 entry after it (`position: 1`), and the Prompt Engineer expected the same. The
+Compiler, the Prompt Engineer and the lorebook template also said higher `order` appears earlier in the
+prompt. SillyTavern's `world-info.js` gives higher `order` first claim on the budget and places it
+later in the text.
+
+### Fixed
+- `agent_roles/04_The_Compiler.md`: `position` is copied from the draft in every tier. A missing one
+  gets the default and a note in the report; a forbidden one halts. `order` is described correctly.
+- `agent_roles/05_The_Prompt_Engineer.md` §3a–3b: NPC entries belong at `position: 0`, and the order
+  review checks which entries survive a tight budget.
+- `templates/Lorebook_creation.md`, `workflows/world-forge-construction.md`: same corrections.
+
+### Changed
+- `agent_roles/revise/04_The_Compiler_mini.md`: a revision takes `position` from the draft only for the
+  entries it changes. Older exports keep their other NPC entries where they are.
+- `agent_roles/revise/02_The_Architect_mini.md`: new NPC entries default to `position: 0`.
+
+---
+
 ## 2026-12-29 — Prompt assembly corrections and an injection map
 
 A check of the notes against the SillyTavern fork's code (1.20.2) found errors in how they describe

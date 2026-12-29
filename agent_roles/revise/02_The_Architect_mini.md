@@ -62,7 +62,7 @@ When the cascade adds a new file:
 
 **New `Card_[NewName].md`:** Use the parent Architect's card structure exactly. Description in dense literary prose, full anatomical order physical, voice + manner, psychological core, shield, intimacy substrate if applicable. Personality 5–10 words. Scenario one paragraph for Arc 1 entry. First_mes in voice. Mes_example minimum 3 `<START>` blocks. Read 2–3 existing cards in the world first to match register.
 
-**New `Tier2_[NewName]_Entries.md`:** Follow the parent's Tier 2 structure. Physical entry (anatomical order), psychological dimensions entries, relationship entries, voice entry. Every NPC entry states an age (parent §7.E age rule). Trigger keywords per entry, none of them a surname, title or role another character shares. Position 1 default, Position Rationale `DEFAULT` unless overridden with structural justification.
+**New `Tier2_[NewName]_Entries.md`:** Follow the parent's Tier 2 structure. Physical entry (anatomical order), psychological dimensions entries, relationship entries, voice entry. Every NPC entry states an age (parent §7.E age rule). Trigger keywords per entry, none of them a surname, title or role another character shares. Position 1 default for character entries and 0 for NPC entries (parent §7.D–§7.F), Position Rationale `DEFAULT` unless overridden with structural justification.
 
 **New `Instructions_[NewName].md`:** system_prompt starts with `{{original}}` on its own line, then character-specific content. post_history_instructions same. depth_prompt per the Master Design assessment. Style override metadata in `extensions.world_forge.style_override` if Section 11b assigns one — otherwise `null`.
 

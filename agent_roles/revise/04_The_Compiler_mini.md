@@ -80,6 +80,7 @@ UID preservation makes the parent's key/UID parity guard (Foundational Rule 9) a
 - For each entry in the touched markdown:
   - If comment matches existing → keep UID, replace content (or just position/keys/flags if those changed)
   - If comment is new → assign next free UID
+  - `position` comes from the draft (parent Foundational Rule 7) on the entries this revision changes or adds. Worlds built before 2026-12-29 may have NPC entries exported at `position: 1` while their drafts say `0`. Leave the entries this revision does not change where they are, and note the difference in the change report.
 - For each existing entry in JSON not present in the touched markdown:
   - If markdown is the complete source-of-truth for this lorebook (touched in full by the revision) → entry is deleted (rare in revisions; usually only happens if cascade explicitly says so)
   - If markdown was edited in append/in-place mode (the common case) → keep the existing JSON entry untouched
