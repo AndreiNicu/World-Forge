@@ -324,7 +324,7 @@ There are no arc entry/exit triggers, no per-character evolution states, and no 
 
 ### SECTION 10: TECHNICAL SPECIFICATIONS
 - Character card names and functions.
-- Full lorebook list with names, tiers, scan depth, token budgets — **including the Protagonist Lorebook.**
+- Full lorebook list with names, tiers, token budgets — **including the Protagonist Lorebook.**
 - Per-card depth_prompt assessment: for each character card, note whether `data.extensions.depth_prompt` should be populated. Characters who need it: those with complex arc-dependent behavioral patterns (e.g., intimacy responses that shift fundamentally across arcs), strong prose style mandates that are prone to drift in long sessions, or behavioral requirements so numerous that system_prompt + post_history_instructions alone may not hold them in long context. Note the depth_prompt requirement explicitly so the Architect drafts it and the Compiler populates the field.
 - Any special schema requirements.
 - **Intimacy Rendering record (only when Section 8 is in scope).** Record under a `**Intimacy Rendering (Erotic Register):**` line, carried from World Seed Section 8a/8b:

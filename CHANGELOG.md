@@ -13,6 +13,27 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Keyword entries stay loaded through a scene
+
+The pipeline wrote `scan_depth: 50` on every lorebook, but SillyTavern does not read that field. Entries
+used the global setting instead, which is 2 by default, so a person in the room dropped out of the
+prompt after two messages without their name.
+
+### Added
+- **Scan depth table** in `agent_roles/04_The_Compiler.md`: `scanDepth: 6` on NPC, cast pair and keyed
+  intimacy entries, `null` on the rest. The mini-Compiler applies it to lorebooks it rewrites.
+- **Setup step:** set SillyTavern's global Scan Depth to 4. In the Compiler's log, `README.md`,
+  `tutorial.md` and `workflows/world-forge-construction.md`.
+- **`tools/validate_export.py`** warns about NPC and intimacy entries with no depth (`check_scan_depth`).
+
+### Fixed
+- The notes files, templates, Compiler, Prompt Engineer and Post-Mortem Analyst describe which scan depth
+  SillyTavern uses.
+
+**Shipped worlds:** changing the global setting helps at once, without a re-export.
+
+---
+
 ## 2026-12-29 — Small spec fixes from a pipeline audit (#137, #139, #140)
 
 An audited 3-NPC sandbox build found places where one phase asked for something a later phase rejects,

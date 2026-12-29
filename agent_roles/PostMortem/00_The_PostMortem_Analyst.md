@@ -199,7 +199,7 @@ Outcomes: **no element covers the situation** → `SPEC-SILENT`. **An element po
 **3c — Did the spec reach the prompt? (DELIVERY)**
 Open the Export entry that carries the governing element and check it against the log at the flagged messages (`Notes_Quick_Reference.md` §3–4):
 - `constant: true`? Constant entries fire whenever their lorebook is enabled. Skip to the activation check below.
-- Keyed entry: do its `key` / `keysecondary` terms (with `selectiveLogic`, `caseSensitive`, `matchWholeWords`) actually appear in the messages within its `scanDepth` window before the flagged reply? If they can't have matched, the entry never fired. That is a **deterministic** DELIVERY fault, confirmed by one clean instance.
+- Keyed entry: do its `key` / `keysecondary` terms (with `selectiveLogic`, `caseSensitive`, `matchWholeWords`) actually appear in the messages within its scan window before the flagged reply? The window is the entry's `scanDepth` in messages. Where that is `null` it is the user's global Scan Depth setting, 2 unless they changed it, so ask. The lorebook's own `scan_depth` is ignored. If they can't have matched, the entry never fired. That is a **deterministic** DELIVERY fault, confirmed by one clean instance.
 - Flags that can block it: `disable`, `probability` with `useProbability`, `cooldown` / `delay`, an inclusion `group` it can lose.
 - `ignoreBudget: false` on a world with heavy lorebooks: it may have been dropped for budget. You cannot see the budget from the export. Ask the user for their World Info budget and context size, or for the prompt itemization (below).
 - Arc mode: was the lorebook for the arc the log was in actually the active one? Ask if the user hasn't said. The wrong arc lorebook, or none, is the most common delivery fault in arc worlds, and it is a user operation, not a revision.
@@ -245,7 +245,7 @@ If the user **disputes** a verdict, re-examine the specific messages they cite. 
 ### Step 6 — Route every complaint to its door
 
 - **CONFIRMED · `SPEC-SILENT` / `SPEC-WRONG`**: a **revise handle**. Name the file, the element, and the kind of change, as a recommendation ("Arc 2's CHARACTER_STATE for Marcus has no money trigger; add one tying the debt to any mention of payment"). You do not pick the scope type; the Reviser does.
-- **CONFIRMED · `DELIVERY`**: either a revise handle (keys, scan depth, or flags on a specific entry), or a **settings fix the user applies** (activate the right arc lorebook, raise the World Info budget, enable the lorebook for this chat). Label which. A settings fix is not a revision.
+- **CONFIRMED · `DELIVERY`**: either a revise handle (keys, scan depth, or flags on a specific entry), or a **settings fix the user applies** (activate the right arc lorebook, raise the World Info budget or the global Scan Depth, enable the lorebook for this chat). Label which. A settings fix is not a revision.
 - **CONFIRMED · `ENGINE`**: `/worldforge resync-preset` when a preset block is missing or outdated; a revise handle for a depth-anchored reinforcement when it's recency drift; a model note when the model changed.
 - **USER-DRIVEN**: no handle. The explanation and the counter-evidence.
 - **ISOLATED**: no handle. "Watch for recurrence."

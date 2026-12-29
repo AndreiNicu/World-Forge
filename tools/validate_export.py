@@ -44,6 +44,9 @@ Checks the failure modes that slip past "the JSON parses":
                 WORLD_PULSE or the intimate rule entries, all of which keeps an entry from
                 loading; any others outside intimacy entries are listed for a second look,
                 except cast pair entries, "NPC — A (Relationship to B)" waiting for B's name
+              - scan depth (check_scan_depth, WARN): NPC, cast pair and keyed intimacy
+                entries carry their own scanDepth; null means the global setting, which is
+                2 messages by default
               - recursion flags (check_recursion, WARN): constant entries need
                 preventRecursion, intimacy and cast pair entries need both flags, or fired
                 entries load others that nobody in the chat mentioned
@@ -468,6 +471,22 @@ def check_secondary_keys(entries, warn):
              f"{some(others)}; empty `keysecondary` unless that is intended {rule}")
 
 
+def check_scan_depth(entries, warn):
+    """WARN on entries that would drop out mid-scene at SillyTavern's default scan depth."""
+    short = []
+    for entry in entries.values():
+        if not isinstance(entry, dict) or entry.get("disable") or entry.get("constant"):
+            continue
+        name = str(entry.get("comment") or entry.get("uid"))
+        if (NPC_COMMENT_RE.match(name) or PROFILE_RE.match(name) or INTIMATE_LABEL_RE.search(name)) \
+                and entry.get("scanDepth") is None:
+            short.append(name)
+    if short:
+        warn(f"{len(short)} NPC or intimacy entries have no `scanDepth`, so SillyTavern looks for their "
+             f"keys in the last 2 messages unless the user raised the setting: {some(short)}; set 6 "
+             "(Compiler, Scan depth)")
+
+
 def check_recursion(entries, warn):
     """WARN on entries whose text can load others, or that others' text can load.
 
@@ -824,6 +843,7 @@ def check_lorebook(data, fail, info=None, warn=None):
             if days is not None:
                 info.setdefault("calendar_days", []).append(days)
         check_secondary_keys(entries, warn)
+        check_scan_depth(entries, warn)
         check_recursion(entries, warn)
         if len(dice_tables) > 1:
             warn(f"{len(dice_tables)} [[DICE_TABLES]] entries in one lorebook - the Dice tab "

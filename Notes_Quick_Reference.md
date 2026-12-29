@@ -86,6 +86,8 @@ Source: Notes §5.2 key-meanings table.
 - `key` / `keysecondary` + `selective` + `selectiveLogic` — primary triggers and AND/NOT
   secondary logic.
 - `scanDepth` / `caseSensitive` / `matchWholeWords` — match strictness and window.
+  `scanDepth` counts messages back; `null` means the global setting (2 by default). The
+  lorebook-level `scan_depth` and `token_budget` fields are not read.
 - `probability` + `useProbability` — stochastic activation gate (probability ignored when
   `useProbability` is false).
 - `excludeRecursion` / `preventRecursion` / `delayUntilRecursion` — WI entries can
