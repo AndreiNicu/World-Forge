@@ -201,7 +201,7 @@ Fill in every section below. Delete instructional text in brackets before submit
 
 **Physical description (anatomical order):** [Face and lips, hair, eyes, body, movement and posture, sensory signature.]
 
-**Voice and manner:** [Sentence length, vocabulary, accent if any, what they never say directly. A sample line in their actual voice if you can.]
+**How people receive them:** [What others notice and assume when the new `{{user}}` enters or speaks. Not how they talk: you write those lines in play.]
 
 **Posture toward the new `{{user}}`:** *(all four fields — this block regenerates in full, because every field in it is computed against a specific protagonist: who does not defer is a stance toward* this *person, what is losable names* their *attachments, and the boundary is your line for* this *character. A posture carried over from the source aims the world's opposition at someone who is no longer in the story. Leaving it blank does not give you a neutral world — the model's trained disposition fills the gap with deference.)*
 

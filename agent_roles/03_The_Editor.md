@@ -294,7 +294,7 @@ When `World Mode` is `sandbox`, the Tier 3 lorebook has no ARC_STATE. Validate t
 
 - [ ] The `content` field contains a literal `**Standing Situation:**` header, then a literal `**Tonal Mandate (binding behavioral directive — applies to every response):**` header, in that order. Missing either, or wrong order = hard reject.
 - [ ] Standing Situation describes the world's persistent premise + genre tag, {{user}}'s standing/power, and the power-fantasy/experience contract (how the world treats {{user}} by default). Missing any = hard reject.
-- [ ] **Who knows what.** List every secret, hidden identity, foreknown event and concealed power in the Master Design. For each, SANDBOX_STATE states who knows it, what everyone else believes instead, and the scope of any exception. Then check the other always-on surfaces (each card's `scenario` and `first_mes`, `User.md`): one that states the secret without saying who knows it = hard reject. So is a rule that covers only the time *after* an event ("only Mara remembers") and leaves out who knows *before* it. If the world has no secrets, say so in the critique.
+- [ ] **Who knows what.** List every secret, hidden identity, foreknown event and concealed power in the Master Design. For each, SANDBOX_STATE states who knows it, what everyone else believes instead, and the scope of any exception. Then check the other always-on surfaces (every constant `WORLD_PULSE`, each card's `scenario` and `first_mes`, `User.md`): one that states the secret without saying who knows it = hard reject. So is a rule that covers only the time *after* an event ("only Mara remembers") and leaves out who knows *before* it. If the world has no secrets, say so in the critique.
 - [ ] Tonal Mandate contains 4–8 bulleted directives, each using imperative language (resist, dominates, never default to, dwells on, elides, do not, must, never, always). Fewer than 4, or descriptive-only bullets = hard reject.
 - [ ] Tonal Mandate includes the **aliveness directives** — at minimum: NPCs pursue their own agendas / may initiate, the world reacts to and remembers {{user}}, and the world is never frozen waiting for {{user}}. Missing the aliveness contract = hard reject (a sandbox without it plays as an inert menu).
 - [ ] Tonal Mandate names the **live scene types** (the model's bias menu). Missing = hard reject.
@@ -817,7 +817,7 @@ The rule the Architect authors against is Section 7's **"THE TIER 2 PROTAGONIST 
 
 Read every entry's `content` field. Hard reject on any of:
 
-- [ ] **A behavioral mandate with `{{user}}` (or the protagonist's name) as the acting subject** in the imperative or the generalizing present-of-habit, stated as what happens rather than as what others observe. *"Andrei goes still under pressure and lets the silence work."* *"He never raises his voice."* *"Andrei deflects with humour when the subject turns personal."*
+- [ ] **A behavioral mandate with `{{user}}` (or the protagonist's name) as the acting subject** in the imperative or the generalizing present-of-habit, stated as what happens rather than as what others observe. *"Andrei goes still under pressure and lets the silence work."* *"He never raises his voice."* *"Andrei deflects with humour when the subject turns personal."* Hedging does not change the class: *"Andrei tends to…"* and *"usually…"* are the same mandate, and belong here rather than in 5.7c.
 - [ ] **A trigger-response pair with `{{user}}` as the responder** — any "when X happens, `{{user}}` does Y" / "if pressed, he Zs" construction. This is the exact structure the pipeline authors into `{{char}}` cards; in a card it is correct, here it makes the model write the player's turns.
 - [ ] **Dialogue-style or voice prescription for `{{user}}`** — speech patterns, diction, accent, verbal tics, sentence rhythm, what they say or how they say it.
 - [ ] **Second-person or "you are" framing** anywhere in the entry.
@@ -980,5 +980,5 @@ Post-history: [checklist results + word count]
 
 - **Intimacy age gate & Erotic Register (Step 4.9; only when intimacy drafts are present): every character / NPC / protagonist with intimate substrate has a stated age of 18+ and is adult in body and manner (unconditional, every register); `Erotic register:` line present and correct in every `INTIMACY_FUNCTION`; at `explicit` / `pornographic` — `EROTIC_LEXICON` present with sample lines verbatim against the Master Design, evasion rules present with both counter-guardrails, intimate anatomy authored for every intimate character, no banned stand-in in any intimacy draft, no rule contradicting the register or an Indulgence function; at `restrained` — no lexicon and no evasion rules; `unstated` — no register material present**
 
-**Status: APPROVED — Proceed to Phase 4 (The Compiler)**
+**Status: APPROVED — Proceed to Phase 3.5 (The Voice Auditor), plus 3.6 and 3.7 where they apply**
 ```

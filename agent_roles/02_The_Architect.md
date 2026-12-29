@@ -969,7 +969,7 @@ Content:
 - **Who knows what** (mandatory whenever the world has a secret, a hidden identity, a coming event only some know about, or a power others don't know of). For each one: the fact, **who knows it**, **what everyone else believes instead**, and how they react if told. Include exceptions and their scope ("Billy is immune" says nothing until it says *to what*). State what is true *now*: "only Mara remembers afterwards" does not tell the model who knows beforehand.
 - This is the scene-setting paragraph the model uses to understand the world's resting state. It is description, not instruction.
 
-> **A secret travels with its knowledge rule.** The model gives a fact to every NPC unless the same text says who lacks it. If an always-on surface states a secret (card `scenario` or `first_mes`, `User.md`, `SANDBOX_STATE`, a preset block), that surface must also say who knows it, in a clause. A rule that lives only in a keyed entry is absent on most turns. Either add the clause or take the secret out of that surface. In `User.md` keep it descriptive ("nobody else knows the power ends in August").
+> **A secret travels with its knowledge rule.** The model gives a fact to every NPC unless the same text says who lacks it. If an always-on surface states a secret (card `scenario` or `first_mes`, `User.md`, `SANDBOX_STATE`, `WORLD_PULSE`, a preset block), that surface must also say who knows it, in a clause. A rule that lives only in a keyed entry is absent on most turns. Either add the clause or take the secret out of that surface. In `User.md` keep it descriptive ("nobody else knows the power ends in August").
 
 **Subsection 2: Tonal Mandate** (directive — how the model must write, every response)
 
