@@ -1326,12 +1326,14 @@ After WI scanning, registered extension prompts from `extensionPrompts` are asse
 | Extension key | Source | Injection type |
 |---|---|---|
 | `1_memory` | Summary/Memory extension | `IN_PROMPT`; positioned relative to `main` (before or after based on `position`). |
-| `2_floating_prompt` | Author's Note | `IN_PROMPT`; position (Before Char / After Desc / Before PHI) and depth control final placement. |
+| `2_floating_prompt` | Author's Note | User-set. Defaults to `IN_CHAT` at depth 4; can instead be `IN_PROMPT` or `BEFORE_PROMPT` (relative to `main`). |
 | `3_vectors` | Vectors memory extension | `IN_PROMPT`; relative to `main`. |
 | `4_vectors_data_bank` | Vectors data bank extension | `IN_PROMPT`; relative to `main`. |
 | `chromadb` | SmartContext (ChromaDB) extension | `IN_PROMPT`; relative to `main`. |
 | `DEPTH_PROMPT` | Character `extensions.depth_prompt` | `IN_CHAT` at `depth_prompt.depth` — this is how the card's depth prompt physically reaches the messages array. |
 | Custom extension key | Any extension using `setExtensionPrompt()` | Position is set by the extension: `BEFORE_PROMPT`, `IN_PROMPT`, or `IN_CHAT` with a depth value. |
+
+This table describes stock SillyTavern. What the SillyTavern fork's `world-forge` and `npc-memory` extensions inject, and at which depths, is listed in `contracts/WORLD_FORGE_SYNC.md` §9.
 
 The `position` values for `IN_PROMPT` extensions (start, end, etc.) control whether the content is inserted before or after the `main` system prompt block.
 
@@ -1353,7 +1355,9 @@ The `position` values for `IN_PROMPT` extensions (start, end, etc.) control whet
 
 `populateChatCompletion()` fills the `ChatCompletion` object while respecting the token budget (`openai_max_context` − `openai_max_tokens`).
 
-**Mandatory system block (top of context, always included):**
+**The lists below are the order in which the code adds each piece, not the order the model reads.** A relative block's final position is its index in the active `prompt_order`: each one is added with `chatCompletion.add(collection, prompts.index(source))`. To know where a block lands in a given world, read that preset's `prompt_order`.
+
+**Mandatory system block (added first):**
 
 1. `worldInfoBefore` — WI entries with position Before Char.
 2. `main` — system prompt (or character `system_prompt` if Step 4 override applied).
@@ -1374,14 +1378,20 @@ The `position` values for `IN_PROMPT` extensions (start, end, etc.) control whet
 
 - `summary`, `authorsNote`, `vectorsMemory`, `vectorsDataBank`, `smartContext` — inserted before or after the `main` block based on their `.position` value.
 
+**ABSOLUTE in-chat injections (before the history is trimmed):**
+
+12. All ABSOLUTE prompts (`depth_prompt`, WI position-4 entries, an in-chat Author's Note, `IN_CHAT` extension prompts, preset blocks with `injection_position: 1`) are spliced into the messages array at their `injection_depth` from the end (`populationInjectionPrompts()`).
+
 **Token-budgeted history (fills remaining context, newest-first):**
 
-12. Chat history messages from newest to oldest, until the token budget is exhausted.
-13. Dialogue examples (`mes_example` pairs) — placed before or after history depending on the `pin_examples` setting.
+13. Chat history messages, with the injections from step 12 already among them, are added from newest to oldest until one does not fit. Injections therefore spend history budget, and an injection deeper than the cutoff is dropped along with the old messages around it.
+14. Dialogue examples (`mes_example` pairs) — budgeted before the history when `pin_examples` is on, after it when off. Their position still comes from `prompt_order`.
 
-**ABSOLUTE in-chat injections (after token budgeting):**
+**Several injections at the same depth:**
 
-14. All ABSOLUTE prompts (`depth_prompt`, WI position-4 entries, AN depth entries) are spliced into the messages array at their specified `injection_depth` from the end.
+- Prompts with the same role and the same `injection_order` are merged into one message, joined by a newline. Lorebook, card and extension injections always use order 100.
+- Inside that message, preset blocks come first, then the extension prompts sorted by key: `2_floating_prompt` (Author's Note), `DEPTH_PROMPT` (card), `customDepthWI_*` (WI position 4), then lowercase extension keys such as `npc_memory` and `world_forge_scene`.
+- A different `injection_order` makes a separate message; the higher order sits closer to the end. Within one order, system sits closest to the end, then user, then assistant.
 
 **Control prompts (always appended last):**
 
@@ -1409,6 +1419,8 @@ After the messages array is assembled, it is transformed per provider:
 ---
 
 ### Final messages array shape (annotated example, OpenAI-compatible)
+
+One possible result. The order of the relative blocks follows the preset's `prompt_order`, so another preset gives another order. The injections are shown as one line; in the real array they sit among the chat messages.
 
 ```
 [system]  main prompt                          ← character system_prompt if override active

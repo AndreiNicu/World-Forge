@@ -13,6 +13,32 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Prompt assembly corrections and an injection map
+
+A check of the notes against the SillyTavern fork's code (1.20.2) found errors in how they describe
+prompt assembly. Nothing recorded what the fork's extensions add near the end of the prompt, next to
+the pipeline's own depth 2–4 entries.
+
+### Fixed
+- `Notes_On_functionality.md` §8 and `Notes_Quick_Reference.md` §3: depth injections go in **before**
+  the chat history is trimmed, not after. They use history budget, and one deeper than the cutoff is
+  dropped. The assembly list is the order the code adds blocks in; the preset's `prompt_order` decides
+  where they land.
+- `Notes_On_functionality.md` §8 Step 3: the Author's Note defaults to in-chat at depth 4.
+
+### Added
+- Both notes files say how several injections at the same depth are merged and ordered.
+- `contracts/WORLD_FORGE_SYNC.md` §9 (version 4): a table of what the pipeline and the fork each inject
+  near the end of the prompt, with default depths. Informative only: no payload, entry default, or
+  producer obligation changed.
+
+### Changed
+- `agent_roles/PostMortem/00_The_PostMortem_Analyst.md` checks that table before recommending a depth
+  for a recency-drift fix.
+- `CLAUDE.md` and `contracts/README.md` list the new section.
+
+---
+
 ## 2026-12-28 — Post-Mortem Analyst can write helper scripts
 
 A post-mortem run failed on a permission error: the agent wrote a helper script to read the log, and

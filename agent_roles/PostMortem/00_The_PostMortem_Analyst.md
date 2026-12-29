@@ -35,7 +35,7 @@
 - Intimacy files, only for intimate complaints: `Drafts/Tier2_[Char]_Intimacy_Profile.md` (or the roster block) and the active intimacy register.
 - `Drafts/User.md` and the Tier 2 Protagonist Lorebook, only when a complaint involves how the world treats `{{user}}`.
 - The specific `Export/*.json` entries a delivery check needs (Step 3c). Search the file for the entry's `comment` and read that entry, not the whole lorebook.
-- `Notes_Quick_Reference.md`: the prompt-assembly order and lorebook flags, for delivery checks. Open `Notes_On_functionality.md` only if the quick reference doesn't settle a mechanic.
+- `Notes_Quick_Reference.md`: the prompt-assembly order and lorebook flags, for delivery checks. Open `Notes_On_functionality.md` only if the quick reference doesn't settle a mechanic, and `contracts/WORLD_FORGE_SYNC.md` §9 only before recommending an injection depth (step 3d).
 - `Export/[WorldName]_ChatPreset.json` blocks, only for an engine-side attribution (Step 3d), to see whether the relevant preset block exists.
 
 **Close operation (`--close`, Section 9) loads only:** the named report and the `## Revision Log` at the top of `Drafts/Master_Design.md`. Ignore the two lists above.
@@ -210,7 +210,7 @@ Outcomes: **could not have fired / was dropped / wrong lorebook active** → `DE
 
 **3d — The spec reached the prompt and lost (ENGINE).**
 The right instruction was in context and the model did something else. Use the evidence the scan collected to say which kind:
-- **Onset late, then persistent** (fine for 80 messages, then gone) points to **recency drift**: older context losing to recent chat. The fix is a reinforcement injected at depth (a depth-2–4 entry carrying the rule, the way TENSION and WORLD_PULSE work). That is a revise handle.
+- **Onset late, then persistent** (fine for 80 messages, then gone) points to **recency drift**: older context losing to recent chat. The fix is a reinforcement injected at depth (a depth-2–4 entry carrying the rule, the way TENSION and WORLD_PULSE work). That is a revise handle. Before naming a depth, check `contracts/WORLD_FORGE_SYNC.md` §9 for what else lands there if the user plays on the SillyTavern fork. If the rule already sits at depth 4, a lower depth within 2–4 is the first thing to try, not a second copy.
 - **Uniform across characters and scenes** (every NPC yields, every intimate scene fades) points to the **engine**: a missing or outdated preset block (`protagonist_jeopardy`, `antagonist_integrity`, the NSFW block's register subsection, `npc_ensemble`). Check whether the block exists in the shipped preset. Absent and warranted, or older than the current spec: `/worldforge resync-preset`.
 - **Isolated to one character while the engine blocks are present** usually means the spec is too weak for that character. Send it back to 3b as `SPEC-WRONG` (wording too abstract to bind).
 - **A model change in the log right before onset** (from `extra`, or the user's run context) points to the model. Report it. The fix may be the model, not the world (`wiki/Agentic-Tools-and-Models.md`).
