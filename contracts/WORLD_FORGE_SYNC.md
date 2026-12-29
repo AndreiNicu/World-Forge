@@ -1,6 +1,6 @@
 # World-Forge ⇄ Extension Sync Contract
 
-**Status:** Draft · **Version:** 3 · **Last updated:** 2026-12-23
+**Status:** Draft · **Version:** 4 · **Last updated:** 2026-12-29
 
 > **Shared contract — canonical source of truth:**
 > [`AndreiNicu/World-Forge`](https://github.com/AndreiNicu/World-Forge) → `contracts/WORLD_FORGE_SYNC.md`.
@@ -296,7 +296,46 @@ that manifest data becomes the Scene Tracker's source of truth once adopted.
 | Concern | Governed by |
 | --- | --- |
 | NPC manifest, facets, ids, turn tag, scenes registry | `MEMORY_CONTRACT.md` |
-| Director-card tag, scene-name reconciliation, `</style_contract>` marker, `style_override` runtime, `[[WORLD_CALENDAR]]` date seed | this document |
+| Director-card tag, scene-name reconciliation, `</style_contract>` marker, `style_override` runtime, `[[WORLD_CALENDAR]]` date seed, injection map | this document |
 
 The two are independently versioned. A producer that satisfies both is fully
 cohesive with the `npc-memory` and `world-forge` extensions in this fork.
+
+---
+
+## 9. Injection map (informative — not an ask)
+
+Where each side's text lands near the end of the prompt in Chat Completion. The
+depths are **defaults**: the user can change the Scene Tracker, dice, and
+npc-memory block depths, so check the settings before blaming a specific chat's
+behavior on them. "Depth N" means N chat messages from the end.
+
+| Where | From the producer | From the fork (prompt key) | When the fork's part is present |
+| --- | --- | --- | --- |
+| Before the chat messages | — | Chat recap (`npcmem_recap`), at `BEFORE_CHAT`, a position this fork adds | When the chat has a stored recap |
+| Depth 4 | Card `depth_prompt` (default depth); `TENSION` / `WORLD_PULSE` when set to 4 | `<scene_state>` (`world_forge_scene`), including any body-cycle line | When scene injection is on and there is scene data, at the user's interval (default: every turn) |
+| Depth 3 | `TENSION` / `WORLD_PULSE` when set to 3 | — | — |
+| Depth 2 | `TENSION` / `WORLD_PULSE` when set to 2 | NPC memory block (`npc_memory`) | When there is something to say about the relevant NPCs |
+| Depth 1 | — | `<dice_oracle>` (`world_forge_dice`) | While any result is kept |
+| Depth 0 | — | Turn-tag instruction (`npc_memory_turntag`) | When turn tags are on and the world has a manifest; not for quiet or impersonate generations |
+
+SillyTavern's own Author's Note, when used, also defaults to depth 4. The preset's
+post-history instructions come after all of these when `jailbreak` follows
+`chatHistory` in `prompt_order`, as it does in the World-Forge template.
+
+What follows from it:
+
+- **Same depth, same role = one message.** Extension prompts are joined in key
+  order, so at depth 4 the scene state follows the card's `depth_prompt` and the
+  lorebook text, and at depth 2 the memory block follows the lorebook text.
+- **Depth 2–4 is not the last word.** Dice results and the turn-tag instruction
+  sit closer to the end.
+- **Injections use history budget**, and one deeper than the point where history
+  is cut is dropped.
+- **This is not a reason to move anything.** The producer's defaults (depth 2–4)
+  stand. If a play log shows a depth-4 directive being ignored, a lower depth is
+  one thing to try.
+
+When a default depth, position, or key changes on either side, update this table.
+
+*(Added in version 4. No payload changed and producers have nothing new to emit.)*

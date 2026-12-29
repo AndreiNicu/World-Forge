@@ -13,7 +13,7 @@ These rules are pre-save guards. If any check fails, do NOT write the file. Fix 
 4. **`data.extensions.depth_prompt` present on every card.** Field is mandatory; prompt may be empty string. Never omit the structure.
 5. **`data.extensions.world_forge.style_override` present on every card.** Either `null` (non-overriding) or a seven-key object per SHARED §1. See Step 4 Section A6 for the JSON shape and SHARED §3 for the canonical directive prose.
 6. **All sign-offs verified via the Pipeline State Ledger.** Read the Pipeline State Ledger at the top of `Drafts/Master_Design.md`. Every required phase must be `COMPLETE`; conditional phases (2.5, 3.6, 3.7) must be `COMPLETE` or `SKIPPED` with a reason. Phase 3 Editor + Phase 3.5 Voice Auditor + Phase 3.6 Arc Transition Auditor + Phase 3.7 Intimacy Auditor (when applicable) must all have signed off. Cross-check that the ledger's `world_mode` matches Master Design Section 1, and that `status` is neither `BLOCKED` nor `ESCALATED`. If any required sign-off is missing, a row is still `PENDING`/`IN_PROGRESS`, `world_mode` disagrees, or the run is blocked/escalated, do NOT compile.
-7. **Position fields correct.** World Lorebook entries `position: 0`; character lorebook entries `position: 1`; ARC_STATE / SANDBOX_STATE `position: 1` with `ignoreBudget: true`; TENSION / WORLD_PULSE `position: 4` with `depth: 2–4`. No Tier 1 or Tier 2 entry at `position: 2` or `3` (those are Author's Note slots for tone directives only).
+7. **Position fields correct.** Every entry's `position` equals the `Injection Position` in its draft. The Editor has already checked that value and its rationale, so never change it to fit a tier. The defaults, for reading a draft: World Lorebook entries `position: 0`; character lorebook entries `position: 1`, except NPC profiles, roster NPCs and cast pairs at `position: 0` (Architect §7.D–§7.F); ARC_STATE / SANDBOX_STATE `position: 1` with `ignoreBudget: true`; TENSION / WORLD_PULSE `position: 4` with `depth: 2–4`. No Tier 1 or Tier 2 entry at `position: 2` or `3` (those are Author's Note slots for tone directives only). If a draft gives no position, use the default and say so in the compile report. If it gives one this rule forbids, halt and send it back to the Architect.
 8. **All entries have Position Rationale.** Either the literal string `DEFAULT` (when entry uses documented default position+flags) or a one-sentence justification per the Architect's spec. This survives compilation.
 9. **Entry object keys equal entry UIDs.** SillyTavern stores and looks up world-info entries as `entries[uid]` — every editor read and write goes through that lookup, so an entry whose string key does not equal `String(entry.uid)` imports without error and then **never renders in the World Info editor**. Every entry's object key MUST equal its `uid`: entry with `"uid": 20` is keyed `"20"`. Never key entries by sequential indices that diverge from the UIDs.
 10. **Entry fields use ST's canonical camelCase names.** Per-entry override fields are `scanDepth`, `caseSensitive`, `matchWholeWords`, `useGroupScoring` (nullable, `null` = inherit defaults). NEVER emit the snake_case aliases `case_sensitive` / `match_whole_words` / `use_regex`, nor the legacy `characterFilterNames` / `characterFilterExclude` pair — those names belong to the embedded `character_book` card format (`Notes_On_functionality.md` §5.1b), not standalone World Info files; ST imports them without error but the GUI reads only the camelCase fields, so the values are silently dead. Character filtering, when actually needed, is the optional `characterFilter` object (`{"isExclude": false, "names": [], "tags": []}`) — omit it entirely when unused. **`group` is always `""`.** It is not a label: SillyTavern treats entries that share a `group` as competitors and keeps **one** per turn, so a tier name such as `"World"` or `"Arc1"` silently drops every other entry that fired, constant entries like ARC_STATE included. Set it only when the draft explicitly asks for one-of-many entries, and never on a `constant: true` entry: a constant has to fire every turn, and in a shared group it can lose to any other member. `validate_export.py` fails a shared group that contains a constant entry and warns about one that does not.
@@ -96,7 +96,7 @@ If any template is missing: halt and report. Do not guess schema.
 | `selectiveLogic` | integer | `0` = AND ANY (primary key + at least one secondary); `1` = NOT ALL (fires if not all secondary keys match); `2` = NOT ANY (fires only if no secondary keys match); `3` = AND ALL (primary key + every secondary key must match). Use `0` for most entries. Use `2` for NPCs where you want the entry to fire only when a secondary context is absent. |
 | `content` | string | The actual text injected into the LLM prompt when triggered. |
 | `position` | integer | Where in the prompt the entry is injected. Per ST documentation: `0` = Before Character Definition; `1` = After Character Definition (standard default for most entries); `2` = Author's Note Top; `3` = Author's Note Bottom; `4` = At Depth (inserts inside chat history at the `depth` position). Position `1` is the correct standard default. Positions `2`/`3` are Author's Note slots — use for tone/atmosphere directives. Position `4` is for recency injection (TENSION entries). |
-| `order` | integer | Sort priority. Higher numbers are injected first (appear higher in context). Use `100` for highest priority. |
+| `order` | integer | Which entry wins when space is tight. Higher numbers claim the World Info budget first, so they are dropped last. Within the same position, higher numbers land **later** in the text, closer to the chat. Copy the draft's `Order Priority`; `100` is the usual top value. |
 | `depth` | integer | Only relevant when `position = 4`. How many messages back from the bottom of chat history to inject. |
 | `role` | integer | `0` = System; `1` = User; `2` = Assistant. Use `0` for all world/arc/character entries. Only change when deliberately impersonating a role for narrative effect. |
 | `selective` | boolean | `true` = entry uses keyword matching to decide whether to fire. Set `true` for ALL entries including CONSTANT ones — `constant: true` overrides keyword matching but `selective` should still be `true`. |
@@ -211,7 +211,7 @@ Source: `Drafts/Tier1_World_Entries.md`
 - One draft entry = one JSON entry. Do not merge.
 - Assign UIDs sequentially from 0.
 - Map all fields per the schema reference above.
-- **World Lorebook entries use `position: 0` (Before Character Definition).** World rules, factions, species, and mechanics must load before the character card so the model understands the world the character inhabits. This is the most commonly mis-set field — do not use position 1 or 2 for Tier 1 entries.
+- **World Lorebook entries use `position: 0` (Before Character Definition).** World rules, factions, species, and mechanics must load before the character card so the model understands the world the character inhabits. This is the most commonly mis-set field: use another position only where the draft gives one with a rationale, and never position 2 or 3.
 - CONSTANT entries: `constant: true`, `selective: true`, `key: []`, `ignoreBudget: true`
 - Keyed entries: `constant: false`, `selective: true`, `key: [array of strings]`
 - Sort entries within the lorebook by Order Priority (highest first when listing).
@@ -225,11 +225,11 @@ Source: `Drafts/Tier1_World_Entries.md`
 Source: `Drafts/Tier2_[CharName]_Entries.md`
 
 One lorebook file per character/NPC. Include all relational and psychological entries for this character.
-- **All Tier 2 entries use `position: 1` (After Character Definition).** Character reference data supplements and contextualises the character card — it should follow the card in context, not precede it and not go into Author's Note slots.
-- Physical description entry: `order: 100`, `position: 1`.
-- Psychological and relational entries: `order: 80–90`, `position: 1`.
-- NPC comprehensive entries: `order: 90`, `position: 1`.
-- Cast pair entries (Architect §7.F, `NPC — A (Relationship to B)` marked `NPC (Cast pair)`): `order: 60–69`, the same `position` as the NPC profiles in this file, `key` = A's names, `keysecondary` = B's names, `selective: true`, `selectiveLogic: 0`, `excludeRecursion: true`, `preventRecursion: true`. Never merge the two name lists. In the manifest it is an ordinary relationship edge on A (Step 7.7f), not a facet and not a second npc.
+- **Copy each entry's `position` and `order` from its draft.** Character reference data normally follows the card (`position: 1`). NPC entries normally come before it (`position: 0`), so the model knows who is in the scene when it reads the card. One file can hold both. Never use Author's Note slots.
+- Physical description entry: normally `order: 100`, `position: 1`.
+- Psychological and relational entries: normally `order: 80–90`, `position: 1`.
+- NPC profiles: normally `position: 0`, with `order: 90` for principals and `70–89` for roster NPCs.
+- Cast pair entries (Architect §7.F, `NPC — A (Relationship to B)` marked `NPC (Cast pair)`): `order: 60–69`, `position` from the draft (normally `0`, like the NPC profiles), `key` = A's names, `keysecondary` = B's names, `selective: true`, `selectiveLogic: 0`, `excludeRecursion: true`, `preventRecursion: true`. Never merge the two name lists. In the manifest it is an ordinary relationship edge on A (Step 7.7f), not a facet and not a second npc.
 - Set `group: ""` on all entries (Foundational Rule 10).
 
 ### Step 7 — Build the Tier 3 Lorebook(s)
@@ -413,9 +413,9 @@ Before saving any file (per Foundational Rules at top of this file):
 - Keyed entries: `constant: false`, `selective: true`, key array non-empty
 - No entry uses `enabled` field — use `disable: false` instead
 - `useProbability: false` on entries that always fire when triggered; `useProbability: true` only on entries with `probability < 100`
-- **Position correctness check:**
+- **Position correctness check:** every `position` matches the draft's `Injection Position`. The usual values:
   - World Lorebook (Tier 1) entries: `position: 0` ✓
-  - Character Lorebook (Tier 2) entries: `position: 1` ✓
+  - Character Lorebook (Tier 2) entries: `position: 1` ✓; NPC profiles, roster NPCs and cast pairs: `position: 0` ✓
   - Arc Lorebook (Tier 3) ARC_STATE, NPC_SHIFT, DRAMATIC_BEAT, LOCATION entries: `position: 1` ✓
   - Arc Lorebook TENSION entries: `position: 4` ✓
   - Sandbox Lorebook (Tier 3) SANDBOX_STATE, LOCATION entries: `position: 1` ✓; WORLD_PULSE entries: `position: 4` ✓

@@ -50,18 +50,28 @@ Source: Notes §8 Steps 1 and 4.
 
 Source: Notes §8 Step 5 (`populateChatCompletion()`).
 
-1. **Mandatory system block, in order:** `worldInfoBefore` (pos 0) → `main` (or card
+**This is the order the code adds things in.** Where a relative block ends up in the
+prompt is decided by its place in the preset's `prompt_order`, not by this list.
+
+1. **Mandatory system block:** `worldInfoBefore` (pos 0) → `main` (or card
    `system_prompt` override) → `worldInfoAfter` (pos 1) → `charDescription` →
    `charPersonality` → `scenario` → `personaDescription`.
 2. **Ordered prompt blocks** per `prompt_order` (nsfw, custom RELATIVE blocks,
    enhanceDefinitions, bias).
-3. **Chat history**, newest-first, fills the remaining token budget
-   (`openai_max_context` − `openai_max_tokens`); dialogue examples placed per
-   `pin_examples`.
-4. **ABSOLUTE injections spliced after budgeting:** `depth_prompt`, WI position-4
-   entries, AN depth entries — at their `injection_depth` from the end. ABSOLUTE entries
-   land *inside recent chat*, which is why depth 2–4 directives dominate recency.
+3. **ABSOLUTE injections, spliced in before the history is trimmed:** `depth_prompt`, WI
+   position-4 entries, an in-chat Author's Note, `IN_CHAT` extension prompts — at their
+   `injection_depth` from the end. They land *inside recent chat*, which is why depth 2–4
+   directives carry recency weight.
+4. **Chat history**, injections included, newest-first, fills the remaining token budget
+   (`openai_max_context` − `openai_max_tokens`). Injections spend history budget, and one
+   deeper than the cutoff is dropped with the old messages. Dialogue examples are budgeted
+   before or after the history per `pin_examples`.
 5. **Control prompts last** (impersonation / continue nudge / group nudge).
+
+Same depth and same role (at the default injection order) = one merged message: preset
+blocks, then Author's Note, card `depth_prompt`, WI position-4 entries, then the fork's
+extensions. The fork's own injections and their default depths are listed in
+`contracts/WORLD_FORGE_SYNC.md` §9.
 
 Within a WI bucket, lower `order` = earlier in the merged block. Entries that would bust
 the WI budget are dropped — unless `ignoreBudget: true`.

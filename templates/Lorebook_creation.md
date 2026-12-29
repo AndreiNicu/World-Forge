@@ -18,14 +18,15 @@ POSITION VALUES (use the correct one for each entry type):
 
 ENTRY TYPE → CORRECT POSITION:
 - World rules, factions, species definitions → position: 0
-- Character physical descriptions, psychology, NPC profiles → position: 1
+- Character physical descriptions, psychology, relationships → position: 1
+- NPC profiles → position: 0 (position 1 with a rationale)
 - Arc state (ARC_STATE), dramatic beats, NPC behavioral shifts → position: 1
 - TENSION entries (narrative urgency, active stakes) → position: 4, depth: 2-4
 
 SANDBOX-MODE ENTRY TYPES (worlds with no narrative arc — one always-active Sandbox Lorebook instead of per-arc lorebooks):
 - SANDBOX_STATE (the ARC_STATE analog — standing world-state + tonal mandate + aliveness contract) → position: 1, constant: true, selective: true, ignoreBudget: true
 - WORLD_PULSE (the TENSION analog — a sustained "the world is alive and reactive" directive, never a countdown) → position: 4, depth: 2-4
-- Roster NPC compact stat block (essence / presence / unique voice fingerprint / signature line / under pressure / never says / with the others / stance / hook) → position: 0 or 1 (same as other NPC profiles)
+- Roster NPC compact stat block (essence / presence / unique voice fingerprint / signature line / under pressure / never says / with the others / stance / hook) → position: 0 (same as other NPC profiles)
 - Cast pair entry (how two NPCs talk to each other, plus a short sample exchange; both modes) → position: 0, order 60-69, "key" = one NPC's names, "keysecondary" = the other's names, "selective": true, "selectiveLogic": 0, "excludeRecursion": true, "preventRecursion": true
 - Sandbox standing intimacy: INTIMACY_FUNCTION (no arc suffix) → position: 1, constant: true, ignoreBudget: true
 - EROTIC_LEXICON (arc: EROTIC_LEXICON_Arc[N]; sandbox: no suffix) — only where the effective Erotic Register is explicit or pornographic → position: 1, constant: false, keyed on intimate lead-in words plus the lexicon's own vocabulary (constant: true is a permitted non-default where the primary function is Indulgence)
@@ -103,5 +104,5 @@ KEY FIELD RULES:
 }
 
 Add sequential entries ("1", "2", "3") under "entries" following the exact same field structure — every entry's string key must equal String(uid), and "displayIndex" matches the uid.
-"order": higher numbers inject first (appear higher in context). Default 100. Use 90 for NPC shifts, 85 for dramatic beats, 70-80 for locations.
+"order": higher numbers claim the token budget first (dropped last) and land later in the text, closer to the chat. Default 100. Use 90 for NPC shifts, 85 for dramatic beats, 70-80 for locations.
 "role": 0 = System (use this for all world/arc/character entries), 1 = User, 2 = Assistant.

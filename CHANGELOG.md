@@ -13,6 +13,54 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Compiler keeps the draft's entry positions; `order` described correctly
+
+The Architect and Editor put NPC entries before the character card (`position: 0`), but the Compiler
+exported every Tier 2 entry after it (`position: 1`), and the Prompt Engineer expected the same. The
+Compiler, the Prompt Engineer and the lorebook template also said higher `order` appears earlier in the
+prompt. SillyTavern's `world-info.js` gives higher `order` first claim on the budget and places it
+later in the text.
+
+### Fixed
+- `agent_roles/04_The_Compiler.md`: `position` is copied from the draft in every tier. A missing one
+  gets the default and a note in the report; a forbidden one halts. `order` is described correctly.
+- `agent_roles/05_The_Prompt_Engineer.md` §3a–3b: NPC entries belong at `position: 0`, and the order
+  review checks which entries survive a tight budget.
+- `templates/Lorebook_creation.md`, `workflows/world-forge-construction.md`: same corrections.
+
+### Changed
+- `agent_roles/revise/04_The_Compiler_mini.md`: a revision takes `position` from the draft only for the
+  entries it changes. Older exports keep their other NPC entries where they are.
+- `agent_roles/revise/02_The_Architect_mini.md`: new NPC entries default to `position: 0`.
+
+---
+
+## 2026-12-29 — Prompt assembly corrections and an injection map
+
+A check of the notes against the SillyTavern fork's code (1.20.2) found errors in how they describe
+prompt assembly. Nothing recorded what the fork's extensions add near the end of the prompt, next to
+the pipeline's own depth 2–4 entries.
+
+### Fixed
+- `Notes_On_functionality.md` §8 and `Notes_Quick_Reference.md` §3: depth injections go in **before**
+  the chat history is trimmed, not after. They use history budget, and one deeper than the cutoff is
+  dropped. The assembly list is the order the code adds blocks in; the preset's `prompt_order` decides
+  where they land.
+- `Notes_On_functionality.md` §8 Step 3: the Author's Note defaults to in-chat at depth 4.
+
+### Added
+- Both notes files say how several injections at the same depth are merged and ordered.
+- `contracts/WORLD_FORGE_SYNC.md` §9 (version 4): a table of what the pipeline and the fork each inject
+  near the end of the prompt, with default depths. Informative only: no payload, entry default, or
+  producer obligation changed.
+
+### Changed
+- `agent_roles/PostMortem/00_The_PostMortem_Analyst.md` checks that table before recommending a depth
+  for a recency-drift fix.
+- `CLAUDE.md` and `contracts/README.md` list the new section.
+
+---
+
 ## 2026-12-28 — Post-Mortem Analyst can write helper scripts
 
 A post-mortem run failed on a permission error: the agent wrote a helper script to read the log, and

@@ -97,7 +97,8 @@ For every lorebook entry across every exported file, verify that its `position` 
 | Entry Type | Correct Position | Reasoning |
 |---|---|---|
 | World rules, species definitions, factions | `0` (Before Char Definition) | World facts must load before the character definition so the model understands the world the character inhabits |
-| Character physical descriptions, psychology, NPC profiles | `1` (After Char Definition) | Character reference data supplements and contextualizes the character card — should follow it |
+| Character physical descriptions, psychology, relationships | `1` (After Char Definition) | Character reference data supplements and contextualizes the character card — should follow it |
+| NPC profiles, roster NPCs, cast pairs | `0` (Before Char Definition) | The model should know who is in the scene before it reads the card. `1` is also valid where the draft gives a rationale |
 | Arc state, dramatic beats, NPC behavioral shifts | `1` (After Char Definition) | Arc context belongs near character context, not in Author's Note slots |
 | Tone/atmosphere directives, pacing reminders | `2` or `3` (Author's Note Top/Bottom) | Author's Note positions are designed for steering tone mid-context only |
 | TENSION entries, urgency injections | `4` (At Depth) with `depth: 2-4` | Maximum recency — inject near the bottom of chat history for immediate model awareness |
@@ -115,14 +116,15 @@ Flag any entry whose position does not match this logic. State why it will behav
 
 ### 3b. Injection Order Review
 
-Higher `order` values inject first (appear higher in context, read earlier by the model). Review the order values across all entries of the same position to ensure narrative priority is respected:
+Higher `order` values claim the World Info budget first, so they are dropped last. Within the same position they land **later** in the text, closer to the chat. Review the order values so that the entries that matter most survive a tight budget:
 
-- World rules should load before faction entries (higher order)
-- ARC_STATE should load before NPC_SHIFT entries (higher order)
-- Character physical descriptions should load before relational entries (higher order)
-- TENSION entries at depth should have high order to appear prominently in their depth slot
+- World rules: higher order than faction entries
+- ARC_STATE: higher order than NPC_SHIFT entries (it ignores the budget, so here the order only places it closer to the chat)
+- Character physical descriptions: higher order than relational entries
+- NPC profiles: higher order than cast pairs, so a pair is dropped before a person
+- TENSION entries at depth: high order, so they sit closest to the end of their depth slot
 
-Flag any ordering that will cause a lower-priority entry to appear before a higher-priority one.
+Flag any ordering that would drop a more important entry before a less important one.
 
 ### 3c. Keyword Coverage Audit
 
