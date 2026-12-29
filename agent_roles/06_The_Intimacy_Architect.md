@@ -189,7 +189,7 @@ Then name the tell: **the one aftermath behavior that means something has change
 
 Aftermath is substrate, not arc state: *how* she leaves may change per arc (that is a Tier 3 register note), but *that leaving is her pattern* is permanent. Where an arc changes the pattern itself, that is a delta for the register, and the register must say so explicitly.
 
-Keys: `[Character name]` — Secondary: context set. (The scene's own words are still in the scan window when it ends, so the entry needs no `after` or `sleep`.)
+Keys: `[Character name]` — Secondary: context set. (The Compiler gives intimacy entries a scan depth of six messages, so the scene's own words are still in the window when it ends, and the entry needs no `after` or `sleep`.)
 
 ### Conditional entries (Entry 7 is required wherever its trigger applies; Entry 8 is optional)
 

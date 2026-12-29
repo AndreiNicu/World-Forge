@@ -117,7 +117,7 @@ If any template is missing: halt and report. Do not guess schema.
 | `matchCreatorNotes` | boolean | If `true`, keys are scanned against the creator_notes field. Set `false` for standard entries. |
 | `outletName` | string | When `position: 7` (outlet), sends content to a named outlet channel instead of standard before/after blocks. Leave empty `""` for standard entries. |
 | `automationId` | string | Extension/automation integration identifier. Leave empty `""` unless using automation extensions. |
-| `scanDepth` | integer or null | Per-entry scan-depth override. Set `null` to inherit the lorebook-level default. |
+| `scanDepth` | integer or null | Per-entry scan-depth override. `6` or `null`, by entry type (**Scan depth**, before Step 5). `null` uses SillyTavern's global Scan Depth setting, not the lorebook's `scan_depth`. |
 | `caseSensitive` | boolean or null | Per-entry case-sensitivity override. Set `null` to inherit the global setting. Never the snake_case alias `case_sensitive` (Foundational Rule 10). |
 | `matchWholeWords` | boolean or null | Per-entry whole-word-matching override. Set `null` to inherit the global setting. Never the snake_case alias `match_whole_words` (Foundational Rule 10). |
 | `useGroupScoring` | boolean or null | Per-entry group-scoring override. Set `null` to inherit the global setting. |
@@ -131,7 +131,7 @@ If any template is missing: halt and report. Do not guess schema.
 |---|---|---|
 | `name` | string | Lorebook identifier. Set it to match the file name minus `.json` — including the `[WorldName]_` prefix (see the file-naming convention before Step 5). |
 | `description` | string | Human-readable description. Not sent to the LLM. |
-| `scan_depth` | integer | Default scan depth for all entries (overridden per-entry if set). |
+| `scan_depth` | integer | Set `50`. SillyTavern does not read it from a World Info file. Only the global Scan Depth setting and each entry's `scanDepth` count. |
 | `token_budget` | integer | Copy the Master Design's value. SillyTavern does not read it from a World Info file: one global World Info budget covers all entries that fire. |
 | `recursive_scanning` | boolean | Set `false`. SillyTavern does not read it from a World Info file: recursion is a global setting, on by default. Only the per-entry flags protect an entry. |
 | `extensions` | object | ST extension data. Set to `{}` unless extensions require it. |
@@ -212,6 +212,16 @@ If `Drafts/User.md` is missing, halt — the Editor sign-off should have caught 
 | Every intimacy entry, constant or keyed: Tier 2 Intimacy Profiles, the NPC intimacy roster, `[PROTAGONIST]_INTIMATE_EMBODIMENT`, the Tier 3 Intimacy Registers | `true` | `true` |
 | Cast pair entries (Architect §7.F) | `true` | `true` |
 | Everything else, carriers included | `false` | `false` |
+
+**Scan depth (set by you, by entry type; the draft does not state it).** SillyTavern looks for an entry's keywords in the last few messages only: its global Scan Depth setting, 2 by default. A person who is in the room but unnamed for two messages, or an intimate scene that moves on to other words, would lose its entry mid-scene. Those entries carry their own depth:
+
+| Entry | `scanDepth` |
+|---|---|
+| NPC profiles and roster NPCs (every `NPC — Name` entry, facets included) and cast pair entries | `6` |
+| Every keyed intimacy entry (the intimacy row of the Recursion flags table) | `6` |
+| Everything else: constant entries, world lore, locations, card characters, arc entries, carriers | `null` |
+
+Six messages is three exchanges. Do not raise it, or extend it to other types, to be safe: every entry then stays loaded long after its subject has left, and competes for the budget. If a revision gives one entry its own number, keep that number.
 
 ### Step 5 — Build World Lorebook (`Export/[WorldName]_World_Lorebook.json`)
 
@@ -420,6 +430,7 @@ Before saving any file (per Foundational Rules at top of this file):
 - No Markdown *structure* leaked into JSON string values (escape `"` as `\"`, newlines as `\n`; no code fences, no stray headers wrapping the JSON). **Draft content itself transfers verbatim, including intentional markdown emphasis** — never strip `**bold**`/`*italic*` markers from entry content; ARC_STATE / SANDBOX_STATE depend on their literal `**Dramatic Situation:**` / `**Standing Situation:**` / `**Tonal Mandate:**` labels
 - CONSTANT entries: `constant: true`, `selective: true`, `key: []`, `ignoreBudget: true`
 - Keyed entries: `constant: false`, `selective: true`, key array non-empty
+- **Scan depth** matches the table before Step 5: `scanDepth: 6` on NPC, cast pair and keyed intimacy entries, `null` on the rest. A scan depth `[WARN]` from the validator is yours to fix
 - **Recursion flags** match the table before Step 5: `preventRecursion: true` on every constant entry; both flags `true` on every intimacy and cast pair entry. A recursion `[WARN]` from `python tools/validate_export.py Export/` is yours to fix, in the JSON you generate, not the draft's
 - No entry uses `enabled` field — use `disable: false` instead
 - `useProbability: false` on entries that always fire when triggered; `useProbability: true` only on entries with `probability < 100`
@@ -482,6 +493,7 @@ Append to `Export/Compiler_Log.md`:
 - [ ] All post_history_instructions fields: non-empty ✓
 - [ ] Arc mode: all arc lorebooks ≥8 entries ✓ — OR — Sandbox mode: [WorldName]_Sandbox_Lorebook.json has SANDBOX_STATE + ≥1 WORLD_PULSE ✓
 - [ ] All ARC_STATE / SANDBOX_STATE entries: constant=true, selective=true, key=[], ignoreBudget=true ✓
+- [ ] `scanDepth` set per the table before Step 5: 6 on NPC, cast pair and keyed intimacy entries, null on the rest ✓
 - [ ] Recursion flags set per the table before Step 5: constant entries preventRecursion=true; intimacy and cast pair entries both flags true ✓
 - [ ] No entries use `enabled` field — all use `disable: false` ✓
 - [ ] Protagonist Lorebook: alias and true name trigger keywords present ✓
@@ -493,6 +505,10 @@ Append to `Export/Compiler_Log.md`:
 - [ ] **Pipeline State Ledger checked: all required phases COMPLETE (conditional 2.5/3.6/3.7 COMPLETE or SKIPPED); `world_mode` matches Section 1; status not BLOCKED/ESCALATED (Foundational Rule 6) ✓**
 - [ ] **All JSON written as UTF-8 — non-ASCII intact (em-dashes, curly quotes, accented names); no mojibake (`â€`, `Ã`) introduced by a shell write; not authored through PowerShell ✓**
 - [ ] Notes_On_functionality.md consulted ✓
+
+### Scan Depth Instruction
+Include this in Compiler_Log.md for the user, verbatim:
+> In the **World Info** panel, expand **Global World Info/Lorebook activation settings** and set **Scan Depth** to `4`. SillyTavern's default of 2 looks for keywords only in the last two messages, and it ignores the depth written in a lorebook file. This setting applies to every world you play.
 
 ### Persona Linkage Instruction
 SillyTavern personas are configured manually (no import format). The pipeline produces both artifacts; the user wires them up in ST. Include these steps in the Compiler Log for the user:
@@ -514,7 +530,7 @@ SillyTavern personas are configured manually (no import format). The pipeline pr
 - [ ] World Calendar carrier (only if the Architect authored one): one `[[WORLD_CALENDAR]]` entry in the World Lorebook, **`disable: false`** (enabled — not `true` like the manifest) + `key: []` + `constant: false`, payload verbatim with 0-indexed months (`contracts/WORLD_FORGE_SYNC.md` §5; Step 7.8) ✓
 - [ ] Dice Oracle carrier (only if the Architect authored one): one `[[DICE_TABLES]]` entry in the World Lorebook, **`disable: false`** (enabled) + `key: []` + `constant: false`, payload verbatim (`schema: 2`; pools/procedures/`when`/`mode`/`turns` unchanged) (`contracts/DICE_ORACLE.md`; Step 7.9) ✓
 - [ ] Body Cycles carrier (only if the Architect authored one): one `[[BODY_CYCLES]]` entry in the World Lorebook, **`disable: false`** (enabled) + `key: []` + `constant: false`, payload verbatim (`schema: 1`, schema-1 fields only); every cycle `id` matches a manifest npc id (`contracts/BODY_CYCLES.md`; Step 7.10) ✓
-- [ ] `python tools/validate_export.py Export/` run (if a Python runtime is available) — no `[FAIL]`; no `[WARN]` for the calendar, dice, or body-cycle carriers; no recursion `[WARN]`; no shared-group `[WARN]` except for one-of-many entries the draft asks for; no age, shared-key or intimacy-key `[WARN]` the draft does not explain ✓
+- [ ] `python tools/validate_export.py Export/` run (if a Python runtime is available) — no `[FAIL]`; no `[WARN]` for the calendar, dice, or body-cycle carriers; no recursion or scan depth `[WARN]`; no shared-group `[WARN]` except for one-of-many entries the draft asks for; no age, shared-key or intimacy-key `[WARN]` the draft does not explain ✓
 
 ### Gap Report
 [List any required fields that could not be populated, or "None."]

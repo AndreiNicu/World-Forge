@@ -735,7 +735,7 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 8. `Arc2_Intimacy_Register.json` — Tier 3: Arc 2 intimate function and per-character delta (only if Arc 2 has intimate beats)
 [Continue for each arc, intimacy files conditional]
 
-**Scan depth:** 50 for all lorebooks
+**Scan depth:** set per entry by the Compiler, plus one SillyTavern setting it tells you to change (SillyTavern has no per-lorebook scan depth)
 **Token budget:** 2048 for arc lorebooks; 3000 for world and character lorebooks. *(A label only: SillyTavern applies one global World Info budget to the entries that fire, not a limit per lorebook.)*
 **Recursion:** set per entry by the Compiler (SillyTavern has no per-lorebook switch)
 
