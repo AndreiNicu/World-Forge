@@ -132,7 +132,7 @@ If any template is missing: halt and report. Do not guess schema.
 | `name` | string | Lorebook identifier. Set it to match the file name minus `.json` — including the `[WorldName]_` prefix (see the file-naming convention before Step 5). |
 | `description` | string | Human-readable description. Not sent to the LLM. |
 | `scan_depth` | integer | Default scan depth for all entries (overridden per-entry if set). |
-| `token_budget` | integer | Maximum tokens active entries can consume per context window. |
+| `token_budget` | integer | Copy the Master Design's value. SillyTavern does not read it from a World Info file: one global World Info budget covers all entries that fire. |
 | `recursive_scanning` | boolean | Set `false`. SillyTavern does not read it from a World Info file: recursion is a global setting, on by default. Only the per-entry flags protect an entry. |
 | `extensions` | object | ST extension data. Set to `{}` unless extensions require it. |
 | `entries` | object | String-keyed object where **each key equals `String(entry.uid)`** — ST stores and looks up entries by UID (Foundational Rule 9). With UIDs assigned sequentially from 0 the keys come out `"0"`, `"1"`, `"2"`, … — but the invariant is key == uid, never "sequential position in the file". |

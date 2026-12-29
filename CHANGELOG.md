@@ -13,6 +13,27 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Small spec fixes from a pipeline audit (#137, #139, #140)
+
+An audited 3-NPC sandbox build found places where one phase asked for something a later phase rejects,
+or described SillyTavern wrongly.
+
+### Changed
+- **The Interviewer no longer asks how {{user}} speaks.** The Editor rejects that content, and the Refiner
+  wrongly said it was needed to write {{user}}'s dialogue. All three now use what others notice and
+  assume. The Convert files match.
+- The Interviewer offers to draft the first message and example exchanges for approval, and says that a
+  calendar opens on the 1st.
+- The Prompt Engineer runs its false-positive test on the keywords it recommends.
+
+### Fixed
+- `agent_roles/03_The_Editor.md`: the sign-off points to Phase 3.5, not Phase 4. The secrets check covers
+  `WORLD_PULSE` (also in the Architect). "{{user}} tends to…" is a hard fail like any other habit.
+- `token_budget` on a lorebook was described as a limit. SillyTavern does not read it; one global budget
+  covers the entries that fire. Corrected in the Compiler, the Prompt Engineer and the World Seed template.
+
+---
+
 ## 2026-12-29 — Entries no longer load each other; household ties in the persona (#131, #134)
 
 Playtests found two first-turn faults. SillyTavern scans the text of loaded entries for more keywords, so

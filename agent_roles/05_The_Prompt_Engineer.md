@@ -134,7 +134,7 @@ Apply this analysis framework per entry:
 
 **Step 1 — Coverage test:** Will these keywords realistically appear in a normal chat exchange when this entry is needed? If a player is discussing the Black Hand of God organization, will the keywords "Black Hand" or "Syndicate" appear? Almost certainly yes. If an NPC profile uses only the character's full formal name as a trigger, will it miss all instances where the character is referred to by first name, nickname, or role? Potentially yes.
 
-**Step 2 — False positive risk:** Are the keywords so broad that the entry fires constantly, injecting irrelevant content and consuming token budget? A keyword of "love" on a romance entry will fire in nearly every scene. A keyword of "Anna's feelings about love" will be far more targeted.
+**Step 2 — False positive risk:** Are the keywords so broad that the entry fires constantly, injecting irrelevant content and consuming token budget? A keyword of "love" on a romance entry will fire in nearly every scene. A keyword of "Anna's feelings about love" will be far more targeted. **Run this test on every keyword you recommend in Section 7 too.** Do not add an everyday word ("dinner", "coffee", "takeout") to a world-rule or location entry to catch one scene; use a word specific to the subject, or leave the gap and say so. Do not add a secondary key to make a broad keyword safe: it also keeps the entry out of scenes that need it.
 
 **Step 3 — Word boundary behavior:** Remember from `Notes_On_functionality.md` that single-word keywords with `matchWholeWords: true` use regex boundary matching — "cat" will not trigger on "scatter." Multi-word keywords use `.includes()` — meaning "Black Hand" will match any message containing that substring regardless of surrounding characters. Flag any multi-word keyword that might produce unintended substring matches.
 
@@ -154,7 +154,7 @@ REASONING: [Why the change improves runtime reliability]
 Review the combined token load of entries likely to fire simultaneously. Identify:
 
 - Which entries are likely to co-fire in typical scenes (e.g., an NPC profile + an ARC NPC_SHIFT + a TENSION entry)
-- Whether their combined token cost is within the lorebook's `token_budget`
+- Whether their combined token cost fits SillyTavern's global World Info budget (by default 25% of the context, shared by all active lorebooks). The lorebook's own `token_budget` field is not read, and a lorebook's total size is not a fault: only the entries that fire count
 - Which entries are missing `ignoreBudget: true` that should have it (ARC_STATE entries especially)
 - Which constant entries lack `preventRecursion: true`, and which intimacy or cast pair entries lack either recursion flag (Compiler, **Recursion flags**): their text can load entries nobody in the chat mentioned
 - Whether any non-critical entries should have reduced content to preserve budget for critical entries

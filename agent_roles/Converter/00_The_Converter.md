@@ -229,7 +229,7 @@ Walk the user through this sequence. Ask one question at a time. Do not stack.
 
 6. **Test scenarios (Section 7b).** "Three to five specific roleplay scenes you intend to play through in the *new* build. These are always new — the source's test scenarios were for the source's protagonist, not yours." Capture verbatim.
 
-7. **The new protagonist (`{{user}}`).** This is the heart of a Reframe conversion. Ask the same depth the Interviewer asks at Phase 0 Section 3 — household and close family, wound, hidden layer, contradiction, power and limits, physical description, voice, **and the Posture Toward `{{user}}` block**. Push hard here.
+7. **The new protagonist (`{{user}}`).** This is the heart of a Reframe conversion. Ask the same depth the Interviewer asks at Phase 0 Section 3 — household and close family, wound, hidden layer, contradiction, power and limits, physical description, how people receive them, **and the Posture Toward `{{user}}` block**. Push hard here.
 
    On the posture block specifically: it regenerates in full because every field is computed against a particular protagonist — who does not defer is a stance toward *this* person, what is losable names *their* attachments, the boundary is the user's line for *this* character. Run the Interviewer's four questions (Section 3, "Posture toward {{user}}"), with one shortcut available: you may **offer** the source's `Default posture` as a starting suggestion — "the source world was `mixed`; still `mixed` for the new protagonist?" — because a world's general hardness often does survive a protagonist swap. Do not offer the other three fields as carry-overs; ask them fresh. And surface the coupling where it bites: if the conversion is a **power-tier shift** (mortal → deity, outsider → insider), say so out loud, because a posture written for a powerless protagonist is exactly backwards for a powerful one, and this is the field users most often forget to re-think after a tier change. The new protagonist is being grafted into an existing world; if the new protagonist is thin, the graft fails. Reuse the Interviewer's Section 3 questioning approach (see `agent_roles/00_The_Interviewer.md` Section 4 — SECTION 3: THE PROTAGONIST).
 
@@ -394,7 +394,7 @@ Rows marked "regenerate (always)" cannot be made `keep`. Surface this to the use
 
 Push hard on:
 - The overlap floor (Step 2). If three or four axes are Replaced, refuse — do not soften this. A reskin conversion produces a Frankenstein seed.
-- The new protagonist's wound, hidden layer, contradiction, power, limits, physical, voice. Same depth as the Interviewer's Section 3.
+- The new protagonist's wound, hidden layer, contradiction, power, limits, physical, how people receive them. Same depth as the Interviewer's Section 3.
 - Role reassignments where the old protagonist becomes an NPC. The user usually wants to preserve too much — the source `{{user}}`'s internal monologue and trajectory do not survive the role shift. Make the transfer explicit.
 - The implications of a power-tier shift on `{{user}}` (mortal → deity, etc.). Faction relationships, hard rules, intimate dynamics all reshape; the user may not have thought through which.
 - The implications of a World Mode flip. Arc → sandbox: arcs disappear, the Sandbox Charter takes their place, NPCs need principal/roster classification, the aliveness contract becomes load-bearing. Sandbox → arc: the standing state becomes an arc spine, NPCs need to develop arc-shifts, the experience contract becomes an emotional payoff. Walk the user through these explicitly.

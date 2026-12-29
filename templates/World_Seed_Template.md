@@ -363,11 +363,11 @@ For each character with a cycle:
 
 **Opening Scenario:** [Where are they when the story starts? What is their situation and immediate goal?]
 
-**First Message:** [The character's opening message. Write this in full — it sets the tone for every subsequent interaction. It should establish voice, atmosphere, and situation immediately.]
+**First Message:** [The character's opening message. Write this in full — it sets the tone for every subsequent interaction. It should establish voice, atmosphere, and situation immediately. In an interview, the Interviewer can draft it for your approval.]
 
 *[First message text here — write in character]*
 
-**Example Exchanges:** [Minimum 3 exchanges demonstrating different behavioral modes: default behavior, shield being triggered, crack being reached. Write these in full.]*
+**Example Exchanges:** [Minimum 3 exchanges demonstrating different behavioral modes: default behavior, shield being triggered, crack being reached. Write these in full, or approve the Interviewer's draft.]*
 ```
 <START>
 {{user}}: [Player action or dialogue]
@@ -736,7 +736,7 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 [Continue for each arc, intimacy files conditional]
 
 **Scan depth:** 50 for all lorebooks
-**Token budget:** 2048 for arc lorebooks; 3000 for world and character lorebooks
+**Token budget:** 2048 for arc lorebooks; 3000 for world and character lorebooks. *(A label only: SillyTavern applies one global World Info budget to the entries that fire, not a limit per lorebook.)*
 **Recursion:** set per entry by the Compiler (SillyTavern has no per-lorebook switch)
 
 **SillyTavern usage note:** In the lorebook editor, enable the World group, character lorebook groups, and character intimacy profile groups (where applicable) permanently. Swap arc groups (and arc intimacy register groups) when the story advances — enable Arc 2 and disable Arc 1, and so on. Only one arc lorebook active at a time.
