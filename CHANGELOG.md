@@ -13,6 +13,32 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Entries no longer load each other; household ties in the persona (#131, #134)
+
+Playtests found two first-turn faults. SillyTavern scans the text of loaded entries for more keywords, so
+always-on entries that name the cast or use intimate words loaded 110 of 162 entries before anyone
+spoke. The lorebook's own `recursive_scanning: false` did nothing: SillyTavern does not read it. And
+nothing always-on said who {{user}} lives with, so his mother was written as a neighbor from turn 1.
+
+### Added
+- **Recursion flags table** in `agent_roles/04_The_Compiler.md`: `preventRecursion` on constant entries,
+  both flags on intimacy entries. Cast pairs already had both.
+- **`tools/validate_export.py`** warns when those flags are missing (`check_recursion`).
+- **Household and close family** in `User.md`: one clause naming who {{user}} lives with or is closely
+  related to. Asked by the Interviewer, recorded by the Refiner, written by the Architect; the Editor
+  rejects a `User.md` that lacks it. World Seed §3 has a field for it.
+
+### Changed
+- `agent_roles/revise/04_The_Compiler_mini.md` sets the flags on every entry of a lorebook it rewrites.
+- The Prompt Engineer's audit checks the flags. Both notes files and `templates/Lorebook_creation.md` say
+  how recursion is switched.
+- An always-on entry that names an NPC no longer loads that NPC's profile; chat does.
+
+**Shipped worlds:** the validator lists affected lorebooks. For the persona, add the clause to the
+Description field in SillyTavern.
+
+---
+
 ## 2026-12-29 — Compiler keeps the draft's entry positions; `order` described correctly
 
 The Architect and Editor put NPC entries before the character card (`position: 0`), but the Compiler

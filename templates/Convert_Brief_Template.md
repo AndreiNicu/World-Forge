@@ -187,7 +187,7 @@ Fill in every section below. Delete instructional text in brackets before submit
 
 *Walk through these with at least one or two sentences each. The Converter will ask follow-up questions in interview mode for any you leave thin; in pure brief mode, thin answers become Refiner gaps in `UNRESOLVED_QUESTIONS.md` downstream.*
 
-**Identity and role:** [Who is the new `{{user}}` in this world? Not their backstory — what is their position, function, what do people see when they look at them?]
+**Identity and role:** [Who is the new `{{user}}` in this world? Not their backstory — what is their position, function, what do people see when they look at them? Who in the cast do they live with, and who is family or a partner? Name each with the tie, or "none".]
 
 **The wound (foundational):** [What happened to this person that shaped everything? The thing they are still inside, not the thing they have processed.]
 

@@ -114,6 +114,7 @@ Each profile contains the following entries. Each is a separate lorebook entry w
 > - **Trigger Keys** (`key`): the character's own names and nothing else — full name, first name, a form only they carry. No topic words: `intimacy` or `voice` here fires the entry for anyone.
 > - **Secondary Keys** (`keysecondary`), with **Selective Logic: 0** (a name **and** at least one of these): the **context set** below, plus the terms the entry itself lists.
 > - **Context set:** `kiss, kissing, kissed, undress, undressing, undressed, naked, aroused, arousal, intimate, intimacy, sex`, plus the Erotic Lexicon's named vocabulary where one is recorded. SillyTavern matches whole words by default, so list the forms the prose will use.
+> - **Recursion:** the Compiler sets both recursion flags on every intimacy entry, so only chat can load them, never another entry's text. Do not write the flags yourself.
 > - **Never a secondary key:** words ordinary talk contains (`after`, `afterward`, `words`, `voice`, `speech`, `want`, `sleep`, `body`, `breath`, `skin`, `touch`, `response`, `limit`, `leaving`), phrases like `her warmth`, or another character's name.
 
 #### Entry 1 — `[CHAR]_INTIMACY_BASELINE`

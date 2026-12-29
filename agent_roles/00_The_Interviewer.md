@@ -165,7 +165,7 @@ Hold four limits and say them when they bite (the Scene Tracker reads the contra
 
 This section is critical. It is the section users most often write thinly. Push hardest here.
 
-**Identity and role.** "Who is {{user}} in this world? Not their backstory yet — what is their position, their function, what do people see when they look at them?"
+**Identity and role.** "Who is {{user}} in this world? Not their backstory yet — what is their position, their function, what do people see when they look at them?" Then: "Who do they live with, and is anyone in the cast family or a partner?" The model needs this from the first message; without it, it may write {{user}}'s own mother as a neighbor.
 
 **The hidden layer.** "What does {{user}} want that they will not admit to themselves? What are they running from?" If the user gives a generic answer ("they want power"), ask: "Power for what? Power as protection from what?" Drill until you find the wound.
 

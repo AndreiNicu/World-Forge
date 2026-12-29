@@ -106,8 +106,8 @@ If any template is missing: halt and report. Do not guess schema.
 | `addMemo` | boolean | Stores the entry's comment as a memo in the UI. Set `true`. |
 | `disable` | boolean | Kill switch. Set `false` for all active entries. *(Note: some templates use `enabled: true` instead — defer to `Notes_On_functionality.md` which uses `disable: false`.)* |
 | `ignoreBudget` | boolean | If `true`, this entry injects even if it exceeds the token budget. Use `true` for ARC_STATE CONSTANT entries and other entries that must never be omitted. Use `false` for standard entries. |
-| `excludeRecursion` | boolean | If `true`, other entries' content cannot activate this entry; only chat can. Set `false` for standard entries, `true` for cast pair entries (Architect §7.F). |
-| `preventRecursion` | boolean | If `true`, this entry's content cannot activate other entries. Set `false` for standard entries, `true` for cast pair entries (Architect §7.F). |
+| `excludeRecursion` | boolean | If `true`, other entries' content cannot activate this entry; only chat can. `true` for cast pair and intimacy entries, `false` for the rest (**Recursion flags**, before Step 5). |
+| `preventRecursion` | boolean | If `true`, this entry's content cannot activate other entries. `true` for constant, cast pair and intimacy entries, `false` for the rest (**Recursion flags**, before Step 5). |
 | `delayUntilRecursion` | boolean | If `true`, this entry only activates during the recursion phase, not the initial scan. Set `false` for standard entries. |
 | `matchPersonaDescription` | boolean | If `true`, the entry's keys are also scanned against the user's persona description text (not just chat history). Useful for entries that should fire based on the protagonist's identity even before they're mentioned in chat. Set `false` unless specifically needed. |
 | `matchCharacterDescription` | boolean | If `true`, keys are scanned against the character card's description field. Set `false` for standard entries. |
@@ -133,7 +133,7 @@ If any template is missing: halt and report. Do not guess schema.
 | `description` | string | Human-readable description. Not sent to the LLM. |
 | `scan_depth` | integer | Default scan depth for all entries (overridden per-entry if set). |
 | `token_budget` | integer | Maximum tokens active entries can consume per context window. |
-| `recursive_scanning` | boolean | Whether triggered entries can in turn trigger other entries. `false` for standard use. |
+| `recursive_scanning` | boolean | Set `false`. SillyTavern does not read it from a World Info file: recursion is a global setting, on by default. Only the per-entry flags protect an entry. |
 | `extensions` | object | ST extension data. Set to `{}` unless extensions require it. |
 | `entries` | object | String-keyed object where **each key equals `String(entry.uid)`** — ST stores and looks up entries by UID (Foundational Rule 9). With UIDs assigned sequentially from 0 the keys come out `"0"`, `"1"`, `"2"`, … — but the invariant is key == uid, never "sequential position in the file". |
 
@@ -203,6 +203,15 @@ If `Drafts/User.md` is missing, halt — the Editor sign-off should have caught 
 ### Lorebook file-naming convention (applies to Steps 5, 6, 7, and the intimacy registers)
 
 **Every exported lorebook filename is prefixed with `[WorldName]_`** — the same world-name token already used for `[WorldName]_ChatPreset.json` (from Master Design Section 1; spaces → underscores). SillyTavern names a standalone World Info world by its **imported filename**, not by the internal `name` field (`Notes_On_functionality.md` §"world-info.js → importWorldInfo"), so the filename prefix is what makes a world's entire lorebook set sort and group together as one block in ST's alphabetical World Info list. Set each lorebook's internal `name` field to match its filename (minus `.json`), and the manifest `lorebook.name` (Step 7.7b) likewise. The prefix is the **only** change to these filenames — the rest of each name (`World_Lorebook`, `[CharName]_Lorebook`, `Arc[N]_Lorebook`, …) is unchanged. Cards, `User.md`, and logs are **not** prefixed; only lorebook/register JSON.
+
+**Recursion flags (set by you, by entry type; the draft does not state them except on cast pairs).** With SillyTavern's default settings, the text of every entry that fires is scanned for more keys. An always-on entry that names the cast, or uses intimate vocabulary, therefore loads profiles nobody in the chat has mentioned, from the first turn.
+
+| Entry | `excludeRecursion` | `preventRecursion` |
+|---|---|---|
+| Constant entries (`constant: true`), any tier | `false` | `true` |
+| Every intimacy entry, constant or keyed: Tier 2 Intimacy Profiles, the NPC intimacy roster, `[PROTAGONIST]_INTIMATE_EMBODIMENT`, the Tier 3 Intimacy Registers | `true` | `true` |
+| Cast pair entries (Architect §7.F) | `true` | `true` |
+| Everything else, carriers included | `false` | `false` |
 
 ### Step 5 — Build World Lorebook (`Export/[WorldName]_World_Lorebook.json`)
 
@@ -411,6 +420,7 @@ Before saving any file (per Foundational Rules at top of this file):
 - No Markdown *structure* leaked into JSON string values (escape `"` as `\"`, newlines as `\n`; no code fences, no stray headers wrapping the JSON). **Draft content itself transfers verbatim, including intentional markdown emphasis** — never strip `**bold**`/`*italic*` markers from entry content; ARC_STATE / SANDBOX_STATE depend on their literal `**Dramatic Situation:**` / `**Standing Situation:**` / `**Tonal Mandate:**` labels
 - CONSTANT entries: `constant: true`, `selective: true`, `key: []`, `ignoreBudget: true`
 - Keyed entries: `constant: false`, `selective: true`, key array non-empty
+- **Recursion flags** match the table before Step 5: `preventRecursion: true` on every constant entry; both flags `true` on every intimacy and cast pair entry. A recursion `[WARN]` from `python tools/validate_export.py Export/` is yours to fix, in the JSON you generate, not the draft's
 - No entry uses `enabled` field — use `disable: false` instead
 - `useProbability: false` on entries that always fire when triggered; `useProbability: true` only on entries with `probability < 100`
 - **Position correctness check:** every `position` matches the draft's `Injection Position`. The usual values:
@@ -472,6 +482,7 @@ Append to `Export/Compiler_Log.md`:
 - [ ] All post_history_instructions fields: non-empty ✓
 - [ ] Arc mode: all arc lorebooks ≥8 entries ✓ — OR — Sandbox mode: [WorldName]_Sandbox_Lorebook.json has SANDBOX_STATE + ≥1 WORLD_PULSE ✓
 - [ ] All ARC_STATE / SANDBOX_STATE entries: constant=true, selective=true, key=[], ignoreBudget=true ✓
+- [ ] Recursion flags set per the table before Step 5: constant entries preventRecursion=true; intimacy and cast pair entries both flags true ✓
 - [ ] No entries use `enabled` field — all use `disable: false` ✓
 - [ ] Protagonist Lorebook: alias and true name trigger keywords present ✓
 - [ ] **Every lorebook entry's object key equals `String(uid)` — no key/UID mismatch in any lorebook (Foundational Rule 9) ✓**
@@ -503,7 +514,7 @@ SillyTavern personas are configured manually (no import format). The pipeline pr
 - [ ] World Calendar carrier (only if the Architect authored one): one `[[WORLD_CALENDAR]]` entry in the World Lorebook, **`disable: false`** (enabled — not `true` like the manifest) + `key: []` + `constant: false`, payload verbatim with 0-indexed months (`contracts/WORLD_FORGE_SYNC.md` §5; Step 7.8) ✓
 - [ ] Dice Oracle carrier (only if the Architect authored one): one `[[DICE_TABLES]]` entry in the World Lorebook, **`disable: false`** (enabled) + `key: []` + `constant: false`, payload verbatim (`schema: 2`; pools/procedures/`when`/`mode`/`turns` unchanged) (`contracts/DICE_ORACLE.md`; Step 7.9) ✓
 - [ ] Body Cycles carrier (only if the Architect authored one): one `[[BODY_CYCLES]]` entry in the World Lorebook, **`disable: false`** (enabled) + `key: []` + `constant: false`, payload verbatim (`schema: 1`, schema-1 fields only); every cycle `id` matches a manifest npc id (`contracts/BODY_CYCLES.md`; Step 7.10) ✓
-- [ ] `python tools/validate_export.py Export/` run (if a Python runtime is available) — no `[FAIL]`; no `[WARN]` for the calendar, dice, or body-cycle carriers; no shared-group `[WARN]` except for one-of-many entries the draft asks for; no age, shared-key or intimacy-key `[WARN]` the draft does not explain ✓
+- [ ] `python tools/validate_export.py Export/` run (if a Python runtime is available) — no `[FAIL]`; no `[WARN]` for the calendar, dice, or body-cycle carriers; no recursion `[WARN]`; no shared-group `[WARN]` except for one-of-many entries the draft asks for; no age, shared-key or intimacy-key `[WARN]` the draft does not explain ✓
 
 ### Gap Report
 [List any required fields that could not be populated, or "None."]

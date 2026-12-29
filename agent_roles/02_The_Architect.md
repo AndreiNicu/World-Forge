@@ -191,7 +191,7 @@ This text is injected as a system message every turn while this persona is activ
 
 --- BEGIN PERSONA DESCRIPTION ---
 
-[Identity & Role — 1–3 sentences: in-world name, public role/function, what people see when they look at {{user}}]
+[Identity & Role — 1–3 sentences: in-world name, public role/function, what people see when they look at {{user}}, and who in the cast {{user}} lives with or is closely related to]
 
 [Physical signature — 1–3 sentences in compact prose: build, distinguishing features, dress register, sensory cue. The full anatomical breakdown lives in the Tier 2 lorebook.]
 
@@ -213,6 +213,7 @@ This text is injected as a system message every turn while this persona is activ
 
 1. Read World Seed § 3 (the Protagonist section) completely.
 2. **Identity & Role** — distill from § 3's "Identity & Role" and "The Contradiction": pick the surface the world sees, not the interior.
+   - **Household and close family (mandatory when there are any).** Name every cast member `{{user}}` lives with, and every parent, child, sibling, spouse or partner in the cast, in one clause that states the tie: *"lives at 14 Alder Street with his mother, Anna Johansson"*. The relationship entries in the lorebook wait for a keyword. Until one fires, the model invents the tie, and what it invents on turn 1 stays in the chat history. State the tie only, not how they feel about it. If the tie is a secret, state it with who knows it (§8S.A) or leave it out.
 3. **Physical Signature** — distill from § 3's "Protagonist Physical Description" into one or two compact sentences capturing build, signature feature, dress, sensory cue. Do **not** copy the full anatomical paragraph; that lives in the Tier 2 lorebook.
 4. **Powers/Limits/Hidden Layer** — include only if the world's reactions to `{{user}}` depend on it. Examples where it is needed: `{{user}}` has powers other characters can sense (Lucifer's stillness, a mage's aura); `{{user}}` has a public identity that meaningfully shapes deference, fear, or hostility from NPCs (a king, a wanted criminal); `{{user}}` has a hidden layer that is also a structural fact of the world. Examples where it is **not** needed: `{{user}}` is an ordinary person with no powers and no public role; the hidden layer is purely psychological / private to the player and doesn't shape NPC reactions.
 5. Verify the assembled block is third-person reference, not directive ("`{{user}}` is …", not "You are …" or "Always …").
@@ -227,7 +228,7 @@ This text is injected as a system message every turn while this persona is activ
 
 ### Cross-reference with the Tier 2 Protagonist Lorebook
 
-`User.md` and `[WorldName]_[ProtagonistName]_Lorebook.json` are paired artifacts, not redundant ones. If content lives in both, prefer the lorebook. The persona description should be the smallest viable identity anchor — anything that can wait for a key to fire belongs in the lorebook.
+`User.md` and `[WorldName]_[ProtagonistName]_Lorebook.json` are paired artifacts, not redundant ones. If content lives in both, prefer the lorebook. The persona description should be the smallest viable identity anchor — anything that can wait for a key to fire belongs in the lorebook. Household and close family cannot wait.
 
 | | Persona Description (in `User.md`) | Tier 2 Protagonist Lorebook |
 |---|---|---|
@@ -257,6 +258,8 @@ Every lorebook entry has an `Injection Position`. The Notes_On_functionality ref
 | Tier 3 WORLD_PULSE (sandbox mode) | `position: 4` | `constant: true`, `ignoreBudget: true`, `selective: true`, `depth: 2–4`, `role: "system"` |
 
 If your entry uses one of the defaults above with the standard flags, simply mark the rationale field as "DEFAULT" — no further explanation needed.
+
+Do not write recursion flags, except the `Recursion` line on cast pairs (§7.F): the Compiler sets them by entry type. An always-on entry's text never loads other entries, so naming an NPC in ARC_STATE, SANDBOX_STATE or WORLD_PULSE does not bring in that NPC's profile. Only chat, or a keyed entry that has fired, does.
 
 **Non-default choices that REQUIRE rationale:**
 
@@ -1203,6 +1206,7 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 - [ ] File exists for any world with a named `{{user}}` protagonist
 - [ ] Persona Description block is third-person reference about `{{user}}` (not "you are …" / not directive)
 - [ ] Persona Description block ≤150 words (count the text between BEGIN/END markers only)
+- [ ] Every cast member `{{user}}` lives with or is closely related to is named with the tie (or there are none)
 - [ ] No voice / dialogue style / speech patterns / accent / rhetorical habits in the block
 - [ ] No personality traits framed as behavioral mandates
 - [ ] No engine instructions (narration rules, formatting rules, "don't write actions for `{{user}}`")

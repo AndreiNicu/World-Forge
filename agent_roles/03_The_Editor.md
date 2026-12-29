@@ -639,8 +639,9 @@ The Architect's specification for this file is in Section 5.5 of `02_The_Archite
 - [ ] The file contains a `## PERSONA DESCRIPTION` section.
 - [ ] That section contains a literal `--- BEGIN PERSONA DESCRIPTION ---` marker and a literal `--- END PERSONA DESCRIPTION ---` marker, with content between them.
 - [ ] The file contains a `## SETUP INSTRUCTIONS` section that names the Tier 2 Protagonist Lorebook filename (the file the user must link to the persona — must match the Tier 2 lorebook the Compiler will emit, i.e. the draft name carried under the `[WorldName]_` prefix: `[WorldName]_Andrei_Lorebook.json` for `Tier2_Andrei_Entries.md` in a world named `[WorldName]`).
+- [ ] The block names, with the tie, every cast member `{{user}}` lives with and every parent, child, sibling, spouse or partner in the cast (Architect §5.5). Take the list from Master Design Section 6 `Household and close family`; if that line is missing, build it from the relationships in Sections 6–8. A secret tie may be left out. If there are none, say so in the critique.
 
-Missing file or any of the structural elements = hard reject.
+Missing file, any of the structural elements, or a household or family tie = hard reject. For a missing tie, supply the clause.
 
 #### 5.5b — Length cap (hard fail)
 
@@ -961,7 +962,7 @@ Post-history: [checklist results + word count]
 - **All "DEFAULT" rationales: position + flags match documented default for tier and entry type ✓**
 - **All non-default rationales: reference Notes_On_functionality, name the goal, explain why default fails ✓**
 - **All Position Rationale soft flags reviewed and resolved (or carried forward as user-acknowledged) ✓**
-- **`User.md` present, structurally valid, ≤150 words, no voice/personality/engine content, lorebook filename matches Tier 2 Protagonist draft ✓**
+- **`User.md` present, structurally valid, household and close family named (or none), ≤150 words, no voice/personality/engine content, lorebook filename matches Tier 2 Protagonist draft ✓**
 - **Tier 2 Protagonist Lorebook (Step 5.7): no behavioral mandates, trigger-response pairs, voice prescriptions, second-person framing, or engine instructions with `{{user}}` as subject; every hard fail issued with a reframed alternative; no Section 6 posture directives misrouted into the file ✓**
 - All LLM instructions: checklists passed ✓
 - **All cards: `system_prompt` and `post_history_instructions` start with `{{original}}` ✓**
