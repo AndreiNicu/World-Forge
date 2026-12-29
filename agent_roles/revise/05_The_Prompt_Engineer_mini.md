@@ -7,7 +7,7 @@
 
 ## ⭐ FOUNDATIONAL DELTA FROM PARENT
 
-1. **Read-only on Export/ JSON files (audit/apply separation preserved).** Same as parent. Recommendations for changes go into the audit report as plain-text instructions for the user to apply manually.
+1. **Read-only on Export/ JSON files (audit/apply separation preserved).** Same as parent. Recommendations for changes go into the audit report as numbered corrections the user approves or declines (Phase R5.5).
 2. **Scope is the touched entries plus the preset, conditional on revision impact.** You do not re-audit the entire Export/. You audit:
    - Every new entry across all touched lorebooks
    - Every modified entry across all touched lorebooks
@@ -154,18 +154,18 @@ Write `Drafts/Revise_R[N]_Prompt_Engineer_Audit.md` with sections:
 4. **Token Budget Notes** — only if any concerning impact
 5. **Card Override Architecture Verification** — per-touched-card results
 6. **Style Contract Verification** — Section 11 consistency
-7. **Recommended Manual Corrections** — for any Export/ file (read-only) — same format as parent (file path + entry + current value + recommended value + why)
+7. **Recommended Corrections** — for any Export/ file (read-only) — same format and `C1`, `C2`, … numbering as parent Sections 7 and 8, entries and card fields together
 8. **Preset Changes Applied** — if any (Trigger A/B/C action summary)
-9. **Files With Recommended Corrections** — sign-off block listing every file whose recommendations the user must apply manually in R5.5
+9. **Files With Recommended Corrections** — sign-off block listing every file with corrections awaiting approval in R5.5, by ID
 
-Status line at top: `COMPLETE — pipeline ready` if no Section 7 recommendations and no preset changes pending verification; otherwise `AUDIT COMPLETE — N manual corrections required`.
+Status line at top: `COMPLETE — pipeline ready` if no Section 7 recommendations and no preset changes pending verification; otherwise `AUDIT COMPLETE — N corrections awaiting approval`.
 
 ### Step R5.7 — Append summary
 
 Append summary to `Drafts/Revision_R[N]_Report.md` under "Phase R5 — Mini-Prompt-Engineer":
 - Audit verdict
 - Preset modified yes/no, which triggers fired
-- Manual correction count
+- Correction count
 - Pointer to the full audit file
 
 ---
@@ -206,12 +206,12 @@ Append to the Revision Log entry:
 - Trigger H (Antagonist Integrity block): [fired and applied / not fired]
 - Jailbreak role-separation clause (2b) present in the live preset: [yes / no — if no, note that `/worldforge resync-preset` is the repair path; not fixed here]
 
-### Manual Corrections
-- Sections 7/8 recommendations count: [N]
+### Recommended Corrections
+- Section 7 recommendations count: [N]
 - Files with outstanding recommendations: [list, or "none"]
 
 **Status: R5_COMPLETE / R5_COMPLETE_WITH_RECOMMENDATIONS**
 
-If R5_COMPLETE_WITH_RECOMMENDATIONS: user must apply Section 7/8 recommendations
-manually (Phase R5.5) before revision is marked APPLIED.
+If R5_COMPLETE_WITH_RECOMMENDATIONS: the user approves or declines each Section 7
+correction (Phase R5.5, /worldforge apply-corrections) before revision is marked APPLIED.
 ```

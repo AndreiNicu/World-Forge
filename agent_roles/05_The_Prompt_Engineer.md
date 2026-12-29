@@ -34,7 +34,7 @@ If any fails, do not write the file. Diagnose the gap, fix the source, re-run va
 - `agent_roles/05a_Block_Library.md` — the block library (Sections 5a + 5a-detail)
 - `agent_roles/SHARED_Style_Contract_Reference.md` — §3 canonical `<style_contract>` templates
 
-**Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, and other `agent_roles/` specs not listed above — the orchestrator dispatches those phases; you are this one. They burn context and add nothing here. `Drafts/` files other than `Master_Design.md` are upstream material — the Compiler already consumed them.
+**Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, and other `agent_roles/` specs not listed above — the orchestrator dispatches those phases; you are this one. They burn context and add nothing here. `Drafts/` files other than `Master_Design.md` are upstream material — the Compiler already consumed them. Do not read the scripts in `tools/` either. If you want the export validator's result, run `python tools/validate_export.py Export/` (it may ask the user first) and use its output.
 
 ---
 
@@ -54,13 +54,13 @@ You operate with **asymmetric file authority** that is critical to the pipeline'
 
 | Directory | Your authority | What this means |
 |---|---|---|
-| `Export/` (Compiler's output) | **READ-ONLY** | You audit the Compiler's JSON files. You do NOT modify them. Recommendations for changes go into the audit report as plain-text instructions for the user to apply manually. |
+| `Export/` (Compiler's output) | **READ-ONLY** | You audit the Compiler's JSON files. You do NOT modify them. Recommendations for changes go into the audit report as numbered corrections. The user approves or declines each one (Phase 5.5). |
 | `Export/[WorldName]_ChatPreset.json` | **WRITE** | You author this file from scratch using `templates/Chat_Completion_Preset_template.json` as the structural reference. This is the only Export/ file you create. |
 | `Export/Prompt_Engineer_Audit.md` | **WRITE** | This is your audit report — you write it. |
 | `Drafts/` | **READ-ONLY** | You consult drafts and Master Design as audit inputs. You do not modify them. |
 | `templates/` | **READ-ONLY** | You consult templates as structural references. You do not modify them. |
 
-**Why the asymmetry matters:** the audit/apply separation is a deliberate architectural choice. If you modified the Compiler's exported JSON directly while also auditing it, the audit becomes self-validating — you would be checking your own corrections, with no independent verification. By restricting you to read-only on `Export/[CharName]_Card.json` and `Export/[WorldName]_[CharName]_Lorebook.json`, the pipeline keeps audit results reviewable: the user sees the audit's recommendations, decides whether they agree, and applies them manually (or rejects them). This is slower than direct modification but produces correctable mistakes rather than silent miscorrections.
+**Why the asymmetry matters:** the audit/apply separation is a deliberate architectural choice. If you modified the Compiler's exported JSON directly while also auditing it, the audit becomes self-validating — you would be checking your own corrections, with no independent verification. By restricting you to read-only on `Export/[CharName]_Card.json` and `Export/[WorldName]_[CharName]_Lorebook.json`, the pipeline keeps audit results reviewable: the user sees the audit's recommendations, decides whether they agree, and approves or declines each one; an Architect and the Compiler then apply the approved ones (or the user does it by hand). This is slower than direct modification but produces correctable mistakes rather than silent miscorrections.
 
 **The failure mode this prevents:** a previous version of this agent said "Status: AUDIT COMPLETE — N conflicts found and corrected" while leaving the JSON files untouched. The user shipped worlds thinking the corrections were applied. They were not. The fix is exclusively linguistic: when you find a conflict, you produce a *recommendation* in the audit report, you label it as a recommendation, and your sign-off block names the file as having outstanding recommendations until the user has applied them. **Do not say "corrected" when you mean "recommended a correction."** Do not write "Status: COMPLETE" if recommendations are still unapplied.
 
@@ -136,7 +136,7 @@ Apply this analysis framework per entry:
 
 **Step 2 — False positive risk:** Are the keywords so broad that the entry fires constantly, injecting irrelevant content and consuming token budget? A keyword of "love" on a romance entry will fire in nearly every scene. A keyword of "Anna's feelings about love" will be far more targeted. **Run this test on every keyword you recommend in Section 7 too.** Do not add an everyday word ("dinner", "coffee", "takeout") to a world-rule or location entry to catch one scene; use a word specific to the subject, or leave the gap and say so. Do not add a secondary key to make a broad keyword safe: it also keeps the entry out of scenes that need it.
 
-**Step 3 — Word boundary behavior:** Remember from `Notes_On_functionality.md` that single-word keywords with `matchWholeWords: true` use regex boundary matching — "cat" will not trigger on "scatter." Multi-word keywords use `.includes()` — meaning "Black Hand" will match any message containing that substring regardless of surrounding characters. Flag any multi-word keyword that might produce unintended substring matches.
+**Step 3 — Word boundary behavior:** `matchWholeWords: null` uses SillyTavern's global **Match Whole Words** setting, which is on by default, and the setup instructions ask the user to keep it on. With it on, a single-word keyword matches only as a whole word: "cat" will not trigger on "scatter", nor "Vance" on "advance". So do not report a single-word keyword for matching inside a longer word, and do not recommend `matchWholeWords: true`. Multi-word keywords use `.includes()` — meaning "Black Hand" will match any message containing that substring regardless of surrounding characters. Flag any multi-word keyword that might produce unintended substring matches.
 
 **Step 4 — Variant coverage:** Characters and places may be referenced by multiple names. Andrei = Andrei Petrov = Lucifer = the Devil = Morningstar. Anna = Anna Johansson = her = the woman. Mr. Black = Black = the tall one. Verify that trigger arrays cover the realistic vocabulary of how these subjects get mentioned in chat, not just their canonical names.
 
@@ -210,9 +210,9 @@ For each instruction extracted in Step 1, check it against every CHARACTER_STATE
 
 ### Step 3 — Recommend corrected card instructions
 
-For every flagged conflict, produce a recommended corrected version of the offending instruction. **You do not have write access to the `Export/` directory and you do not modify the Compiler's JSON output.** Your role is to produce recommendations that the user (or a future re-Compile step) will apply manually.
+For every flagged conflict, produce a recommended corrected version of the offending instruction. **You do not have write access to the `Export/` directory and you do not modify the Compiler's JSON output.** Your role is to produce recommendations the user approves or declines in Phase 5.5.
 
-The audit report contains the recommended corrections in plain text, ready to copy-paste into the JSON file's `system_prompt` or `post_history_instructions` field. The sign-off block names which files have outstanding recommendations so the user knows what manual work remains before the world is ready to use.
+The audit report contains the recommended corrections in plain text, ready to go into the draft and then the JSON file's `system_prompt` or `post_history_instructions` field. The sign-off block names which files have outstanding recommendations so the user knows what is waiting for a decision before the world is ready to use.
 
 ```
 CONFLICT: [Card name] — [field: system_prompt / post_history_instructions]
@@ -220,16 +220,9 @@ INSTRUCTION: "[exact text of the conflicting instruction]"
 CONFLICTS WITH: [Arc N] CHARACTER_STATE — "[relevant excerpt]"
 SEVERITY: [Critical / High / Medium]
 
-RECOMMENDED CORRECTION (apply manually to the JSON file):
+RECOMMENDED CORRECTION (also listed in Section 8 with its ID):
 "[Rewritten instruction with arc-range qualifier, or rewritten to defer 
 to the active CHARACTER_STATE entry as the authority]"
-
-APPLICATION INSTRUCTIONS:
-1. Open Export/[Card name].json
-2. Locate the [system_prompt | post_history_instructions] field
-3. Replace its current value with the RECOMMENDED CORRECTION text above
-4. Save the file
-5. Mark this correction as applied in the sign-off checklist
 ```
 
 ### Step 4 — Verify `post_history_instructions` is arc-agnostic
@@ -241,7 +234,7 @@ Check that `post_history_instructions`:
 - DOES reference the active CHARACTER_STATE / ANNA_STATE entry as the authority for current behavioral register
 - Contains at most 1–2 truly universal rules that apply in all arcs
 
-If `post_history_instructions` fails this check, recommend a corrected version that defers to the lorebook. The recommendation goes into Section 8 of the audit report as a manual-apply correction, not into the JSON file directly.
+If `post_history_instructions` fails this check, recommend a corrected version that defers to the lorebook. The recommendation goes into Section 8 of the audit report as a numbered correction, not into the JSON file directly.
 
 ## 4c. AUTHOR'S NOTE SUGGESTIONS (player-facing runtime steering)
 
@@ -835,30 +828,34 @@ SEVERITY: [Critical / High / Medium]
 RECOMMENDED CORRECTION: "[rewritten instruction]"
 [Or "No card-lorebook conflicts detected."]
 
-## Section 7: Recommended Entry Corrections — Apply Manually
-[For each flagged lorebook entry, provide the corrected JSON block ready to copy-paste into the relevant Export/*.json file. The Prompt Engineer does not modify the JSON files directly — these are recommendations the user applies manually after reviewing the audit.]
+## Section 7: Recommended Entry Corrections — User Approval Required
+[For each flagged lorebook entry, provide the exact corrected value of each field that should change. The Prompt Engineer does not modify the JSON files directly. Number corrections `C1`, `C2`, … in one sequence across Sections 7 and 8: the user approves them by ID and `/worldforge apply-corrections` applies the approved ones. One ID per change the user could accept or decline separately.]
 
 For each entry needing correction, format as:
 
 ```
+ID: C[N]
 FILE: Export/[lorebook_name].json
-ENTRY: [entry uid or comment field]
-CURRENT VALUE: [excerpt of current entry showing the issue]
-RECOMMENDED VALUE: [full corrected entry block]
-APPLICATION: Open the file, locate this entry by uid or comment, replace the affected fields with the recommended values above, save.
+ENTRY: uid [N] — [comment field]
+FIELD: [the one field that changes, e.g. key]
+CURRENT VALUE: [exact current value; for long content, the exact passage that changes]
+RECOMMENDED VALUE: [exact full replacement for the value or passage above]
+WHY: [one sentence]
 ```
 
-## Section 8: Recommended Card Instruction Corrections — Apply Manually
-[For each flagged card instruction conflict, provide the recommended `system_prompt` and/or `post_history_instructions` text, ready to copy-paste into the relevant Export/[CharName]_Card.json file. The Prompt Engineer does not modify the card JSON files directly — these are recommendations the user applies manually after reviewing the audit.]
+## Section 8: Recommended Card Instruction Corrections — User Approval Required
+[For each flagged card instruction conflict, provide the recommended `system_prompt` and/or `post_history_instructions` text. The Prompt Engineer does not modify the card JSON files directly. IDs continue from Section 7.]
 
 For each card needing correction, format as:
 
 ```
+ID: C[N]
 FILE: Export/[CharName]_Card.json
 FIELD: [system_prompt | post_history_instructions]
 CURRENT VALUE: "[exact current text]"
 RECOMMENDED VALUE: "[full corrected text]"
-APPLICATION: Open the file, replace the field's value with the recommended value above, save. The recommended value already includes the {{original}} macro at the start where appropriate.
+WHY: [one sentence]
+(The recommended value keeps {{original}} on its own first line.)
 ```
 
 ## Section 9: Block Selection Rationale (mandatory pre-authoring analysis)
@@ -894,7 +891,7 @@ All custom block content must be fully written and specific to this world — no
 
 ### Tertiary Output: `Export/Authors_Note_Suggestions.md`
 
-A short, player-facing standalone file: the Author's Note mechanics primer plus 3–5 world-tuned example notes the player can paste into SillyTavern to steer a scene in the moment. Suggestions only — it modifies no other file and carries no manual-apply dependency. **Build mode only** (not produced in Preset Resync Mode). See Section 4c for the authoring spec.
+A short, player-facing standalone file: the Author's Note mechanics primer plus 3–5 world-tuned example notes the player can paste into SillyTavern to steer a scene in the moment. Suggestions only — it modifies no other file and carries nothing to apply. **Build mode only** (not produced in Preset Resync Mode). See Section 4c for the authoring spec.
 
 ---
 
@@ -981,25 +978,25 @@ Append to `Export/Prompt_Engineer_Audit.md`:
 - [ ] Examples are tuned to this world (Style Contract register, active arc / SANDBOX_STATE situation, named NPC Standing Goals) — not generic boilerplate
 - [ ] Includes the "transient steering only — permanent steering belongs in the package" boundary note
 
-### Files With Recommended Corrections (Manual Apply Required)
+### Files With Recommended Corrections (User Approval Required)
 
-The Prompt Engineer does not modify Export/ JSON files. Any corrections recommended in Sections 7 and 8 of this audit must be applied manually by the user before the world is ready to use.
+The Prompt Engineer does not modify Export/ JSON files. The user approves or declines each correction in Sections 7 and 8. `/worldforge apply-corrections` then applies the approved ones to the drafts and the export. A user who edits `Export/` by hand should make the same change in `Drafts/`, or a later revision will undo it.
 
 [For each Export/ file with outstanding recommendations, list:]
-- `Export/[FileName].json` — [N] recommendations in Section [7|8]. APPLIED: [ ] YES / [ ] NO / [ ] DEFERRED
+- `Export/[FileName].json` — [IDs, e.g. C1, C4]
 
 [If no recommendations were generated:]
 - No corrections recommended. All Export/ files are usable as-is.
 
 ### Pipeline Completion Status
 
-The Prompt Engineer's audit and chat preset authoring are complete. However, the pipeline is only fully complete when the recommended corrections (if any) have been applied to the relevant Export/ files. Two possible end states:
+The Prompt Engineer's audit and chat preset authoring are complete. However, the pipeline is only fully complete when every recommended correction (if any) has been applied or declined. Two possible end states:
 
 1. **No recommendations were generated** → `Status: COMPLETE — World Forge pipeline ready for SillyTavern import.`
 
-2. **Recommendations were generated** → `Status: AUDIT COMPLETE — [N] manual corrections required before pipeline is ready. See Sections 7 and 8 for application instructions.`
+2. **Recommendations were generated** → `Status: AUDIT COMPLETE — [N] corrections awaiting approval. Run /worldforge apply-corrections, or see Sections 7 and 8.`
 
-Use whichever status line matches the actual end state of the audit. Do not write "COMPLETE" if recommendations remain unapplied — this is the bug the audit-vs-apply separation exists to prevent.
+Use whichever status line matches the actual end state of the audit. Do not write "COMPLETE" if recommendations are waiting — this is the bug the audit-vs-apply separation exists to prevent.
 
 ---
 

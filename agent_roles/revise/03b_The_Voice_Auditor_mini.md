@@ -47,7 +47,7 @@ You generate sample regular (non-intimate) dialogue and check:
 - The Revision Log entry — especially the Evidence field if user provided chat excerpts
 - All touched character cards and Tier 2 entries (read)
 - All touched Tier 3 entries for affected arcs (read)
-- `World_Seed.md` Section 7b — test scenarios; filter to those involving the affected character/arc
+- `World_Seed.md` Section 7b only (search for its heading; do not read the rest of the file) — test scenarios; filter to those involving the affected character/arc
 - Any unchanged adjacent files needed for context (e.g., other arcs' tonal mandates for tone-contrast comparison)
 
 ---

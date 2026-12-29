@@ -151,3 +151,9 @@ Append to the Revision Log entry in `Drafts/Master_Design.md`:
 
 **Status: R2.5_COMPLETE — Proceed to Phase R3 (mini-Editor)**
 ```
+
+---
+
+## 6. APPLYING APPROVED CORRECTIONS (Phase R5.5)
+
+When dispatched for `/worldforge apply-corrections`, follow the parent's Section 12 (`agent_roles/06_The_Intimacy_Architect.md`; read that section only) and the Architect-mini's Section 6 differences: this revision's audit, its confirmed cascade only, one `<!-- REVISED IN R[N]: … -->` marker per corrected passage, and the result block in `Drafts/Revision_R[N]_Report.md`.
