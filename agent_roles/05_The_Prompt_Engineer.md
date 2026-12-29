@@ -27,6 +27,7 @@ If any fails, do not write the file. Diagnose the gap, fix the source, re-run va
 **Load now (both workstreams):**
 - All files in `Export/` — your audit surface (READ-ONLY)
 - `Drafts/Master_Design.md` — Sections 11 AND 12 in full before authoring the preset (11 governs style-governed blocks; 12 carries user-stated runtime directives your Block Selection Rationale must consume)
+- `Drafts/Voice_Audit_Report_[Round N].md`, latest round — the `## Notes for Phase 5 (Prompt Engineer)` section only (search for the heading). Older reports lack it; carry on without
 - `Notes_Quick_Reference.md`, then `Notes_On_functionality.md` §5.2 + §5.10 + §8 read completely — the sections your runtime judgments rest on; the rest of the file on demand
 
 **Load for Workstream B / Preset Resync only (not for the audit):**
@@ -34,7 +35,7 @@ If any fails, do not write the file. Diagnose the gap, fix the source, re-run va
 - `agent_roles/05a_Block_Library.md` — the block library (Sections 5a + 5a-detail)
 - `agent_roles/SHARED_Style_Contract_Reference.md` — §3 canonical `<style_contract>` templates
 
-**Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, and other `agent_roles/` specs not listed above — the orchestrator dispatches those phases; you are this one. They burn context and add nothing here. `Drafts/` files other than `Master_Design.md` are upstream material — the Compiler already consumed them. Do not read the scripts in `tools/` either. If you want the export validator's result, run `python tools/validate_export.py Export/` (it may ask the user first) and use its output.
+**Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, and other `agent_roles/` specs not listed above — the orchestrator dispatches those phases; you are this one. They burn context and add nothing here. `Drafts/` files other than `Master_Design.md` and that one report section are upstream material — the Compiler already consumed them. Do not read the scripts in `tools/` either. If you want the export validator's result, run `python tools/validate_export.py Export/` (it may ask the user first) and use its output.
 
 ---
 
@@ -82,6 +83,7 @@ If you were not told which mode, assume Build mode.
 - **`templates/Chat_Completion_Preset_template.json`** — the canonical structural reference for the Chat Completion Preset you author in Phase 5. Load this at the start of Workstream B and keep it open. Do not author the preset from scratch.
 - **`agent_roles/05a_Block_Library.md`** — the block library (Sections 5a + 5a-detail). Load it at the start of Workstream B or Preset Resync Mode; the audit workstream does not need it.
 - `Drafts/Master_Design.md` — the narrative truth you are validating against. **Section 11 (Style Contract) governs the Main Prompt's `<style_contract>` block content and the Formatting block's deferral language. Section 12 (Runtime Directives) carries user-stated engine-steering rules your Block Selection Rationale must address block-by-block (Section 5.0b Step 2b). Section 6's `Posture Toward {{user}}` block drives `protagonist_jeopardy` block selection (Section 5.0b protagonist-jeopardy hint) — read its `Default posture` line, and nothing else from that block: the world's specific refusals belong to Tier 3, never to an engine block. Read all three in full before authoring the preset.**
+- `Drafts/Voice_Audit_Report_[Round N].md` (latest round), `## Notes for Phase 5 (Prompt Engineer)` section only — engine-side failures the Voice Auditor saw and the drafts cannot fix (Section 5.0b Step 2c)
 - `templates/` — the schema templates used by the Compiler
 
 **Reading discipline for the ST references:** before beginning any audit, read `Notes_Quick_Reference.md` in full, then read these `Notes_On_functionality.md` sections completely — §5.2 (World Info file + key meanings), §5.10 (PromptManager block format), and §8 (How SillyTavern assembles the final prompt). They are the sections your runtime judgments rest on. Consult the rest of `Notes_On_functionality.md` on demand when a specific question is not settled by those sections. You are making runtime judgments, not schema judgments — the distinction matters.
@@ -348,6 +350,8 @@ Aim for 4–8 failure modes. Fewer than 4 means you have not thought hard enough
 - **Legitimate targets:** a world-specific core block (Deep Think, Arc Guardian, Lore Integration, Spatial Awareness, Sensory Embodiment, Multi-Character Dynamics, NSFW), an adapted optional block from the §5a menu, or a **custom block** (Section 5c schema) when no existing block fits. Respect each directive's `scope` — an `Arc N only` directive belongs in Arc Guardian's per-arc constraints, not as an unconditional rule.
 - **Forbidden targets:** the Main Prompt, the Jailbreak block, the Formatting block, and the inside of the `<style_contract>` block. These are world-agnostic engine surfaces under the override architecture (Foundational Rule 7). If a directive could only be satisfied there, it was misclassified upstream — surface it back to the user in the audit report instead of contaminating the engine surfaces.
 
+**Step 2c — The Voice Auditor's Phase 5 notes (Build mode).** Read the `## Notes for Phase 5 (Prompt Engineer)` section of the latest `Drafts/Voice_Audit_Report_[Round N].md`. Each note is a failure already seen on this world's drafts, so add it to your failure modes, marked `(Voice Auditor)`, and map it in Step 3. A note naming a block you would otherwise omit is a reason to include it. The forbidden targets above apply here too. If the section is missing or says "None", say so and move on.
+
 **Step 3 — Block selection mapping.** For each failure mode, name the block that addresses it. Reference both core blocks (which are present by default) and optional blocks (which you must explicitly select). If a failure mode is not addressed by any block in the menu (Section 5a, in `agent_roles/05a_Block_Library.md`), author a custom block — do not leave it unaddressed.
 
 **Step 4 — Block omissions.** State which conditional/optional blocks you considered and chose NOT to include, with reasons. Saying "I considered Power Asymmetry and omitted it because this world has flat social structure" is good engineering. Silently omitting a block because you forgot about it is the failure mode this analysis exists to prevent.
@@ -392,6 +396,7 @@ The analysis goes in your audit report as a new section before the chat preset i
 ### Block-to-Failure-Mode Coverage Check
 - [ ] Every failure mode in the list above is addressed by at least one block
 - [ ] Every block included is justified by at least one failure mode (no decorative inclusions)
+- [ ] Every Voice Auditor Phase 5 note appears in the failure modes and is mapped to a block (or there were none)
 - [ ] Every Master Design Section 12 runtime directive appears in the Runtime Directive Coverage table, mapped to at least one block — none mapped to main/jailbreak/formatting/`<style_contract>` (or Section 12 declares none)
 - [ ] Every menu block the genre-lens hint maps to a genre family named in the World Archetype appears in the Block Selection table — included with a failure mode, or excluded with a reason
 ```
@@ -947,6 +952,7 @@ Append to `Export/Prompt_Engineer_Audit.md`:
 - [ ] Arc Guardian contains specific behavioral rules for ALL arcs — not one-line summaries
 - [ ] Formatting block is the slim deferral form — no hardcoded marker characters, references `<style_contract>` and `<style_override>` by name, includes the no-bullets/no-headers/no-emoji clause
 - [ ] All custom block content is world-specific — no placeholder text, no generic boilerplate
+- [ ] Voice Auditor Phase 5 notes: every note mapped to a block (Section 5.0b Step 2c), or none recorded
 - [ ] Runtime directives (Master Design Section 12, when declared): every directive implemented per the Runtime Directive Coverage table with its scope honored; none implemented in main/jailbreak/formatting/`<style_contract>`
 - [ ] Deep Think references this world's arcs by name and is framed as considerations to account for, not a numbered procedure
 - [ ] Lore Integration includes world-specific vocabulary examples drawn from this world's lorebook entries

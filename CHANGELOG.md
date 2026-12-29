@@ -13,6 +13,27 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — The Voice Auditor checks who knows what (#122)
+
+In two long playtests, NPCs quoted private scenes they had missed, repeated each other's props, and dropped
+false beliefs with no cause. The preset and `SANDBOX_STATE` gained rules against this earlier, but no audit
+tested them.
+
+### Added
+- **Step 3M, Who Knows What,** and an **absent** scenario in `agent_roles/03b_The_Voice_Auditor.md`: a
+  private scene, then an NPC who missed it. Every fact they use needs a source. It also fails the opposite
+  fault, a cast that will not talk or forgets what it saw. Runs in both modes when one card voices two or
+  more NPCs. The mini, the Auditioner and the Post-Mortem Analyst use the same check.
+
+### Fixed
+- **Phase 5 notes now reach the Prompt Engineer.** The Voice Auditor sent preset problems to Phase 5, but the
+  Prompt Engineer was told not to read its report. They now have their own report section, and
+  `agent_roles/05_The_Prompt_Engineer.md` maps each one to a block (Section 5.0b Step 2c).
+- **Preset problems no longer cost an Architect round.** The Architect cannot fix them, so they no longer
+  hold the Voice Auditor's sign-off.
+
+---
+
 ## 2026-12-29 — Fewer needless Phase 5 corrections and reads (#147)
 
 A full test run of the branch below showed Phase 5 recommending `matchWholeWords: true` where it changes

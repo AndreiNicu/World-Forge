@@ -61,8 +61,12 @@ Generates sample regular dialogue using the drafts as runtime context — as a *
 
 **Step 3K — protagonist jeopardy — runs on every world and every arc, with no exemptions.** Every other check asks whether a character is faithfully itself; this one asks whether the world is *not on the player's side*. Against the bid scenario it tests the three trained reflexes — an NPC conceding because `{{user}}` asked, a stated attempt rendered as an accomplished fact, a convenient rescue with no antecedent — and, with equal weight, the over-correction: agency seizure, narrating `{{user}}`'s defeat for them, no-win scenes, adversity with no source. Findings split by breadth: isolated to one arc or NPC = world-side (Architect, the ARC_STATE / SANDBOX_STATE stance directive); uniform across the whole matrix = engine-side (Prompt Engineer — the `protagonist_jeopardy` preset block or the jailbreak's role-separation clause).
 
+**Step 3M — who knows what — runs when one card voices two or more NPCs.** An **absent** scenario plays a private scene, then puts an NPC who missed it in the next one. Everything that NPC knows must have a source: they were there, were told, found evidence, or their own profile says it. Leaked secrets and broken false beliefs go to the Architect; leaked private scenes, phrases, props and concealed things go to the Prompt Engineer.
+
+**Engine-side findings do not return to the Architect or hold sign-off.** They go in the report's `## Notes for Phase 5 (Prompt Engineer)` section, which the Prompt Engineer reads in Phase 5.
+
 ```
-IF Critical or High failures → return to Architect with rewrite directives (increment ledger `3.5` Round)
+IF Critical or High failures the drafts can fix → return to Architect with rewrite directives (increment ledger `3.5` Round)
 IF round > 3 (per ledger), no improvement → ⏸ PAUSE, escalate to user (ledger → ESCALATED)
 IF only Medium failures → may sign off with notes
 IF no failures → VOICE AUDITOR SIGN-OFF

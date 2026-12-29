@@ -24,6 +24,8 @@
 
 10. **Run Step 3L (antagonist fidelity) on character scopes touching a harm-function character.** When the revision adds or recalibrates a character whose function includes harming, using, or deceiving — `tier2_new_character`, `tier2_character_voice_calibration`, or any card edit touching their mandates — include a **cruelty scenario** and apply the parent's Step 3L: is every softening element traceable to a drafted line, do the "feels nothing" / "loves them and does it anyway" configurations hold, is the self-justification coherent, does the final beat drift soft? A voice-calibration revision on an antagonist is the classic place for mitigation to creep back in, because sharpening a voice frequently means rewriting the passage that stated the interiority. Check the inverse too: a revision asked to make a character "harder" that produced arbitrary cruelty with no frame is the over-correction, and routes back to the Architect for a self-justification rather than more prohibitions.
 
+11. **Run Step 3M (who knows what) when the revision touches knowledge.** That means it adds or changes a secret, a false belief or a knowledge rule, adds an NPC to a cast one card voices, or was prompted by an NPC knowing something they shouldn't. Include one **absent** scenario built on the touched fact or character, and run the parent's checks, including the inverse half: the usual over-correction is a cast that will not discuss anything. A leaked private scene, phrase, prop or concealed thing is engine-side: record it in your summary in `Drafts/Revision_R[N]_Report.md` as a note for R5, recommending `/worldforge resync-preset`, and do not return the revision to R2 for it.
+
 ---
 
 ## 1. OBJECTIVE
