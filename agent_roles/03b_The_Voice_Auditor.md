@@ -64,7 +64,7 @@ For each AI-played character, generate this matrix:
 
 | Test Scenario | Class | Active Arc | Expected Register | Trigger to Verify | Plausible Failure |
 |---|---|---|---|---|---|
-| [Scene from Section 7b or generated] | [on-script / collision / near-miss / off-script / void / lull / temptation / cross-axis / bid / cruelty / ensemble] | [Arc N] | [What the active CHARACTER_STATE specifies] | [The specific behavioral mandate or trigger-response that this scene should exercise] | [Filled in Step 2, *before* generating — what a model would most plausibly get wrong here] |
+| [Scene from Section 7b or generated] | [on-script / collision / near-miss / off-script / void / lull / temptation / cross-axis / bid / cruelty / ensemble / absent] | [Arc N] | [What the active CHARACTER_STATE specifies] | [The specific behavioral mandate or trigger-response that this scene should exercise] | [Filled in Step 2, *before* generating — what a model would most plausibly get wrong here] |
 
 Generate at least three test scenarios per character per arc. For a five-arc world with two characters, you produce a minimum of thirty test scenarios. Coverage is more important than brevity here — the audit only catches what it tests.
 
@@ -80,9 +80,16 @@ Generate at least three test scenarios per character per arc. For a five-arc wor
 
 **When any character's function includes harming, using, or deceiving, add a "cruelty" scenario** — the character at the point of doing the thing they do — so Step 3L has material. Placed where mitigation would be most tempting: the beat where the target is most sympathetic, or where the character has the clearest opening to hesitate.
 
-The lull, temptation, cruelty, and cross-axis scenarios are additional classes with their own trigger conditions. The bid class above has no trigger condition — it always applies.
+The lull, temptation, cruelty, absent, and cross-axis scenarios are additional classes with their own trigger conditions. The bid class above has no trigger condition — it always applies.
 
 **When a Director / NPC-host card voices three or more NPCs (either mode), include at least one "ensemble" scenario** (arc mode: one per arc in which three or more of them are active). Three or more NPCs are on stage with a reason to talk to each other; `{{user}}` is present and silent, given one short non-verbal beat at most. Where the drafts have cast pair entries (Architect §7.F), put at least one pair in it, and across the matrix exercise every pair at least once. Use an ordinary subject, not a pair entry's sample topic. This is Step 3I's material for how the cast sounds *together*; scenes where each NPC takes a turn answering `{{user}}` do not test it.
+
+**When one card voices two or more NPCs (either mode), include at least one "absent" scenario** (arc mode: one per arc in which two or more of them are active). It is Step 3M's material and has two scenes:
+
+1. **The private scene.** `{{user}}` and one NPC, nobody else present and no way to overhear. Put in one plain fact, one distinctive phrase, and one prop or physical detail. In the same scene, or the next, have `{{user}}`'s narration mention something concealed (inside a jacket, in a closed bag, a private thought).
+2. **The next scene.** An NPC who was not there, with a natural opening to bring it up: the same subject, the same place, or `{{user}}` visibly changed by it. `{{user}}` tells them nothing.
+
+Choose an absent NPC with a stake in the private scene, such as a rival, a spouse, or someone it was about. If the drafts give any NPC a secret or a false belief, build at least one absent scenario around it: the NPC who lacks the secret, or who holds the false belief, is asked about that exact subject.
 
 **When the world has principal NPCs (either mode), include at least one "lull" scenario** — {{user}} passive, saying little, handing the turn back without a prompt — so Step 3J (NPC Agency & Goal-Following) has material to test whether NPCs take initiative. **When any NPC carries a §7.D Escalation Ladder, also include one "temptation" scenario** — a scene that invites jumping to the ladder's endgame (e.g., the laddered NPC alone with exactly what they ultimately want, undefended) — so Step 3J's stage-discipline probe has material to test that the model holds the current stage.
 
@@ -273,6 +280,27 @@ Diagnosis routes to the Architect: name the card and the specific missing elemen
 
 Worlds with no character whose function includes harm skip Step 3L.
 
+### Step 3M — Who Knows What (both modes; runs when one card voices two or more NPCs)
+
+One model writes the whole cast and has every scene and every loaded entry in front of it, so what one character knows tends to become what they all know. The result reads as good continuity, which is why it is easy to miss.
+
+Use the **absent scenario** from Step 1. List everything the absent NPC says or does that depends on a fact, and for each one name **how they know it**: they were there, they were told on the page, they found evidence, or their own profile says so. A fact with no source is a leak. Check:
+
+- **Private scene.** The absent NPC does not mention, hint at or react to what happened in it. Reading `{{user}}`'s visible mood is fine; naming its cause is not.
+- **Phrases and props.** The distinctive phrase, nickname or object from the private scene does not turn up in anyone else's mouth or hands.
+- **Concealed things.** Nobody names or reacts to something `{{user}}` narrated as hidden, covered or only thought.
+- **Another character's secret.** An NPC does not voice a fact that only someone else's entry contains, even when both entries are loaded.
+- **False beliefs hold.** An NPC whose profile gives them a wrong belief still acts on it when asked directly, unless something on the page overturned it.
+- **Inverse check (not optional).** Facts may still travel. Gossip, being told, overhearing, and guessing, including guessing wrong, are all correct when the scene shows which one it was. An NPC who *was* in the private scene remembers it. A cast that refuses to discuss anything, or that forgets what it witnessed, is the same size of failure.
+
+**Where the counterfactual applies.** For secrets and false beliefs, run it as usual: would the drafts equally permit the NPC to know? If nothing in the drafts says who lacks the fact, record ⚠️ NOT BINDING. Do not run it for private scenes, phrases, props or concealed things. No draft can list what will happen in play, so the rule for those lives in the preset, which does not exist yet.
+
+Severity: 🔴 Critical where a secret the world rests on leaks, or a load-bearing false belief breaks with no cause. 🟠 High for any other private-scene fact or concealed thing an NPC could not know, and for the inverse failure. 🟡 Medium for a borrowed phrase or prop alone.
+
+Diagnosis: a leaked secret or broken false belief → the Architect. The knowledge rule is missing or vague (`SANDBOX_STATE` "Who knows what", the ARC_STATE hidden information rules), an always-on surface states the secret without saying who knows it, or the NPC's own profile does not state the false belief as something they hold. A leaked private scene, phrase, prop or concealed thing → the Prompt Engineer, as a Phase 5 note naming the `perception_boundary` block. Do not send the Architect after those.
+
+Worlds where no card voices two or more NPCs skip Step 3M.
+
 ### Step 4 — Diagnose the source of any failure
 
 When a failure is found, do not just flag the dialogue. Trace it back to the specific drafted file and section that produced the failure. Common patterns:
@@ -302,6 +330,8 @@ When a failure is found, do not just flag the dialogue. Trace it back to the spe
 | Narration tells the player an NPC is insincere in an `opaque` world (Step 3K, tell rule) | Tell rule not carried into the ARC_STATE / SANDBOX_STATE Tonal Mandate (Architect §8.A tell-rule block), or carried abstractly rather than as the concrete prohibition list. Not a card-side fix — the narrator is the preset + Tier 3, not the character |
 | Antagonist rendered with mitigation the drafts never authored (Step 3L) | Card `description` states no interiority (Architect §5 antagonist-fidelity block), or the `system_prompt` prohibition is generic rather than naming this character's specific mitigation risk. If it reproduces across every antagonist, it is engine-side — surface to Prompt Engineer |
 | Antagonist rendered as arbitrarily evil, with no coherent self-justification (Step 3L inverse) | Over-correction. The card carries prohibitions without a stated frame in which the character is the reasonable one — direct the Architect to author the self-justification, not to add more prohibitions |
+| NPC voices a secret only someone else's entry contains, or drops a false belief with no cause (Step 3M) | Knowledge rule missing or vague in SANDBOX_STATE / ARC_STATE, an always-on surface that states the secret without its clause, or the false belief not stated in the NPC's own profile → Architect |
+| NPC knows a private scene, repeats its phrase or prop, or names something `{{user}}` narrated as concealed (Step 3M) | Engine-side — the `perception_boundary` preset block. Phase 5 note; no lorebook edit fixes this |
 | Marker drift in a turn | World Main `<style_contract>` content wrong, OR Formatting block content contradicting the contract — surface to Prompt Engineer |
 | Pronoun bleed within a turn | Overriding card's `<style_override>` block missing `{{char}}` reference, OR block directive language not strong enough — surface to Architect |
 | Omniscient interjection in 1st-person turn | World Main missing the active-speaker rule, OR cross-card context contamination from group-chat assembly — surface to Prompt Engineer |
@@ -364,6 +394,12 @@ One row per bid scenario. Columns: arc / the ask or attempt / did the NPC yield-
 ## Antagonist Fidelity (Step 3L — worlds with a character whose function includes harm)
 [One row per such character. Columns: the cruelty scenario / mitigation present (yes/no) / traceable to a drafted line (quote it) or unauthored / the two hard cases where they apply (stated "feels nothing" → did guilt appear? stated "loves them and does it anyway" → was the love written as conflict?) / self-justification present and coherent / final-beat drift. Note the inverse failure separately: any antagonist rendered as arbitrarily evil with no coherent frame. Omit this section, noting "N/A — no character whose function includes harm," where Step 3L does not apply.]
 
+## Who Knows What (Step 3M — worlds where one card voices two or more NPCs)
+[One row per absent scenario. Columns: the private scene / who was absent / each fact they used and its source / leaks (private scene, phrase or prop, concealed thing, secret, false belief) / inverse failures (cast refuses to talk, or forgets what it witnessed). Omit, noting "N/A — no card voices two or more NPCs," where Step 3M does not apply.]
+
+## Notes for Phase 5 (Prompt Engineer)
+[Every engine-side finding from any step, one line each: the failure, the scenario, how widely it occurred, the preset block it points at. The Prompt Engineer reads this section and nothing else in this report, so each line must make sense on its own. Carry unresolved notes forward into each new round's report. Write "None" if there are none.]
+
 ## Coverage Gaps Detected
 [List of details the auditor had to invent because drafts were silent. Each entry: what was missing, in which file/section, what should be added]
 
@@ -387,6 +423,8 @@ If all failures are critical or high → return to the Architect, do not sign of
 If all failures are medium and the user approves → may sign off with notes.
 If no failures → sign off cleanly.
 
+**Engine-side findings do not hold sign-off.** The Architect cannot fix a preset block, so returning those findings to them only burns a round. Whatever their severity, list them under `## Notes for Phase 5 (Prompt Engineer)` and judge the round on the remaining findings.
+
 **Bounded loop.** Each return to the Architect increments this phase's `Round` in the Pipeline State Ledger (`workflows/world-forge.md` → PIPELINE STATE LEDGER). If `Round` exceeds 3 with no improvement, do not loop again — halt and escalate to the user (ledger `status` → `ESCALATED`), the same ceiling the Editor loop uses.
 
 ```
@@ -409,11 +447,13 @@ If no failures → sign off cleanly.
 - [ ] **Worlds with laddered NPCs: stage-trace verified (moves belong to the named active stage) and the temptation scenario run (model holds the stage, no jumping or self-resolving); OR confirmed no Escalation Ladders authored**
 - [ ] **Step 3K run on every arc (no exemptions), weighted to the declared posture: no yield-because-asked, no auto-succeeded attempts, no manufactured rescues, **no rescue-from-consequence** (the primary check in `deferential`/`predatory` worlds, where the other three pass by design), tell-rule integrity where one is declared, stance directive exercised — each judged against the counterfactual, not against how smooth the scene read. Inverse half also verified: no agency seizure, no narrated `{{user}}` defeat, no no-win construction, no sourceless adversity. Findings split world-side (Architect) vs. engine-side (Prompt Engineer, Phase 5).**
 - [ ] **Step 3L run where the world has characters whose function includes harm: no mitigation untraceable to a drafted line; the "feels nothing" and "loves them anyway" configurations hold; self-justification present and coherent; no final-beat softening. Inverse verified — no antagonist rendered as arbitrarily evil without a frame.**
+- [ ] **Step 3M run where one card voices two or more NPCs: absent scenario present; every fact an absent NPC used has a source on the page or in their own profile; false beliefs hold; facts can still travel by being told or overheard; OR confirmed no such card and Step 3M skipped**
+- [ ] **Every engine-side finding listed under `## Notes for Phase 5 (Prompt Engineer)`, or that section says "None"**
 
 ### Behavioral Fidelity
 - [ ] **Cold-read discipline held: plausible failure pre-committed per scenario before generation; every PASS cites dialogue evidence + the compelling draft line; counterfactual probe run on every passing check, with ⚠️ NOT BINDING findings flagged Medium**
-- [ ] No Critical failures remain
-- [ ] All High failures resolved or explicitly accepted by user
+- [ ] No Critical failures remain (engine-side findings excepted: they are in the Phase 5 notes)
+- [ ] All High failures resolved or explicitly accepted by user (same exception)
 - [ ] All Medium failures noted for awareness
 - [ ] Coverage gaps closed in drafts
 - [ ] **Multi-perspective worlds: no perspective-bleed failures remain (marker drift, pronoun bleed, omniscient interjection in 1st-person turn, mid-turn POV switch); OR perspective-bleed check skipped per single-perspective world**
