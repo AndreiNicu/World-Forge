@@ -690,6 +690,7 @@ Activation matching keys:
   - reduces false positives and controls precision.
 - caseSensitive/matchWholeWords/useGroupScoring/scanDepth:
   - matching strictness/scope controls; changes activation likelihood.
+  - matchWholeWords: null falls back to the global `world_info_match_whole_words` setting, true in SillyTavern's default settings file. When on, a single-word key matches only as a whole word; a key of several words is always a plain substring match.
   - scanDepth counts messages back from the newest. null falls back to the global `world_info_depth` setting, 2 in SillyTavern's default settings file. The lorebook-level `scan_depth` and `token_budget` fields are not read from a World Info file.
 - matchPersonaDescription/matchCharacterDescription/matchCharacterPersonality/matchCharacterDepthPrompt/matchScenario/matchCreatorNotes:
   - expands scan surfaces beyond recent chat text.

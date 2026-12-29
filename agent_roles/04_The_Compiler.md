@@ -509,7 +509,7 @@ Append to `Export/Compiler_Log.md`:
 
 ### Scan Depth Instruction
 Include this in Compiler_Log.md for the user, verbatim:
-> In the **World Info** panel, expand **Global World Info/Lorebook activation settings** and set **Scan Depth** to `4`. SillyTavern's default of 2 looks for keywords only in the last two messages, and it ignores the depth written in a lorebook file. This setting applies to every world you play.
+> In the **World Info** panel, expand **Global World Info/Lorebook activation settings** and set **Scan Depth** to `4`. SillyTavern's default of 2 looks for keywords only in the last two messages, and it ignores the depth written in a lorebook file. This setting applies to every world you play. In the same place, keep **Match Whole Words** on, as it is by default: with it off, a short keyword also fires inside longer words ("Vance" in "advance").
 
 ### Persona Linkage Instruction
 SillyTavern personas are configured manually (no import format). The pipeline produces both artifacts; the user wires them up in ST. Include these steps in the Compiler Log for the user:

@@ -34,7 +34,7 @@ If any fails, do not write the file. Diagnose the gap, fix the source, re-run va
 - `agent_roles/05a_Block_Library.md` — the block library (Sections 5a + 5a-detail)
 - `agent_roles/SHARED_Style_Contract_Reference.md` — §3 canonical `<style_contract>` templates
 
-**Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, and other `agent_roles/` specs not listed above — the orchestrator dispatches those phases; you are this one. They burn context and add nothing here. `Drafts/` files other than `Master_Design.md` are upstream material — the Compiler already consumed them.
+**Do NOT load:** `Samples/`, `wiki/`, `CLAUDE.md`, `CHANGELOG.md`, `tutorial.md`, `README.md`, and other `agent_roles/` specs not listed above — the orchestrator dispatches those phases; you are this one. They burn context and add nothing here. `Drafts/` files other than `Master_Design.md` are upstream material — the Compiler already consumed them. Do not read the scripts in `tools/` either. If you want the export validator's result, run `python tools/validate_export.py Export/` (it may ask the user first) and use its output.
 
 ---
 
@@ -136,7 +136,7 @@ Apply this analysis framework per entry:
 
 **Step 2 — False positive risk:** Are the keywords so broad that the entry fires constantly, injecting irrelevant content and consuming token budget? A keyword of "love" on a romance entry will fire in nearly every scene. A keyword of "Anna's feelings about love" will be far more targeted. **Run this test on every keyword you recommend in Section 7 too.** Do not add an everyday word ("dinner", "coffee", "takeout") to a world-rule or location entry to catch one scene; use a word specific to the subject, or leave the gap and say so. Do not add a secondary key to make a broad keyword safe: it also keeps the entry out of scenes that need it.
 
-**Step 3 — Word boundary behavior:** Remember from `Notes_On_functionality.md` that single-word keywords with `matchWholeWords: true` use regex boundary matching — "cat" will not trigger on "scatter." Multi-word keywords use `.includes()` — meaning "Black Hand" will match any message containing that substring regardless of surrounding characters. Flag any multi-word keyword that might produce unintended substring matches.
+**Step 3 — Word boundary behavior:** `matchWholeWords: null` uses SillyTavern's global **Match Whole Words** setting, which is on by default, and the setup instructions ask the user to keep it on. With it on, a single-word keyword matches only as a whole word: "cat" will not trigger on "scatter", nor "Vance" on "advance". So do not report a single-word keyword for matching inside a longer word, and do not recommend `matchWholeWords: true`. Multi-word keywords use `.includes()` — meaning "Black Hand" will match any message containing that substring regardless of surrounding characters. Flag any multi-word keyword that might produce unintended substring matches.
 
 **Step 4 — Variant coverage:** Characters and places may be referenced by multiple names. Andrei = Andrei Petrov = Lucifer = the Devil = Morningstar. Anna = Anna Johansson = her = the woman. Mr. Black = Black = the tall one. Verify that trigger arrays cover the realistic vocabulary of how these subjects get mentioned in chat, not just their canonical names.
 

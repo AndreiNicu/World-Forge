@@ -13,6 +13,22 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-29 — Fewer needless Phase 5 corrections and reads (#147)
+
+A full test run of the branch below showed Phase 5 recommending `matchWholeWords: true` where it changes
+nothing, and two phases reading files they did not need.
+
+### Changed
+- **Whole-word matching.** `agent_roles/05_The_Prompt_Engineer.md` now states that SillyTavern's global
+  setting is on by default, so a single-word keyword cannot fire inside a longer word, and no longer
+  recommends the per-entry flag. The setup steps (`README.md`, `tutorial.md`,
+  `workflows/world-forge-construction.md`, `agent_roles/04_The_Compiler.md`) ask the user to keep the
+  setting on. Both Notes files state the default.
+- **Smaller reads.** The Prompt Engineer runs `tools/validate_export.py` without reading its source. The
+  Voice Auditor and its mini read only Section 7b of the World Seed.
+
+---
+
 ## 2026-12-29 — Approved corrections can be applied for you (#140)
 
 Phase 5.5 made the user edit `Export/` JSON by hand, even for a keyword. Nobody was told to change
