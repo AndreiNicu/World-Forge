@@ -616,7 +616,7 @@ The preset JSON must include ALL of the following fields. Missing fields cause S
   "presence_penalty": 0.05,
   "top_p": 0.95,
   "top_k": 0,
-  "top_a": 1,
+  "top_a": 0,
   "min_p": 0.05,
   "repetition_penalty": 1,
   "max_context_unlocked": true,
