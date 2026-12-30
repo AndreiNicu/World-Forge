@@ -13,6 +13,19 @@ numbers. Newest first.
 
 ---
 
+## 2026-12-30 — New presets ship with Top A off
+
+The preset template set `top_a` to 1. Top A drops every word whose probability falls below `top_a` times the
+square of the top word's probability, so at 1 a top word at 60% removes everything under 36%. Where the
+provider applies it, that often leaves one choice and mutes temperature. SillyTavern's own default is 0 (off).
+
+### Fixed
+- **`templates/Chat_Completion_Preset_template.json`** and **`agent_roles/05_The_Prompt_Engineer.md`**
+  (Section 5e): `top_a` is now 0. Presets already shipped keep their value, because
+  `/worldforge resync-preset` never overwrites sampling settings; set Top A to 0 by hand in those.
+
+---
+
 ## 2026-12-30 — Presets no longer hand the model a list of props to repeat
 
 Two play logs of one world, on different models, showed one model opening reply after reply on the same
