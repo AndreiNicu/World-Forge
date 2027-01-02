@@ -354,6 +354,18 @@ You are ready to roleplay.
 
 ---
 
+### Talking to the model outside the story
+
+The preset treats everything you write as `{{user}}`'s move, not as you talking. To speak as yourself, send a message that is only an OOC note:
+
+```
+(OOC: This is the human user. Pause the roleplay. Why did Anna refuse just now?)
+```
+
+The model stops the story and answers you directly. The story picks up with your next normal message. A note written beside story text, such as `(OOC: skip to the next morning)`, is a direction instead: the story continues.
+
+Two cautions. The model can quote the instructions and lore it sees, but its account of *why* it wrote something is partly a guess. And the exchange stays in the chat history, so hide or delete it if it starts to colour the story. Worlds built before this existed get it from `/worldforge resync-preset`.
+
 ## 6. Common gotchas
 
 - **Phase 1 paused with UNRESOLVED_QUESTIONS.md.** This is the Refiner finding gaps. Read the file, answer the questions in your World Seed, then `/worldforge resume phase1`. Do not skip — gaps propagate forward and produce broken cards.

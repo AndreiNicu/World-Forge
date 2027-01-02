@@ -13,6 +13,30 @@ numbers. Newest first.
 
 ---
 
+## 2027-01-02 — The human speaks to the model only through OOC notes
+
+The preset told the model that messages are `{{user}}`'s actions, but never said how the human could speak as
+themselves. It also ordered the model to stay in character "regardless", so a question about a scene could
+come back answered in character.
+
+### Added
+- **Jailbreak clause 2c, the out-of-character channel** (`agent_roles/05a_Block_Library.md`,
+  `templates/Chat_Completion_Preset_template.json`): `{{user}}` and the human are not the same person, and the
+  human speaks as themselves only in an `(OOC: ...)` note. A message that is only a note pauses the story and
+  is answered as the model. A note beside story text is direction, and the story continues. No character knows
+  what a note says.
+- **`tutorial.md`** §5: how to use it.
+
+### Changed
+- The jailbreak's "remain fully in-character" sentence and the Formatting block now exempt the reply to an
+  OOC-only message.
+- **`agent_roles/05_The_Prompt_Engineer.md`**: Pass 1 and the sign-off check six jailbreak clauses and both
+  exemptions; resync adds them to shipped presets.
+- **`agent_roles/revise/05_The_Prompt_Engineer_mini.md`** reports a missing clause 2c and points to resync.
+- **`CLAUDE.md`**: principle #13 and the consistency table.
+
+---
+
 ## 2027-01-02 — Preset template gets the role-separation clause; ledger check stops at the ledger
 
 Two faults found while regenerating a sample world. The preset template still carried the older jailbreak
