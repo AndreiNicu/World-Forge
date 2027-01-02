@@ -62,7 +62,7 @@ When the cascade adds a new file:
 
 **New `Card_[NewName].md`:** Use the parent Architect's card structure exactly. Description in dense literary prose, full anatomical order physical, voice + manner, psychological core, shield, intimacy substrate if applicable. Personality 5–10 words. Scenario one paragraph for Arc 1 entry. First_mes in voice. Mes_example minimum 3 `<START>` blocks. Read 2–3 existing cards in the world first to match register.
 
-**New `Tier2_[NewName]_Entries.md`:** Follow the parent's Tier 2 structure. Physical entry (anatomical order), psychological dimensions entries, relationship entries, voice entry. Every NPC entry states an age (parent §7.E age rule). Trigger keywords per entry, none of them a surname, title or role another character shares. Position 1 default for character entries and 0 for NPC entries (parent §7.D–§7.F), Position Rationale `DEFAULT` unless overridden with structural justification.
+**New `Tier2_[NewName]_Entries.md`:** Follow the parent's Tier 2 structure. Physical entry (anatomical order), psychological dimensions entries, Backstory entry (parent §7.B2, card characters) or `Past` line (§7.D, principal NPCs), relationship entries, voice entry. Every NPC entry states an age (parent §7.E age rule). Trigger keywords per entry, none of them a surname, title or role another character shares. Position 1 default for character entries and 0 for NPC entries (parent §7.D–§7.F), Position Rationale `DEFAULT` unless overridden with structural justification.
 
 **New `Instructions_[NewName].md`:** system_prompt starts with `{{original}}` on its own line, then character-specific content. post_history_instructions same. depth_prompt per the Master Design assessment. Style override metadata in `extensions.world_forge.style_override` if Section 11b assigns one — otherwise `null`.
 
@@ -77,6 +77,8 @@ When the cascade appends new content to an existing file:
 **Appending entries to `Tier3_Arc[N]_*_Entries.md`:** Same. Add the new entry at the end. ARC_STATE must remain the single ARC_STATE entry of the arc — if the cascade calls for modifying ARC_STATE Tonal Mandate, that's an in-place edit (Step R2.5), not an append.
 
 **Appending an NPC to a character's NPC roster (within `Tier2_[CharName]_Entries.md`):** Less common — usually NPCs get their own Tier 2 file. Only do this if the cascade explicitly says so.
+
+**Appending a Backstory entry (`[Name] — Backstory`):** Follow the parent's §7.B2 format, keys and rules in full, and work each effect into the card `description` in the same revision. If the character already has a backstory entry under any label, rewrite that one in place instead: a character has one. Write only events the Revision Log records.
 
 **Appending a cast pair entry (`NPC — A (Relationship to B)`):** Follow the parent's §7.F format and rules in full. Append it to the draft file the cascade names. If that pair already has a `(Relationship to …)` entry in either direction, rewrite that one in place instead: a pair has one entry. Read both NPCs' profiles first; the exchange must fit the voices they already have.
 

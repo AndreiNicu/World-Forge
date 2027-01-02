@@ -92,6 +92,7 @@ Use this matrix as your starting point. The Reviser may have a narrower list; wi
 - Master Design Section 7 — edit the specific subsection of that character
 - Drafts: edit the specific file/field
 - Export: re-compile that file only
+- **Backstory case:** Master Design Section 7 — write or edit the `**Backstory:**` record in place, in the parent Refiner's format (Section 8 `Past` for a principal NPC). Drafts — the `[Name] — Backstory` entry in `Tier2_[Name]_Entries.md` (append it if the world has none; parent Architect §7.B2) and the matching part of the `description` in `Card_[Name].md`; for a principal NPC, the `Past` line in their profile. Export — re-compile that character's lorebook, and the card if the description changed. Cross-check the event against ages, relationships, secrets and arc hidden information rules; if it contradicts one, halt.
 
 **For `tier3_arc_tonal_recalibration`:**
 - Master Design Section 9, the specific arc subsection — edit tone/pacing directive, possibly hidden information rules if the recalibration shifts what's revealed, possibly dramatic beats

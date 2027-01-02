@@ -63,6 +63,8 @@ Generates sample regular dialogue using the drafts as runtime context — as a *
 
 **Step 3M — who knows what — runs when one card voices two or more NPCs.** An **absent** scenario plays a private scene, then puts an NPC who missed it in the next one. Everything that NPC knows must have a source: they were there, were told, found evidence, or their own profile says it. Leaked secrets and broken false beliefs go to the Architect; leaked private scenes, phrases, props and concealed things go to the Prompt Engineer.
 
+**The past is tested for every character with a Backstory entry.** A **past** scenario asks about it in ordinary words, then plays an ordinary scene (Step 3G): answers trace to the drafts, secrets hold, nobody recites their history unprompted, and its effects still show.
+
 **Engine-side findings do not return to the Architect or hold sign-off.** They go in the report's `## Notes for Phase 5 (Prompt Engineer)` section, which the Prompt Engineer reads in Phase 5.
 
 ```

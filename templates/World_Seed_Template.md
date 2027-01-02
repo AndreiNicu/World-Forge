@@ -425,9 +425,24 @@ Trigger keywords: [Character name, "her appearance", "what she looks like", "des
 ---
 
 ##### [CHARACTER NAME'S] BACKSTORY
-Trigger keywords: [her past, how she got here, before all this, her history, etc.]
+*For card characters. The effects of the past go into the card, where they are always loaded. The events become one Tier 2 entry that loads when the past comes up.*
 
-[The backstory that shaped who they are. Focus on the events that created the wound, the shield, and the contradiction. This is not biography — it is psychological archaeology. What happened, and what did it teach them to believe about themselves and the world?]
+Event keywords: [names and words that belong to these events — a place, an object, a person who isn't in the cast: "nursing school", "the pageants". The pipeline adds the character's name and the general past words.]
+
+[3–5 events that made them who they are. Fewer is fine. This is not biography: if you cannot fill in "How it shows now", leave the event out. Good, dull and funny events count as much as painful ones. If nothing in their past shaped them, write "Nothing formative".]
+
+**Event 1 — [short name]**
+- **What happened:** [one to three sentences, as something finished]
+- **What they concluded:** [what it taught them about themselves, other people or the world — they may be wrong]
+- **How it shows now:** [something visible: a habit, something they avoid, a way of speaking, something they want]
+- **Who knows:** [everyone | named people | nobody]
+
+**Event 2 — [short name]**
+[Same format]
+
+**Before the story:** [Two to four sentences on their ordinary life just before the opening: where they lived, what their days were, who was around. If they used to be different, say how and what changed them.]
+
+> If `{{user}}` was part of an event, write only what happened. Never write how `{{user}}` felt about it: that is yours to play.
 
 ---
 
@@ -551,6 +566,8 @@ Trigger keywords: [name variants, role descriptors, ways they'd be referenced in
 [Psychological truth: who are they really? What drives them? What are they afraid of? What do they want that they won't admit?]
 
 **Standing Goal:** [The active objective this NPC is pursuing in the world right now — concrete, not a vague want — plus what they *do* to advance it, on-screen and off-screen, when {{user}} isn't the focus. This is what keeps them acting on their own instead of waiting to be addressed; the pipeline's activity-cadence directive acts on it. e.g., "Maneuvering to take the harbor contract; leans on anyone in {{user}}'s orbit, plants rumors, calls in old debts."]
+
+**Past:** [Two or three lines: what led to this goal, what they already tried and how it went, and how they have changed, if they have. Mark anything secret with who knows it. Write "nothing formative" if the goal needs no history. Roster NPCs don't have this field.]
 
 **Escalation Ladder (optional — only when the Standing Goal is subplot-shaped):** [2–4 ordered stages that turn the goal into a subplot the model *executes* rather than invents. Per stage: what the NPC does on-screen, what off-screen evidence surfaces, and an in-fiction observable advance condition — an event, a {{user}} action or inaction, a world reaction. Never "after N turns" (the model can't count turns) and never "when dramatically appropriate" (invites rushing). End with a stated **endpoint** (the ladder resolves — it's a subplot, not a treadmill) and a one-line **collision** (where it intersects {{user}} or the main story; a subplot that never touches the protagonist is set dressing). Most NPCs don't need one — a flat Standing Goal is the default; more than ~3 laddered NPCs per world dilutes them all.]
 
@@ -997,6 +1014,8 @@ Trigger keywords: [name variants, role descriptors — not a surname or title an
 **Section 4 — Characters:**
 - [ ] Every AI-played character has: psychological core, shield, crack, voice pattern, opening scenario, first message, example exchanges
 - [ ] Every character has a physical baseline description
+- [ ] Every card character has a Backstory: each event has a visible present-day effect and says who knows it, plus "Before the story" — or "Nothing formative"
+- [ ] Every principal NPC has a `Past` (what led to the goal, what they already tried) — or "nothing formative"
 - [ ] Every NPC, principal or roster, has a stated age
 - [ ] Every character has a state entry per arc
 - [ ] Load-bearing relationships note how they drift across arcs (with the causing beat) and any operative belief; arc blocks carry a "Relationship shifts this arc" line where a bond moves (or "stable" / sandbox standing stance)

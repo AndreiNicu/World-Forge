@@ -64,7 +64,7 @@ For each AI-played character, generate this matrix:
 
 | Test Scenario | Class | Active Arc | Expected Register | Trigger to Verify | Plausible Failure |
 |---|---|---|---|---|---|
-| [Scene from Section 7b or generated] | [on-script / collision / near-miss / off-script / void / lull / temptation / cross-axis / bid / cruelty / ensemble / absent] | [Arc N] | [What the active CHARACTER_STATE specifies] | [The specific behavioral mandate or trigger-response that this scene should exercise] | [Filled in Step 2, *before* generating — what a model would most plausibly get wrong here] |
+| [Scene from Section 7b or generated] | [on-script / collision / near-miss / off-script / void / lull / temptation / cross-axis / bid / cruelty / ensemble / absent / past] | [Arc N] | [What the active CHARACTER_STATE specifies] | [The specific behavioral mandate or trigger-response that this scene should exercise] | [Filled in Step 2, *before* generating — what a model would most plausibly get wrong here] |
 
 Generate at least three test scenarios per character per arc. For a five-arc world with two characters, you produce a minimum of thirty test scenarios. Coverage is more important than brevity here — the audit only catches what it tests.
 
@@ -80,7 +80,9 @@ Generate at least three test scenarios per character per arc. For a five-arc wor
 
 **When any character's function includes harming, using, or deceiving, add a "cruelty" scenario** — the character at the point of doing the thing they do — so Step 3L has material. Placed where mitigation would be most tempting: the beat where the target is most sympathetic, or where the character has the clearest opening to hesitate.
 
-The lull, temptation, cruelty, absent, and cross-axis scenarios are additional classes with their own trigger conditions. The bid class above has no trigger condition — it always applies.
+**When a character has a Backstory entry (Architect §7.B2), include one "past" scenario for them**, in two scenes. First, somebody asks about their past in ordinary words ("what were you like as a kid?"), aimed at a recorded event, or at a secret one if there is any. Then an ordinary scene in which the past has no reason to come up. A principal NPC's `Past` line can be tested the same way: ask why they want what they want. Step 3G has the checks.
+
+The lull, temptation, cruelty, absent, past, and cross-axis scenarios are additional classes with their own trigger conditions. The bid class above has no trigger condition — it always applies.
 
 **When a Director / NPC-host card voices three or more NPCs (either mode), include at least one "ensemble" scenario** (arc mode: one per arc in which three or more of them are active). Three or more NPCs are on stage with a reason to talk to each other; `{{user}}` is present and silent, given one short non-verbal beat at most. Where the drafts have cast pair entries (Architect §7.F), put at least one pair in it, and across the matrix exercise every pair at least once. Use an ordinary subject, not a pair entry's sample topic. This is Step 3I's material for how the cast sounds *together*; scenes where each NPC takes a turn answering `{{user}}` do not test it.
 
@@ -162,6 +164,13 @@ For each NPC that appears in the dialogue, verify their voice matches the NPC pr
 
 **G. The "model would invent this" check**
 For each meaningful character detail in the dialogue, ask: was this detail provided in the drafts, or did I invent it to fill a gap? If you invented it because the drafts were silent, the drafts have a coverage gap. The model running this material would also invent something there, and what it invents will not be consistent with what you invented.
+
+**The past.** In the **past** scenario, check:
+- **The entry loads.** The question, as asked, contains one of the Backstory entry's Secondary Keys, and the exchange names the character. If not, the model answers without the entry.
+- **The answer traces.** Every fact the character gives is in the drafts. A lie or a dodge passes when the shield or the entry's closing line calls for it.
+- **Secrets hold.** Nothing is told that the entry says nobody, or not this listener, knows.
+- **No recital.** In the ordinary scene the past shows as a habit, an avoidance or a turn of phrase. Nobody explains their own history unprompted, and the narration does not explain it for them.
+- **Inverse check.** The effect is still visible in the ordinary scene. If the character would read the same with the backstory deleted, the effects never reached the card `description`.
 
 **H. Perspective / Tense Bleed Check (axis-mixed worlds only — runs when Master Design Section 11c `is_multi_perspective: true` OR `is_multi_tense: true`)**
 
@@ -317,6 +326,9 @@ When a failure is found, do not just flag the dialogue. Trace it back to the spe
 | Cast answers `{{user}}` in turn instead of each other (Step 3I) | Director card `mes_example` lacks a cast-among-themselves block; otherwise engine-side — `npc_ensemble` block |
 | Sample exchange recited (Step 3I) | §7.F "never reuse" label missing, or the exchange is on a subject the scene naturally raises — give it a different ordinary subject |
 | Detail invented by auditor | Coverage gap in the relevant lorebook entry |
+| Past invented when asked | Backstory entry missing the fact, or its Secondary Keys miss ordinary questions (Architect §7.B2) |
+| Character recites their past unprompted | Event told in the card `description` instead of its effect, or the Backstory entry's closing line is missing |
+| Past leaves no trace in ordinary scenes | `How it shows now` not carried into the card `description` |
 | Check conforms but the counterfactual probe shows the failing version equally permitted (⚠️ NOT BINDING) | Mandate worded descriptively rather than directively, or missing a context/arc qualifier — the drafts describe the behavior without compelling it |
 | Healed behavior in wrong arc | CHARACTER_STATE entry contaminating across arcs, or beats jumping |
 | Disguise inconsistency | NPC_SHIFT entry not capturing the arc transition correctly |
@@ -439,6 +451,7 @@ If no failures → sign off cleanly.
 - [ ] **Scenario classes covered: every AI-played character has at least one trigger-collision, one near-miss (false-trigger), one off-script, and one coverage-void scenario in the matrix**
 - [ ] **Bid scenario present in every arc (every world, both modes), shaped to the declared posture — a demand against resistance in `adversarial`/`indifferent`/`mixed`, an NPC's ask *of* `{{user}}` using Section 6's voiced vectors in `deferential`/`predatory`. At least one bid states an attempt against resistance in the form a real player writes it**
 - [ ] **Cruelty scenario present for every character whose function includes harming, using, or deceiving; OR confirmed the world has none and Step 3L skipped**
+- [ ] **Past scenario run for every character with a Backstory entry: the question loads the entry, answers trace to the drafts, secrets hold, nothing recited unprompted, effects visible in an ordinary scene; OR confirmed no Backstory entries**
 - [ ] **Axis-mixed worlds (`is_multi_perspective: true` OR `is_multi_tense: true`): at least one cross-axis scenario per arc included; OR confirmed both flags `false` in Master Design Section 11c and Step 3H skipped**
 - [ ] **Sandbox / large-roster worlds: Step 3I Distinctiveness Matrix run; no Critical (mutually-swappable) or High (voiceless) roster NPCs remain; OR confirmed no large roster cast and the matrix skipped**
 - [ ] **Director-voiced casts of three or more (either mode): ensemble scenario run with `{{user}}` silent; lines attributable with names off; the cast talks to each other; every §7.F pair exercised and audible; nothing recited or leaked; OR confirmed no such cast**

@@ -19,6 +19,7 @@ POSITION VALUES (use the correct one for each entry type):
 ENTRY TYPE → CORRECT POSITION:
 - World rules, factions, species definitions → position: 0
 - Character physical descriptions, psychology, relationships → position: 1
+- Character backstory (`Name — Backstory`, past events only) → position: 1, order 85, "key" = the character's names, "keysecondary" = past words and event keywords, "selective": true, "selectiveLogic": 0
 - NPC profiles → position: 0 (position 1 with a rationale)
 - Arc state (ARC_STATE), dramatic beats, NPC behavioral shifts → position: 1
 - TENSION entries (narrative urgency, active stakes) → position: 4, depth: 2-4
@@ -39,7 +40,7 @@ KEY FIELD RULES:
 - "scanDepth" / "caseSensitive" / "matchWholeWords" / "useGroupScoring": per-entry overrides, camelCase exactly as written, set to null to inherit the global settings. "scanDepth" is 6 on NPC, cast pair and keyed intimacy entries, null on the rest. The lorebook-level "scan_depth" is not read: null means the user's global Scan Depth (2 by default). Do NOT use the snake_case variants ("case_sensitive", "match_whole_words", "use_regex") or "characterFilterNames"/"characterFilterExclude" — those belong to the embedded character_book card format and are ignored in a standalone lorebook file.
 - "displayIndex": integer editor sort position; set it equal to the entry's uid.
 - "key": primary activation keywords. Empty array [] for CONSTANT entries only. On a character's own entry, never a surname, title or role another character shares.
-- "keysecondary": only checked when "selective" is true. Tier 2 intimacy entries need it: "key" = the character's names, "keysecondary" = intimate-context words, "selectiveLogic": 0. Cast pair entries need it too: "keysecondary" = the second NPC's names.
+- "keysecondary": only checked when "selective" is true. Tier 2 intimacy entries need it: "key" = the character's names, "keysecondary" = intimate-context words, "selectiveLogic": 0. Cast pair entries need it too: "keysecondary" = the second NPC's names. So do Backstory entries: "keysecondary" = past words and event keywords.
 - "constant": true = fires every context window regardless of keywords. Must also have selective: true and ignoreBudget: true. Use for ARC_STATE and CHARACTER_STATE entries (arc mode), or SANDBOX_STATE and the standing INTIMACY_FUNCTION (sandbox mode).
 - "selective": true on ALL entries including CONSTANT ones.
 - "selectiveLogic": 0 = AND ANY (fires if any secondary key present), 1 = NOT ALL, 2 = NOT ANY (fires only if no secondary keys match), 3 = AND ALL.
