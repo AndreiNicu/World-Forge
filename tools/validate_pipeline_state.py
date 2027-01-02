@@ -86,6 +86,7 @@ STATUS_VALUES = {"PENDING", "IN_PROGRESS", "COMPLETE", "SKIPPED", "BLOCKED", "ES
 # ("1 Refiner", "2.5 Intimacy Arch.", "3.6 Arc Transition", ...).
 ROW_RE = re.compile(r"^\|\s*(\d+(?:\.\d+)?)\s+[^|]*\|\s*([A-Z_]+)[^|]*\|\s*([^|]*)\|")
 FIELD_RE = re.compile(r"^-\s*(world_mode|intimacy_in_scope|current_phase|status)\s*:\s*(\S+)")
+SECTION_END_RE = re.compile(r"^(?:-{3,}$|#{1,6}\s)")
 
 
 def read_text(path):
@@ -118,8 +119,12 @@ def parse_ledger(text):
         return None
     fields = {}
     rows = {}
-    for line in lines[start:start + 60]:
+    for line in lines[start + 1:]:
         stripped = line.strip()
+        # The section ends at its closing rule or the next heading. The ledger's
+        # own heading follows its marker comment, so it does not count.
+        if SECTION_END_RE.match(stripped) and LEDGER_HEADER not in stripped.upper():
+            break
         m = FIELD_RE.match(stripped)
         if m:
             fields[m.group(1)] = m.group(2).strip().rstrip(",")

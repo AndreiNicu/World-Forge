@@ -42,6 +42,49 @@ Where an entry did get written, its keywords could keep it from loading when the
 
 ---
 
+## 2027-01-02 — The human speaks to the model only through OOC notes
+
+The preset told the model that messages are `{{user}}`'s actions, but never said how the human could speak as
+themselves. It also ordered the model to stay in character "regardless", so a question about a scene could
+come back answered in character.
+
+### Added
+- **Jailbreak clause 2c, the out-of-character channel** (`agent_roles/05a_Block_Library.md`,
+  `templates/Chat_Completion_Preset_template.json`): `{{user}}` and the human are not the same person, and the
+  human speaks as themselves only in an `(OOC: ...)` note. A message that is only a note pauses the story and
+  is answered as the model. A note beside story text is direction, and the story continues. No character knows
+  what a note says.
+- **`tutorial.md`** §5: how to use it.
+
+### Changed
+- The jailbreak's "remain fully in-character" sentence and the Formatting block now exempt the reply to an
+  OOC-only message.
+- **`agent_roles/05_The_Prompt_Engineer.md`**: Pass 1 and the sign-off check six jailbreak clauses and both
+  exemptions; resync adds them to shipped presets.
+- **`agent_roles/revise/05_The_Prompt_Engineer_mini.md`** reports a missing clause 2c and points to resync.
+- **`CLAUDE.md`**: principle #13 and the consistency table.
+
+---
+
+## 2027-01-02 — Preset template gets the role-separation clause; ledger check stops at the ledger
+
+Two faults found while regenerating a sample world. The preset template still carried the older jailbreak
+text, without clause 2b (the human authors `{{user}}`'s moves, and is not there to be served), while Pass 1
+fails any preset missing it. And the process-state validator read a fixed 60 lines from the ledger header, so
+a numbered table in the next section of `Drafts/Master_Design.md` could overwrite the ledger's rows.
+
+### Fixed
+- **`templates/Chat_Completion_Preset_template.json`**: the `jailbreak` block now matches the canonical
+  five-clause text in `agent_roles/05a_Block_Library.md` word for word. Presets already shipped pick it up
+  through `/worldforge resync-preset`.
+- **`agent_roles/05_The_Prompt_Engineer.md`** (Foundational Rule 7, sign-off) and
+  **`agent_roles/05a_Block_Library.md`** (§5a-detail): leftover mentions of four jailbreak clauses now say
+  five, and the sign-off names role separation.
+- **`tools/validate_pipeline_state.py`**: `parse_ledger()` stops at the ledger's closing `---` or the next
+  heading.
+
+---
+
 ## 2026-12-30 — New presets ship with Top A off
 
 The preset template set `top_a` to 1. Top A drops every word whose probability falls below `top_a` times the

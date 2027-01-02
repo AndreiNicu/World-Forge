@@ -126,7 +126,7 @@ The preset is modified ONLY if one of these triggers fires. Otherwise read-only.
 
   Two cases where this trigger is the *right* answer and the alternative is not: a world built before the posture contract existed (its preset has no such block, and the revision that first declares a posture is exactly when it should gain one), and a "the world is too soft on me" revision whose real cause is engine-side rather than arc-side — the Voice Auditor's Step 3K diagnosis distinguishes these by breadth (uniform across every character and arc = preset-side). If the block is already present, this trigger does not fire: it is world-agnostic and a posture change does not alter its content.
 
-  **Jailbreak clause 2b is out of scope for this trigger.** A preset whose jailbreak predates the role-separation clause is a *spec* drift, not a content change this revision caused — repairing it is `/worldforge resync-preset` (parent Section 8), which regenerates the jailbreak against the current template. Note the gap in the audit report and point the user at resync; do not edit the jailbreak here.
+  **Jailbreak clauses 2b and 2c are out of scope for this trigger.** A preset whose jailbreak predates the role-separation clause or the out-of-character channel is a *spec* drift, not a content change this revision caused — repairing it is `/worldforge resync-preset` (parent Section 8), which regenerates the jailbreak against the current template. Note the gap in the audit report and point the user at resync; do not edit the jailbreak here.
 
 If multiple triggers fire (rare but possible — e.g., adding a new AI card who also has intimate presence in an arc that had none before), apply all triggered actions.
 
@@ -205,6 +205,7 @@ Append to the Revision Log entry:
 - Trigger G (Protagonist Jeopardy block): [fired and applied / not fired]
 - Trigger H (Antagonist Integrity block): [fired and applied / not fired]
 - Jailbreak role-separation clause (2b) present in the live preset: [yes / no — if no, note that `/worldforge resync-preset` is the repair path; not fixed here]
+- Jailbreak out-of-character channel (2c) present in the live preset: [yes / no — same repair path; not fixed here]
 
 ### Recommended Corrections
 - Section 7 recommendations count: [N]
