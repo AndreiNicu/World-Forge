@@ -431,6 +431,10 @@ def waits_for_other(facet, secondary):
     return any(other & set(normalize_tag(k).split()) for k in secondary)
 
 
+# "Anna Johansson — Backstory" waits for a past word by design (Architect §7.B2).
+BACKSTORY_RE = re.compile(r"^(?!NPC\b).+ — Backstory$", re.I)
+
+
 def check_secondary_keys(entries, warn):
     """WARN on secondary keys that keep an entry from ever loading.
 
@@ -457,7 +461,8 @@ def check_secondary_keys(entries, warn):
         # that the list was written as themes.
         if unusable and (entry["selectiveLogic"] == 3 or 2 * len(unusable) >= len(secondary)):
             labels.append(f"{name} ({', '.join(unusable)})")
-        elif not (NPC_INTIMACY_RE.match(name) or PROFILE_RE.match(name) or INTIMATE_NAME_RE.search(name)):
+        elif not (NPC_INTIMACY_RE.match(name) or PROFILE_RE.match(name) or INTIMATE_NAME_RE.search(name)
+                  or (BACKSTORY_RE.match(name) and entry["selectiveLogic"] == 0)):
             others.append(name)
     rule = "(Architect, secondary-key rule)"
     if gated:

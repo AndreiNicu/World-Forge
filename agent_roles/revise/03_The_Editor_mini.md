@@ -64,6 +64,7 @@ For every touched file (new or modified), apply the parent's ten hard-fail rules
 - Every new entry has trigger keys (unless CONSTANT) (parent Step 2 — Entry structure)
 - Every new or modified NPC entry states an age, and no key on it is a surname, title or role another character shares (parent Steps 2 and 4.6); new or modified intimacy entries pass Step 4.9a and 4.9a-2
 - New roster NPC entries, and ones whose voice this revision recalibrates, have all the parent's §7.E fields. Other touched entries written before `Under pressure`, `Never says` and `With the others` existed do not fail for lacking them. The same holds for a Director card's cast-among-themselves `mes_example` block: required when this revision touches `mes_example`, otherwise a note
+- New or modified Backstory entries and principal NPC `Past` lines pass the parent's Step 2 backstory checks, effects in the card `description` included, and the character has one backstory entry. Characters this revision doesn't touch, or touches for another reason, do not fail for lacking one: a world that shipped before §7.B2 stays valid
 - New or modified cast pair entries pass the parent's Step 2 §7.F checks, and the pair has no second entry anywhere in the drafts
 - Every new entry has injection position
 - Every new entry has Position Rationale (`DEFAULT` or one-sentence justification referencing `Notes_On_functionality.md`) — no shallow rationales (parent rule 4)

@@ -105,6 +105,9 @@ Missing files = hard block. Return to Architect to complete the set.
 - Director / NPC-host card whose `mes_example` has no block in which three or more NPCs (all of them, if the card voices fewer) talk to each other while `{{user}}` only watches → Reject (Architect §5, Director set). Also reject a secret, arc event or plot fact in any of its blocks: they are in context on every turn.
 - A pair recorded in Master Design Section 8 `Cast pairs` with no §7.F entry → Reject. So is any constant or cast-wide entry of sample dialogue.
 - **Cast pair entry (§7.F)** → Reject on any of: Trigger Keys holding anything but the first NPC's names, or Secondary Keys anything but the second's (the entry would load without one of them, or not at all); Selective Logic other than `0`; the `Recursion` line missing; only one direction written, or the two directions mirror each other; no sample exchange, or an exchange with `{{user}}` in it; the "never reuse" label missing; a secret stated that one of the pair does not know; arc-specific content; seed-written lines paraphrased; a second entry for the same pair.
+- **Backstory entry (Architect §7.B2)** → Reject on any of: Master Design Section 7 records backstory events for a card character and there is no entry; an event with no present-day effect; an event or fact the Master Design does not contain; a secret with no word on who knows it; a current state or arc event told as backstory; what `{{user}}` felt or meant; Trigger Keys holding anything but the character's names; Secondary Keys missing, or holding another cast member's name; Selective Logic other than `0`; the closing line on how they handle being asked missing.
+- A Backstory effect (`How it shows now`) visible nowhere in the card `description` → Reject. The entry is absent from most scenes, so the effect has to live in the card. A `description` that tells the event itself, or gives away a secret cause → Reject.
+- A principal NPC whose Master Design record has a `Past` that is missing from the §7.D profile, or a `Past` secret with no word on who knows it → Reject.
 - Any NPC with no age in their own NPC entry → Reject (Architect §7.E age rule). An age found only in the intimacy profile, a world entry or the Master Design does not count: the NPC entry is often the only one loaded.
 
 **LLM instruction failures:**
@@ -150,6 +153,8 @@ SOFT FLAG: Card_[Name].md — [Name]'s function includes [harm/use/deception], b
 
 Do not over-apply this into demanding flat villains — a stated interiority full of love, grief, or self-justification passes. The flag is for *silence*, not for complexity.
 
+**Backstory check (soft flag).** Flag more than five events for one character; an event whose effect repeats another's; a set of events that is all injury when the Master Design gives more than that; and a principal NPC whose Standing Goal has no stated cause when the record does not say "nothing formative". Direct a gap to the user, never to the Architect to invent.
+
 ### Step 4 — Lorebook Entry Quality Audit
 
 **Tier 1 entry quality:**
@@ -164,7 +169,7 @@ Do not over-apply this into demanding flat villains — a stated interiority ful
 - keys plainly meant as more triggers — they belong in Trigger Keys;
 - any at all on `WORLD_PULSE`, `INTIMATE_SCENE_TYPES`, `INTIMATE_HARD_RULES` or `EROTIC_LEXICON`.
 
-Cast pair entries (Architect §7.F) are meant to have them: the second NPC's names.
+Cast pair entries (Architect §7.F) are meant to have them: the second NPC's names. So are Backstory entries (Architect §7.B2): past words and event keywords.
 
 Also fail a rule that must hold whatever the wording (a limit on a power, who is immune, a prohibition with no scene attached) when it sits only in a keyed entry.
 
@@ -950,6 +955,7 @@ Post-history: [checklist results + word count]
 - **Arc mode: relational-stance lines (CHARACTER_STATE item 6 / NPC_SHIFT) are delta not restatement; Master-Design-flagged evolving relationships have stance-line coverage in the arcs where they drift (or the gap is soft-flagged) ✓**
 - **Arc mode: trauma-trajectory lines (CHARACTER_STATE item 7) are delta not restatement; characters whose trauma evolves have item-7 coverage in the arcs where it fades (or the gap is soft-flagged) ✓**
 - **Principal NPCs (both modes): each §7.D profile carries a Standing Goal ✓**
+- **Backstory (§7.B2): an entry for every card character whose record has events; every event has a present-day effect, also visible in the card `description`; secrets say who knows them; nothing invented; keyed name + past word; principal NPC `Past` lines carried ✓**
 - **Sandbox mode: SANDBOX_STATE has Standing Situation + Tonal Mandate (4–8 imperative bullets incl. aliveness directives + live scene types); ≥1 WORLD_PULSE; no arc/CHARACTER_STATE/NPC_SHIFT/DRAMATIC_BEAT contamination (Step 4a-S) ✓**
 - **Roster NPCs (§7.E): each has Voice fingerprint + Signature line + Under pressure + Never says + With the others; fingerprints distinct across the roster ✓**
 - **Cast pairs (§7.F; when Section 8 records any): one entry per pair, keyed A's names AND B's names, both directions, exchange labelled "never reuse", no secrets or `{{user}}` lines; no cast-wide dialogue entry ✓**

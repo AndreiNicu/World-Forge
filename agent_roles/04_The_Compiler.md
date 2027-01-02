@@ -248,6 +248,7 @@ One lorebook file per character/NPC. Include all relational and psychological en
 - **Copy each entry's `position` and `order` from its draft.** Character reference data normally follows the card (`position: 1`). NPC entries normally come before it (`position: 0`), so the model knows who is in the scene when it reads the card. One file can hold both. Never use Author's Note slots.
 - Physical description entry: normally `order: 100`, `position: 1`.
 - Psychological and relational entries: normally `order: 80–90`, `position: 1`.
+- Backstory entries (Architect §7.B2, `Name — Backstory`): `order` and `position` from the draft (normally `85` and `1`), `key` = the character's names, `keysecondary` = the past words and event keywords, `selective: true`, `selectiveLogic: 0`. Never merge the two lists: the names alone would load the entry in every scene. It is not a manifest facet (Step 7.7e).
 - NPC profiles: normally `position: 0`, with `order: 90` for principals and `70–89` for roster NPCs.
 - Cast pair entries (Architect §7.F, `NPC — A (Relationship to B)` marked `NPC (Cast pair)`): `order: 60–69`, `position` from the draft (normally `0`, like the NPC profiles), `key` = A's names, `keysecondary` = B's names, `selective: true`, `selectiveLogic: 0`, `excludeRecursion: true`, `preventRecursion: true`. Never merge the two name lists. In the manifest it is an ordinary relationship edge on A (Step 7.7f), not a facet and not a second npc.
 - Set `group: ""` on all entries (Foundational Rule 10).

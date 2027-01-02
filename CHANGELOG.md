@@ -13,6 +13,35 @@ numbers. Newest first.
 
 ---
 
+## 2027-01-02 — Characters get a past that reaches play
+
+The World Seed already had a Backstory field, but nothing downstream required it: the Refiner had no record for
+it, the Architect had no entry type, the Editor no check, and principal NPCs had nowhere to put a past at all.
+Where an entry did get written, its keywords could keep it from loading when the past came up.
+
+### Added
+- **Backstory as events** (`templates/World_Seed_Template.md` §4): what happened, what they concluded, how it
+  shows now, and who knows, plus a short "Before the story". "Nothing formative" is a valid answer.
+- **`Past` for principal NPCs:** what led to the Standing Goal, what they already tried, how they changed. Roster
+  NPCs are unchanged.
+- **Backstory entry** (`agent_roles/02_The_Architect.md` §7.B2): loads on the character's name plus a past word
+  ("childhood", "grew up") or an event keyword. The effects also go into the card `description`, which is always
+  loaded.
+- **Past scenario** in the Voice Auditor, checked under Step 3G: answers trace to the drafts, secrets hold, nobody
+  recites their history unprompted, and the effects still show in an ordinary scene.
+
+### Changed
+- **Interviewer, Refiner, Editor:** ask for, record and check the above. No agent may invent an event.
+- **Compiler** (Step 6) and **`tools/validate_export.py`**: Backstory entries keep their Secondary Keys, and the
+  validator no longer warns about them.
+- **Revise:** adding or fixing a past is a `tier2_character_modify_field` revision and runs the Voice Auditor.
+  Worlds already shipped do not fail for lacking a Backstory entry.
+- **Convert:** the past carries with its character; events involving the old protagonist are stripped and marked.
+  Rebaseline keeps everything.
+- **Guides, workflows, `CLAUDE.md`:** matching text and a cross-file consistency row.
+
+---
+
 ## 2026-12-30 — New presets ship with Top A off
 
 The preset template set `top_a` to 1. Top A drops every word whose probability falls below `top_a` times the

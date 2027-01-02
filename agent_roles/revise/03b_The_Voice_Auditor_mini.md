@@ -26,6 +26,8 @@
 
 11. **Run Step 3M (who knows what) when the revision touches knowledge.** That means it adds or changes a secret, a false belief or a knowledge rule, adds an NPC to a cast one card voices, or was prompted by an NPC knowing something they shouldn't. Include one **absent** scenario built on the touched fact or character, and run the parent's checks, including the inverse half: the usual over-correction is a cast that will not discuss anything. A leaked private scene, phrase, prop or concealed thing is engine-side: record it in your summary in `Drafts/Revision_R[N]_Report.md` as a note for R5, recommending `/worldforge resync-preset`, and do not return the revision to R2 for it.
 
+12. **Run the past scenario when the revision touches backstory** — a Backstory entry, a principal NPC's `Past` line, or a new character who has one. Play the parent's two scenes (a question in ordinary words, then an ordinary scene) and apply its Step 3G checks for the past.
+
 ---
 
 ## 1. OBJECTIVE

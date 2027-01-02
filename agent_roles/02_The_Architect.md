@@ -100,6 +100,8 @@ Write in dense, evocative prose. This is the single richest text in the card.
 
 > ⚠️ No arc-specific content. No timeline events. No "she is currently doing X." This is the permanent character substrate.
 
+> **The past shows here as effect, not as event.** Work each Backstory event's `How it shows now` (Master Design Section 7) into the matching part above: a habit in the voice and manner, an avoidance in the shield. The card is always loaded and the Backstory entry (§7.B2) is not, so an effect that lives only in that entry is missing from most scenes. Do not tell the event here. If its cause is a secret, show the behavior and leave out the reason.
+
 #### ⭐ ANTAGONIST FIDELITY — write cruelty as cruelty (applies to any character whose function is harm)
 
 The model's disposition toward `{{user}}` (principle #13) has a sibling that surfaces on the cast side: **it warms villains.** Given a character written to be cruel, predatory, or indifferent to suffering, it reliably supplies mitigation the drafts never authored — a flicker of doubt before the cruel line, an interiority that reframes the cruelty as pain, a hesitation, a softening in the final beat, a hint that they don't really mean it. The result is an antagonist who is *sympathetic in a way nobody asked for*, and a world whose central pressure quietly evaporates.
@@ -298,7 +300,7 @@ The Editor will hard-fail entries that have non-default positions without ration
 One file containing all Tier 1 entries. These are permanent, arc-agnostic world truths.
 
 > **Secondary-key rule (every keyed entry, every tier).** Trigger Keys alone fire an entry. Secondary Keys make it *harder* to fire: the chat must contain a Trigger Key **and** a Secondary Key, as literal text. More ways to trigger an entry go in **Trigger Keys**.
-> - Leave Secondary Keys at `none` unless the entry must stay out of scenes that mention its Trigger Keys. The standard cases are the Intimacy Architect's keying rule and cast pair entries (§7.F), which wait for the second person's name.
+> - Leave Secondary Keys at `none` unless the entry must stay out of scenes that mention its Trigger Keys. The standard cases are the Intimacy Architect's keying rule and cast pair entries (§7.F), which wait for the second person's name, and Backstory entries (§7.B2), which wait for a past word.
 > - When you do use them, write words people say and prose contains. Labels for a theme or a design idea (`the register`, `the aftermath`, `the monopoly`, `the schemers`) never appear in chat, so the entry never loads. Drop a leading article: `the command` misses "his command".
 > - A rule that must hold whatever the wording — a limit on a power, who is immune, what is forbidden everywhere — cannot wait for a keyword. Make it `Constant: YES` with a one-sentence rationale, or put it in an entry that already is.
 
@@ -513,6 +515,35 @@ Write the physical description in this order, as continuous prose (not a list):
 **Trigger Keys:** [character name + "thinks", "feels", "believes", "personality", "who she is"]
 **Content:** Deep want, fear, contradiction — shown through habitual behaviors and patterns, not stated as traits. The shield and what triggers it. The crack and what touches it.
 
+### B2. Backstory Entry (one per card character)
+
+Write it from the character's `**Backstory:**` record in Master Design Section 7. Skip it only when that record says "nothing formative" or "none — not a character". Principal NPCs do not get one; their past is a line in the §7.D profile. The protagonist's history follows the Protagonist Lorebook rules above instead.
+
+```
+### ENTRY: [Canonical Name] — Backstory
+**Trigger Keys:** [this character's names only: full name, first name, nickname]
+**Secondary Keys:** [past words: your past, her past (or his / their), childhood, as a kid, as a child, growing up, grew up, used to be, back then, before all this — plus the record's event keywords]
+**Selective Logic:** 0 (one of the names AND any one past word or event keyword)
+**Constant:** No
+**Injection Position:** 1 (After Char Def — Tier 2 default per Notes 3.3.1)
+**Order Priority:** 85
+**Position Rationale:** DEFAULT
+
+**Content:**
+[Per event, in prose: what happened, what they concluded, how it shows now, who knows. Then the life just before the story opened.]
+[Last line:] [Name] does not bring this up unprompted. When asked, [what they do: deflect, give the short version, lie, tell it plainly].
+```
+
+**Rules (binding):**
+1. **Every event has a present-day effect.** An event with none is biography: leave it out and log it.
+2. **Finished past only.** Write it so it stays true in every arc ("in the year before the story opened"), never as a current state.
+3. **A secret says who knows it**, in the same sentence or the next. In arc mode, check that it agrees with the hidden information rules of the arcs it touches.
+4. **Nothing invented.** A missing fact goes back as a question. Do not fill it in.
+5. **`{{user}}` in an event is described, never interpreted.** Write what happened, not what `{{user}}` felt or meant by it.
+6. **Keys.** The name alone would load this entry in every scene, and a past word alone would load every character's. That is why it needs both. Write past words as phrases: a bare `past` or `used to` matches "walked past" and "not used to it". Do not use another cast member's name as an event keyword.
+
+The last line describes *this* character. Take it from their shield and crack.
+
 ### C. Relational Entries (one per major relationship)
 **Trigger Keys:** [character name + other person's name or relationship word]
 **Content:** The specific texture of this relationship. History. What this person represents to the character. How the character behaves when this person is mentioned or present. What is unresolved between them.
@@ -520,7 +551,7 @@ Write the physical description in this order, as continuous prose (not a list):
 *Required relationships to cover:*
 - Character's relationship with {{user}}
 - Character's relationship with each other named character they interact with
-- Character's relationship with significant abstract things (religion, money, sex, trust, family, their past — whatever is relevant to this specific character)
+- Character's relationship with significant abstract things (religion, money, sex, trust, family — whatever is relevant to this specific character; their past has its own entry, B2)
 
 ### D. NPC-Specific Entry — Principal NPCs (full profile)
 Since NPCs live in the lorebook rather than on a card, a **principal** NPC's entry must be comprehensive enough for the model to portray them fully. Use this format for principal NPCs (the handful {{user}} orbits most closely). Master Design Section 8 classifies each NPC as principal or roster; for roster NPCs use the compact format in Section 7.E instead.
@@ -544,6 +575,7 @@ Since NPCs live in the lorebook rather than on a card, a **principal** NPC's ent
 - How they enter a room / how they present
 - What they want and what they fear
 - **Standing Goal:** the active objective this NPC is pursuing in the world right now — concrete, not a vague want — plus the specific things they *do* to advance it (on-screen moves and off-screen actions). This is what they pursue when a scene lulls instead of waiting on {{user}}. It is arc-agnostic baseline drive; the ARC_STATE / SANDBOX_STATE **activity cadence** directive is what makes the model act on it, and an arc's NPC_SHIFT states any per-arc shift.
+- **Past:** two or three lines from the Master Design's `Past` record: what led to the Standing Goal, what they already tried, how they have changed. Finished history, never a ladder stage. A secret says who knows it. Facet-split NPCs carry it in the Standing Goal entry. Omit it when the record says "nothing formative".
 - **Escalation Ladder (optional — only when the Standing Goal is subplot-shaped; Master Design will say so):** 2–4 ordered stages that turn the goal into a subplot the model *executes* — it is never asked to decide what happens next, only to recognize a stated condition and run the next authored stage. Format rules (binding; the Editor's Step 4a-3c validates them):
   1. Each stage states **on-screen moves**, **off-screen moves with surfaceable evidence** (what {{user}} could notice), and an **advance condition** that is in-fiction observable — an event, a {{user}} action or inaction, a world reaction. Never "after N turns", never "when dramatically appropriate".
   2. Stages are strictly ordered, 2–4 of them.
@@ -1228,6 +1260,9 @@ Write the completed checklist to **`Drafts/Architect_Checklist.md`** (overwritin
 ### Tier 2 — Character Lorebook Entries
 - [ ] Physical description entry for every major character (anatomical order)
 - [ ] Psychological core entry for every major character
+- [ ] **Backstory entry (§7.B2) for every card character whose record has events: each event with its present-day effect and who knows it; finished past only; Trigger Keys hold only the character's names, Secondary Keys the past words and event keywords; closing line on how they handle being asked**
+- [ ] **Each Backstory effect is also visible in the card `description`, without the event or a secret cause**
+- [ ] **Principal NPC profiles carry the `Past` line where the Master Design records one**
 - [ ] Relational entries: all major relationships covered
 - [ ] NPC entries: principals as full §7.D profiles; roster NPCs (large casts) as compact §7.E stat blocks
 - [ ] **Principal NPCs (§7.D): each has a Standing Goal — an active objective plus the concrete moves that advance it**

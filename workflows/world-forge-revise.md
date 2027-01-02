@@ -113,7 +113,7 @@ Always-fire phases: **R0 (Reviser), R1 (Refiner-mini), R3 (Editor-mini), R4 (Com
 
 Footnotes:
 1. The new character has intimate scene presence in any arc → Intimacy Architect-mini drafts the profile + register; Intimacy Auditor-mini audits.
-2. The modified field is voice-bearing (`personality`, `mes_example`, `post_history_instructions`, CHARACTER_STATE_Arc[N] / SANDBOX_STATE Tonal Mandate, voice-related Tier 2 entry, roster NPC voice fingerprint) → Voice Auditor-mini fires.
+2. The modified field is voice-bearing (`personality`, `mes_example`, `post_history_instructions`, CHARACTER_STATE_Arc[N] / SANDBOX_STATE Tonal Mandate, voice-related Tier 2 entry, Backstory entry or principal NPC `Past` line, roster NPC voice fingerprint) → Voice Auditor-mini fires.
 3. The arc / sandbox has intimate beats → Intimacy register may need re-tuning; Intimacy Auditor re-audits.
 4. The change touches an entry that participates in arc-seam continuity (CHARACTER_STATE, NPC_SHIFT, hidden information rules, ARC_STATE Tonal Mandate) → Arc Transition Auditor-mini fires. **This footnote never applies in sandbox mode** — a sandbox world has no arc seams, so R3.6 never fires for the `sandbox_*` scope types (or for any scope on a `World Mode: sandbox` world).
 
