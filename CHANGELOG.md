@@ -13,6 +13,25 @@ numbers. Newest first.
 
 ---
 
+## 2027-01-02 — Preset template gets the role-separation clause; ledger check stops at the ledger
+
+Two faults found while regenerating a sample world. The preset template still carried the older jailbreak
+text, without clause 2b (the human authors `{{user}}`'s moves, and is not there to be served), while Pass 1
+fails any preset missing it. And the process-state validator read a fixed 60 lines from the ledger header, so
+a numbered table in the next section of `Drafts/Master_Design.md` could overwrite the ledger's rows.
+
+### Fixed
+- **`templates/Chat_Completion_Preset_template.json`**: the `jailbreak` block now matches the canonical
+  five-clause text in `agent_roles/05a_Block_Library.md` word for word. Presets already shipped pick it up
+  through `/worldforge resync-preset`.
+- **`agent_roles/05_The_Prompt_Engineer.md`** (Foundational Rule 7, sign-off) and
+  **`agent_roles/05a_Block_Library.md`** (§5a-detail): leftover mentions of four jailbreak clauses now say
+  five, and the sign-off names role separation.
+- **`tools/validate_pipeline_state.py`**: `parse_ledger()` stops at the ledger's closing `---` or the next
+  heading.
+
+---
+
 ## 2026-12-30 — New presets ship with Top A off
 
 The preset template set `top_a` to 1. Top A drops every word whose probability falls below `top_a` times the
